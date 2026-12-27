@@ -457,6 +457,7 @@
     var all = puzzles.concat(load("added", []));
     return load("favorites", []).map(function (name) { return all.filter(function (p) { return p.name === name; })[0]; }).filter(Boolean);
   }
+  var resting = null; // where the page was before a heart, until it is back there
   function showFavorites() {
     if (!$("shelf")) return;
     if (!liked) liked = shelfPart("Your favorites", function () {
@@ -465,13 +466,18 @@
       });
     });
     if (!liked.parentNode) $("shelf").insertBefore(liked, $("shelf").firstChild);
-    var items = favorites(), icons = liked.querySelector(".icons"), below = liked.nextSibling, was = sheet.open && below && below.getBoundingClientRect().top;
+    var items = favorites(), icons = liked.querySelector(".icons"), below = liked.nextSibling, busy = resting !== null;
+    if (!busy && sheet.open && below) resting = below.getBoundingClientRect().top;
     liked.hidden = !items.length;
     icons.textContent = "";
     items.forEach(function (p) { icons.appendChild(icon(p)); });
     // Behind a menu, the page stays where it was as the row grows. Chrome sees to that itself by the next frame, but Safari doesn't.
-    if (was !== false && was !== null) requestAnimationFrame(function () {
-      requestAnimationFrame(function () { window.scrollBy(0, below.getBoundingClientRect().top - was); });
+    // A second heart before that goes back to the same spot, not to where the page is halfway.
+    if (resting !== null && !busy) requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        window.scrollBy(0, below.getBoundingClientRect().top - resting);
+        resting = null;
+      });
     });
   }
 

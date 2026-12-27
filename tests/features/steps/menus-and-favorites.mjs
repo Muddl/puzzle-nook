@@ -242,8 +242,12 @@ Then("the page behind a menu stays where it was as favorites come and go", async
   await cards.scrollIntoViewIfNeeded();
   await cards.click();
   const before = await top(), hearts = await sheet(page).locator(".heart").all();
-  for (const one of hearts) await one.click();
+  // As fast as anyone could, so the page hasn't settled from one before the next.
+  await page.evaluate(async () => {
+    for (const heart of document.querySelectorAll("dialog .heart")) { heart.click(); await new Promise((next) => setTimeout(next, 5)); }
+  });
   await expect(page.locator("#shelf section").first().locator(".icon")).toHaveCount(hearts.length);
+  await page.evaluate(() => new Promise((go) => { let n = 12; (function next() { n-- ? requestAnimationFrame(next) : go(); })(); })); // it can pass the right spot on the way to a wrong one
   await expect.poll(async () => Math.abs(await top() - before)).toBeLessThan(2);
   await done(page);
   await expect(cards).toBeFocused();
