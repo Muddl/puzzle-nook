@@ -10,9 +10,14 @@
 .nine b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;font-size:6.6cqw;font-weight:700}
 .nine .given{color:var(--ink)}
 .nine .given b{font-weight:500}
-.nine small{float:left;width:33.33%;height:33.33%;display:grid;place-items:center;line-height:1;font-size:10px;font-size:max(10px,min(.66rem,3.5cqw));font-weight:500;color:var(--soft)}
+/* The notes are placed by hand, three by three. Anything that takes up room makes its square taller in Safari, and the whole row with it. */
+.nine small{--third:calc((100% - 2*var(--in,0px))/3);position:absolute;left:var(--in,0px);top:var(--in,0px);width:var(--third);height:var(--third);display:grid;place-items:center;line-height:1;font-size:10px;font-size:max(10px,min(.66rem,3.5cqw));font-weight:500;color:var(--soft)}
+.nine small:nth-child(3n+2){left:calc(var(--in,0px) + var(--third))}
+.nine small:nth-child(3n){left:calc(var(--in,0px) + 2*var(--third))}
+.nine small:nth-child(n+4){top:calc(var(--in,0px) + var(--third))}
+.nine small:nth-child(n+7){top:calc(var(--in,0px) + 2*var(--third))}
 /* the grid's round corners would cut a note in half */
-.nine button:nth-child(1),.nine button:nth-child(9),.nine button:nth-child(73),.nine button:nth-child(81){padding:4px}
+.nine button:nth-child(1),.nine button:nth-child(9),.nine button:nth-child(73),.nine button:nth-child(81){--in:4px}
 .nine .near{background:var(--tile)}
 .nine .look{background:var(--mark)}
 .nine .same{background:var(--mark-strong)}
