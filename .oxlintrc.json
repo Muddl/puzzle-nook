@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint"],
+  "env": { "builtin": true, "browser": true, "serviceworker": true },
+  "rules": {
+    "no-undef": "error",
+    "no-redeclare": "error",
+    "no-unused-vars": "off",
+    "no-unused-expressions": "off",
+    "no-control-regex": "off",
+    "no-cond-assign": "off",
+    "no-empty-pattern": "off"
+  },
+  "overrides": [{
+    "files": ["**/*.mjs"],
+    "env": { "node": true },
+    "globals": { "saves": "readonly", "SEEK_THINGS": "readonly", "SEEK_FESTIVE": "readonly" }
+  }]
+}
