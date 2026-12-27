@@ -5,7 +5,7 @@ Feature: Little Crossword
     Given the phone can share
     And it is 10 AM on December 28, 2026
     And they open the home page
-    And they open Little Crossword from the "Words" menu
+    And they open Little Crossword from the "Words" games
     Then the whole crossword game is on the screen
     And letters go in one after another
     And each letter is big, and inside its square

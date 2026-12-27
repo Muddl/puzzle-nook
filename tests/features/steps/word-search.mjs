@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { follow } from "../../helpers.mjs";
-import { sheet, button, one, today, at, tile, settled, findWord } from "./tools.mjs";
+import { button, one, today, at, settled, findWord, openKind, listed } from "./tools.mjs";
 
 Then("the Christmas word search is one of today's three on Christmas Eve, and opens in the app", async ({ page }) => {
   await follow(page, one(page, "Christmas Word Search"));
@@ -124,13 +124,13 @@ Then("through December, a word stays away for days once it's been used", async (
 });
 
 Then("at Christmas there's only the Christmas one", async ({ page }) => {
-  await tile(page, "Words").click();
-  await expect(sheet(page).getByRole("link", { name: "Play Word Search", exact: true })).toHaveCount(0);
+  await openKind(page, "Words");
+  await expect(listed(page).getByRole("link", { name: "Play Word Search", exact: true })).toHaveCount(0);
 });
 
 Then("the word search now has an everyday theme", async ({ page }) => {
-  await tile(page, "Words").click();
-  await follow(page, sheet(page).getByRole("link", { name: "Play Word Search", exact: true }));
+  await openKind(page, "Words");
+  await follow(page, listed(page).getByRole("link", { name: "Play Word Search", exact: true }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(?!Christmas)[A-Z][a-z]+ Word Search$/);
   await expect(page.locator("html")).not.toHaveClass(/christmas/);
   await expect(page.locator("#words li")).toHaveCount(8);

@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step } from "../../helpers.mjs";
-import { sheet, today, at, tile } from "./tools.mjs";
+import { sheet, today, at, openKind } from "./tools.mjs";
 
 const heading = (page, name) => sheet(page).getByRole("heading", { name });
 const press = (page, name) => sheet(page).getByRole("button", { name, exact: true }).click();
@@ -17,7 +17,7 @@ Then("it is a morning with the {}", async ({ page, kept }, value) => {
 
 Then("the welcome opens by itself the first time", async ({ page, kept }) => {
   await expect(heading(page, "Welcome")).toBeVisible();
-  await expect(page.locator("html")).toHaveClass(kept.look === "Christmas look" ? /christmas/ : /^$/);
+  await expect(page.locator("html")).toHaveClass(kept.look === "Christmas look" ? /christmas/ : /^((?!christmas).)*$/);
 });
 
 Then("it asks for a name without assuming one, and no keyboard pops up", async ({ page, kept }) => {
@@ -41,7 +41,8 @@ Then("three short notes say how it works", async ({ page }) => {
 Then("“Let’s play” shows the puzzles", async ({ page, kept }) => {
   await press(page, "Let’s play");
   await expect(sheet(page)).toBeHidden();
-  await expect(tile(page, kept.firstMenu)).toBeVisible();
+  await expect(page.locator("#today .one")).toHaveCount(3);
+  await openKind(page, kept.firstMenu);
 });
 
 Then("next time it remembers the name and goes straight in", async ({ page }) => {

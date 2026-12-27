@@ -92,6 +92,21 @@
   function plain(url) { return String(url).split("?level=")[0]; }
   plant();
 
+  // The days each game was played, for "Your games" on the home page: { "sudoku.html": [20814, 20815] }, a month of them at most.
+  function gameName(url) { // every level is the same game, but each card game, and each kind of trivia or thing to decorate, is its own
+    var which = /[?&]((?:game|set|scene)=\w+)/.exec(url);
+    return /^https?:/i.test(url) ? String(url) : String(url).split(/[?#]/)[0].replace("./", "") + (which ? "?" + which[1] : "");
+  }
+  function played(url) {
+    try {
+      var all = JSON.parse(localStorage.getItem("played")), name = gameName(url);
+      if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
+      all[name] = (Array.isArray(all[name]) ? all[name] : []).filter(function (d) { return d < today && d > today - 30; }).concat(today);
+      localStorage.setItem("played", JSON.stringify(all));
+    } catch (e) {}
+  }
+  if (document.querySelector("header .day, #tray")) played(location.pathname.split("/").pop() + location.search);
+
   // How each puzzle finished today went, for sharing the three together: { day, by: { "trivia.html": ["Trivia", "⭐⭐▫️", "6 of 7 right"] } }.
   function results() {
     try { var saved = JSON.parse(localStorage.getItem("results")); if (saved && saved.day === today && saved.by && typeof saved.by === "object") return saved; } catch (e) {}
@@ -386,5 +401,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

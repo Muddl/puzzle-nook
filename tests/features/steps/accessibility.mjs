@@ -3,6 +3,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { Given, When, Then, expect } from "./setup.mjs";
 import { step, OURS, PAGES, LETTER, nameOf } from "../../helpers.mjs";
+import { goTo } from "./tools.mjs";
 
 const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html", "shop.html"];
 const DAYS = { "Christmas Eve": "2026-12-24T10:00:00-05:00", "an ordinary day in March": "2027-03-03T10:00:00-05:00" };
@@ -43,10 +44,11 @@ Then("everything that slides up follows the rules", async ({ page, kept }) => {
   });
   await open(page, "./", kept.time, kept.colors);
   const menus = await page.locator("[data-menu]").evaluateAll((all) => all.map((b) => b.dataset.menu));
-  const openers = [...menus.map((name) => `[data-menu="${name}"]`), "#garden", "#news", "#options", "#install"];
+  const openers = [...menus.map((name) => `[data-menu="${name}"]`), '[data-tab="more"]', "#garden", "#news", "#options", "#install"];
   for (const opener of openers) await step(page, opener, async () => {
+    await goTo(page, page.locator(opener));
     await page.locator(opener).click();
-    await expect(sheet(page)).toBeVisible();
+    if (!opener.startsWith("[data-")) await expect(sheet(page)).toBeVisible();
     await check(page, `${opener}, ${kept.day}, ${kept.colors}`);
     await page.reload();
     await ready(page, "./");
@@ -120,6 +122,7 @@ Then("the Tab key reaches the buttons on every page, and shows where it is", asy
 
 When("they open Options from the keyboard", async ({ page, kept }) => {
   await open(page, "./", kept.time);
+  await goTo(page, page.locator("#options"));
   await page.locator("#options").focus();
   await page.keyboard.press("Enter");
 });

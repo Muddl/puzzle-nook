@@ -127,11 +127,9 @@ final class MovingTests: XCTestCase {
     icon.tap()
     if !puzzles.wait(for: .runningForeground, timeout: 15) { icon.tap() }
   }
-  func openMovePage() { // from Options, at the foot of the home page, unless the app was left on it
+  func openMovePage() { // from Options, under More on the home page, unless the app was left on it
     if find(puzzles, ["Paste a copy"], wait: 5) != nil { return }
-    see(puzzles, "Options")
-    for _ in 0..<5 { puzzles.swipeUp() }
-    sleep(2) // a tap while the page is still gliding only stops it
+    tap(puzzles, "More")
     tap(puzzles, "Options")
     if find(puzzles, ["Move to another device"], wait: 5) == nil { tap(puzzles, "Options") }
     tap(puzzles, "Move to another device")

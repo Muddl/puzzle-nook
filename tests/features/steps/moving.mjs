@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { Then, expect } from "./setup.mjs";
 import { step, follow, OURS, PAGES, nameOf } from "../../helpers.mjs";
+import { goTo, openKind, listed } from "./tools.mjs";
 
 const jsQR = createRequire(import.meta.url)("jsqr");
 const NOON = "2027-03-03T12:00:00-05:00", DAY = Date.UTC(2027, 2, 3) / 864e5;
@@ -58,6 +59,7 @@ Then("they remember everything that's saved", async ({ page, kept }) => {
 });
 
 Then("Options has a way to move", async ({ page }) => {
+  await goTo(page, page.locator("#options"));
   await page.locator("#options").click();
   await follow(page, page.getByRole("link", { name: "Move to another device" }));
 });
@@ -94,13 +96,13 @@ Then("the name, colors, garden and favorites are there", async ({ kept }) => {
   expect((await saved(kept.other)).garden).toEqual(kept.before.garden);
   expect(kept.before["sudoku-level"]).toBeTruthy();
   expect((await saved(kept.other))["sudoku-level"], "Sudoku opens at the level played last").toEqual(kept.before["sudoku-level"]);
-  await kept.other.locator('[data-menu="Your favorites"]').click();
-  await expect(kept.other.getByRole("dialog").getByRole("link", { name: "Play Pie" })).toHaveAttribute("href", "https://example.com/pie");
+  await openKind(kept.other, "Favorites");
+  await expect(listed(kept.other).getByRole("link", { name: "Play Pie" })).toHaveAttribute("href", "https://example.com/pie");
 });
 
 Then("every game carries on where it was", async ({ page, kept }) => {
   const after = await saved(kept.other), games = await page.evaluate(() => Object.keys(window.saves.GAMES));
-  const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "petals", "shop", "sudoku-level", "three", "welcomed"];
+  const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "played", "petals", "shop", "sudoku-level", "three", "welcomed"];
   // A new game has to be listed in saves.js, or its progress would stay behind.
   expect(Object.keys(kept.before).filter((k) => !games.includes(k) && !others.includes(k))).toEqual([]);
   for (const key of games.filter((k) => k in kept.before)) {
@@ -439,9 +441,9 @@ Then("only what passed the checks was saved", async ({ page, kept }) => {
 
 Then("the home page and its menus still work", async ({ page }) => {
   await page.goto("./");
-  await page.locator('[data-menu="Your favorites"]').click();
-  await expect(page.getByRole("dialog")).toContainText("Sudoku");
-  await expect(page.locator("dialog img")).toHaveCount(0);
+  await openKind(page, "Favorites");
+  await expect(listed(page)).toContainText("Sudoku");
+  await expect(page.locator("main img")).toHaveCount(0);
 });
 
 Then("every game checks its own part, whatever is in it", async ({ page, kept }) => {

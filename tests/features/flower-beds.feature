@@ -5,7 +5,7 @@ Feature: Flower Beds
     Given the phone can share
     And it is 10 AM on December 28, 2026
     And they open the home page
-    And they open Flower Beds from the "Trivia and logic" menu
+    And they open Flower Beds from the "Trivia and logic" games
     Then the whole garden game is on the screen
     And one tap is a dot, two a flower, three takes it out
     And sliding across squares dots them, and back again clears them
@@ -16,7 +16,7 @@ Feature: Flower Beds
     And the last flower finishes it
     And there is always another garden
     When they open the home page
-    And they open the "Trivia and logic" menu
+    And they look at the "Trivia and logic" games
     Then the menu remembers they finished today's garden
 
   @tablet

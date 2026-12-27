@@ -206,7 +206,7 @@
     var link = location.href, copy, steps = el("ol", "steps");
     try { copy = saves.unpack(link); } catch (e) { return false; }
     if (saves.isEmpty(copy)) return false;
-    ["Tap <b>Copy it</b> below", "Open <b>Puzzles</b> from your Home Screen", "Tap <b>Options</b>, near the bottom, then <b>Move to another device</b>", "Tap <b>Paste a copy</b>. If it asks, tap <b>Allow Paste</b>"].forEach(function (words) {
+    ["Tap <b>Copy it</b> below", "Open <b>Puzzles</b> from your Home Screen", "Tap <b>More</b>, then <b>Options</b>, then <b>Move to another device</b>", "Tap <b>Paste a copy</b>. If it asks, tap <b>Allow Paste</b>"].forEach(function (words) {
       var li = el("li"), s = el("span");
       s.innerHTML = words;
       li.appendChild(s);

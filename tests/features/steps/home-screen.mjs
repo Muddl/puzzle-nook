@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { done, sheet, button } from "./tools.mjs";
+import { done, sheet, button, goTo } from "./tools.mjs";
 
 const guide = (page) => sheet(page).getByRole("heading", { name: "Add to your Home Screen" });
 const offer = (page, answer) => page.evaluate((outcome) => { // what Chrome does when the app can be installed
@@ -24,7 +24,8 @@ Then("once they're put away, they don't come back by themselves", async ({ page 
 });
 
 Then("they can be opened again from the bottom of the page", async ({ page }) => {
-  await page.getByRole("button", { name: "Add to your Home Screen" }).click();
+  await goTo(page, page.locator("#install"));
+  await page.locator("#install").click();
   await expect(guide(page)).toBeVisible();
 });
 

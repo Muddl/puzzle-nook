@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow, PAGES } from "../../helpers.mjs";
-import { done, sheet, button, one, today, at, names, tile } from "./tools.mjs";
+import { done, sheet, button, one, today, at, names, tile, openKind, listed, goTo } from "./tools.mjs";
 
 Then("it says good morning at 9 AM", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Good\smorning, Amy/);
@@ -23,7 +23,7 @@ Then("it has the Christmas decorations", async ({ page }) => {
 });
 
 Then("it has a menu of Christmas puzzles", async ({ page }) => {
-  await expect(tile(page, "Christmas")).toBeVisible();
+  await goTo(page, tile(page, "Christmas"));
 });
 
 Then("they go back to the top", async ({ page }) => {
@@ -64,14 +64,16 @@ Then("each special day has its own puzzle at the top", async ({ page, kept }) =>
   }
 });
 
-Then("each of our games is there once, under its kind, and no other website is", async ({ page, kept }) => {
-  kept.shelf = page.locator("#shelf");
+Then("each of our games is there once, and no other website is", async ({ page, kept }) => {
+  kept.shelf = page.locator("#every");
   kept.icon = (name) => kept.shelf.getByRole("link", { name, exact: true });
+  await goTo(page, kept.shelf);
   const wanted = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url).sort());
   expect((await kept.shelf.getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href").replace("./", "")))).sort()).toEqual(wanted);
 });
 
 Then("one tap opens a game", async ({ page, kept }) => {
+  await goTo(page, kept.icon("Trivia"));
   await follow(page, kept.icon("Trivia"));
   await expect(page.locator("h1")).toHaveText("Trivia");
 });
@@ -80,6 +82,7 @@ Then("one that's finished today has a check mark, for the eye and the ear", asyn
   await page.evaluate(() => window.daily.finish("trivia.html"));
   await page.goto("./");
   const trivia = kept.shelf.getByRole("link", { name: "Trivia finished today" });
+  await goTo(page, kept.shelf);
   await expect(trivia.locator(".picture svg").last()).toBeVisible();
   await expect(kept.shelf.locator(".got")).toHaveCount(1);
 });
@@ -87,14 +90,14 @@ Then("one that's finished today has a check mark, for the eye and the ear", asyn
 Then("the check mark is gone the next day", async ({ page, kept }) => {
   await at(page, "2027-02-03T10:00:00-05:00");
   await page.reload();
-  await expect(kept.shelf.locator(".icon").first()).toBeVisible();
+  await goTo(page, kept.shelf.locator(".icon"));
   await expect(kept.shelf.locator(".got")).toHaveCount(0);
 });
 
 Then("the games on other websites are together in a menu of their own", async ({ page }) => {
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   const count = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && /^http/.test(p.url)).length);
-  await expect(sheet(page).locator(".site")).toHaveCount(count);
+  await expect(listed(page).locator(".site")).toHaveCount(count);
 });
 
 Then("there are three each day for three weeks", async ({ page, kept }) => {
@@ -133,7 +136,8 @@ Then("today's three stay in view while the list goes by", async ({ page }) => {
 });
 
 Then("menus open in the middle of the screen", async ({ page }) => {
-  await tile(page, "Words").click();
+  await goTo(page, page.locator("#options"));
+  await page.locator("#options").click();
   await page.waitForTimeout(450);
   const box = await sheet(page).boundingBox();
   expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(10);
@@ -147,6 +151,7 @@ Then("the Escape key closes them", async ({ page }) => {
 });
 
 Then("the same games are in sight after playing one", async ({ page, kept }) => {
+  await goTo(page, page.locator('#every a[href*="sudoku.html"]'));
   await page.evaluate(() => document.fonts.ready.then(() => {})); // the page gets shorter as its own letters arrive, which moves everything below
   kept.link = page.locator('a[href*="sudoku.html"]').last();
   await kept.link.scrollIntoViewIfNeeded();
@@ -179,6 +184,7 @@ Then("the page says so kindly, and leads back to the puzzles", async ({ page }) 
 });
 
 Then("the footer says nothing is tracked, and links to the code", async ({ page }) => {
+  await goTo(page, page.locator("footer"));
   await expect(page.locator("footer")).toContainText("No accounts and no tracking.");
   await expect(page.getByRole("link", { name: "See the code" })).toHaveAttribute("href", "https://github.com/Muddl/puzzle-nook");
 });
@@ -204,12 +210,14 @@ Then("it shows a friendly message, not a blank page", async ({ page }) => {
 });
 
 Then("a dot shows that something was added", async ({ page, kept }) => {
-  kept.open = button(page, "What’s new");
+  kept.open = page.locator("#news");
+  await expect(page.locator("#tabs")).toHaveClass(/news/);
   kept.dotted = () => kept.open.evaluate((b) => b.classList.contains("unseen"));
   await expect(await kept.dotted()).toBe(true);
 });
 
 Then("the list starts with the newest few, and a button shows them all", async ({ page, kept }) => {
+  await goTo(page, page.locator("#news"));
   await kept.open.click();
   const items = sheet(page).getByRole("listitem");
   await expect(items).toHaveCount(8);
@@ -234,6 +242,7 @@ Then("the list says what, newest first, with a way to try it", async ({ page }) 
 
 Then("the dot goes away once it's been read, and stays away", async ({ page, kept }) => {
   await done(page);
+  await expect(page.locator("#tabs")).not.toHaveClass(/news/);
   expect(await kept.dotted()).toBe(false);
   await page.reload();
   expect(await kept.dotted()).toBe(false);

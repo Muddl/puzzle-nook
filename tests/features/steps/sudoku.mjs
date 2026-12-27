@@ -1,6 +1,6 @@
 import { When, Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { done, sheet, button, at, tile } from "./tools.mjs";
+import { done, button, at, openKind, listed } from "./tools.mjs";
 
 const SUDOKU_GROUPS = [...Array(9).keys()].flatMap((g) => [[...Array(9).keys()].map((n) => g * 9 + n), [...Array(9).keys()].map((n) => n * 9 + g),
 [...Array(9).keys()].map((n) => Math.floor(g / 3) * 27 + g % 3 * 3 + Math.floor(n / 3) * 9 + n % 3)]);
@@ -140,9 +140,8 @@ Then("Sudoku opens on the level played last", async ({ page }) => {
 Then("finishing Medium marks Sudoku finished on the home page", async ({ page }) => {
   await page.evaluate(() => window.daily.finish("sudoku.html?level=medium"));
   await page.goto("./");
-  await tile(page, "Trivia and logic").click();
-  await expect(sheet(page).locator("li", { hasText: "Sudoku" }).first()).toContainText("Finished today");
-  await done(page);
+  await openKind(page, "Trivia and logic");
+  await expect(listed(page).locator("li", { hasText: "Sudoku" }).first()).toContainText("Finished today");
 });
 
 Then("Gentle can be picked again", async ({ page }) => {

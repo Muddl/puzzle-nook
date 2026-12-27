@@ -5,7 +5,7 @@ Feature: Hide and Seek
     Given the phone can share
     And it is 10 AM on April 7, 2027
     And they open the home page
-    And they open Hide and Seek from the "Pictures and places" menu
+    And they open Hide and Seek from the "Pictures and places" games
     Then eight things are on the list, and hiding in the picture
     And tapping a hidden thing circles it and crosses it off
     And a tap on nothing does no harm

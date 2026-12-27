@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { sheet, button, at, tile, settled } from "./tools.mjs";
+import { button, at, settled, openKind, listed } from "./tools.mjs";
 
 const hung = (page) => page.locator("#board > button"), tray = (page) => page.locator("#tray button");
 const middleOf = async (thing) => { const b = await thing.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -111,8 +111,8 @@ Then("there's a cake, an egg, a pumpkin or a tree, in the right season", async (
     ["2027-10-31", "Just for fun", "Carve a Pumpkin", "Triangle eye"], ["2027-12-05", "Christmas", "Trim the Tree", "Gold star"]]) await step(page, `${name}, on ${day}`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
-    await tile(page, group).click();
-    await follow(page, sheet(page).getByRole("link", { name: "Play " + name }));
+    await openKind(page, group);
+    await follow(page, listed(page).getByRole("link", { name: "Play " + name }));
     await expect(page.locator("h1")).toHaveText(name);
     await expect(tray(page).first()).toHaveAttribute("aria-label", "Add: " + first);
     for (let i = 0; i < 12; i++) await tray(page).nth(i).click(); // every one has a drawing, and lands on the picture

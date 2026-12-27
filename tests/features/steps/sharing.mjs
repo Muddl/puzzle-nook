@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { button, names, one, today } from "./tools.mjs";
+import { button, goTo, names, one, today } from "./tools.mjs";
 import { follow } from "../../helpers.mjs";
 
 Then("the computer can only copy a result", async ({ page }) => {
@@ -32,6 +32,7 @@ Then("Messages can show a picture, a title and a few words, with nobody's name i
 });
 
 Then("it opens the phone's own share sheet with the link", async ({ page }) => {
+  await goTo(page, page.locator("#share"));
   await button(page, "Share with family").click();
   const shared = await page.evaluate(() => window.shared);
   expect(shared).toEqual({ title: "Puzzle Nook", url: new URL("./", page.url()).href });
@@ -45,6 +46,7 @@ Then("the computer can only copy a link", async ({ page }) => {
 });
 
 Then("it copies the link instead, and says so", async ({ page }) => {
+  await goTo(page, page.locator("#share"));
   await button(page, "Share with family").click();
   await expect(button(page, "Link copied")).toBeVisible();
   expect(await page.evaluate(() => window.copied)).toBe(new URL("./", page.url()).href);

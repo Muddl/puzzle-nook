@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { sheet, button, names, tile, settled, slide, middle } from "./tools.mjs";
+import { button, names, settled, slide, middle, openKind, listed } from "./tools.mjs";
 
 const card = (page, number) => page.locator(`[data-card="${number}"]`);
 const cardGame = (page, game) => page.evaluate((g) => JSON.parse(localStorage.getItem("cards-" + g)).state, game);
@@ -13,8 +13,8 @@ const share = (page) => page.addInitScript(() => {
 const note = (page) => page.locator(".note-done");
 
 Then("FreeCell opens in the app with all 52 cards", async ({ page }) => {
-  await tile(page, "Cards").click();
-  await follow(page, sheet(page).getByRole("link", { name: "Play FreeCell" }));
+  await openKind(page, "Cards");
+  await follow(page, listed(page).getByRole("link", { name: "Play FreeCell" }));
   await expect(page.getByRole("heading", { name: "FreeCell" })).toBeVisible();
   await expect(page.locator(".card:visible")).toHaveCount(52);
   await settled(page);
@@ -107,8 +107,8 @@ Then("once every card is face up, the rest go home one after another", async ({ 
 });
 
 Then("Solitaire opens in the app with all 52 cards", async ({ page }) => {
-  await tile(page, "Cards").click();
-  await follow(page, sheet(page).getByRole("link", { name: "Play Solitaire" }));
+  await openKind(page, "Cards");
+  await follow(page, listed(page).getByRole("link", { name: "Play Solitaire" }));
   await expect(page.getByRole("heading", { name: "Solitaire" })).toBeVisible();
   await expect(page.locator(".card:visible")).toHaveCount(52);
   await settled(page);
@@ -280,8 +280,8 @@ Then("following the hints wins the game", async ({ page, kept }) => {
 });
 
 Then("it opens in the app with all 52 cards", async ({ page }) => {
-  await tile(page, "Cards").click();
-  await follow(page, sheet(page).getByRole("link", { name: "Play Scorpion" }));
+  await openKind(page, "Cards");
+  await follow(page, listed(page).getByRole("link", { name: "Play Scorpion" }));
   await expect(page.getByRole("heading", { name: "Scorpion" })).toBeVisible();
   await expect(page.locator(".card:visible")).toHaveCount(52);
   await settled(page);
