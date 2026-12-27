@@ -9,7 +9,8 @@ const MARKED = ["index.html", "quilt.html", "daily.js"];
 function mark(folder, name) {
   for (const file of MARKED) {
     const words = readFileSync(join(folder, file), "utf8");
-    writeFileSync(join(folder, file), file.endsWith(".js") ? words + `\nwindow.fromRelease = "${name}";\n` : words.replace("<html ", `<html data-release="${name}" `));
+    writeFileSync(join(folder, file), file.endsWith(".js") ? words + `\nwindow.fromRelease = "${name}";\n` : words.replace("<html ", `<html data-release="${name}" `)
+      .replace(/<body[^>]*>/, `$&<p>This page is from the ${name} release</p>`)); // for whoever watches the video
   }
 }
 function release(kept, name) {
