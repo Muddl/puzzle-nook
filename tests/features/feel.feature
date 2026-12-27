@@ -40,6 +40,7 @@ Feature: Small movements
   Scenario: The hill is never quite still, unless animations are off
     Given they have a full garden, in the dark look
     Then there is smoke, a breeze, wings, stars and the sun
+    And only one flower in three sways, so the phone has little to do
     And nothing leans off the side of the page
     And one switch stops it all
 
