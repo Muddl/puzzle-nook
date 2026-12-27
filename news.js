@@ -5,7 +5,7 @@ window.NEWS = [
     { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today. You can turn it off in Options." },
     { picture: "calendar", title: "Share your three", words: "Finish today’s three and send how all of them went in one message. Everyone gets the same three, so you can compare." },
     { picture: "calendar", title: "Puzzles that wait", words: "Leave one half done and it’s still there the next day, even past midnight. Today’s is one tap away, and yesterday’s flower still grows." },
-    { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s in the Words menu." },
+    { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s under Other websites." },
     { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" },
     { picture: "question", title: "Quieter games", words: "Once you’ve finished a game, its page leaves out how it goes, so there’s more room to play. How to play still has it." },
     { picture: "heart", title: "Favorites first", words: "Tap the name of any kind of puzzle, then a heart, and that game waits in a row of its own at the top." },

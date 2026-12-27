@@ -23,15 +23,39 @@ Then("every outside game names its website, and our own don't", async ({ page })
   }
 });
 
-Then("every game that ends in a subscription says so in its menu", async ({ page }) => {
-  const paid = await page.evaluate(() => window.APP.puzzles.filter((p) => /subscription/.test(JSON.stringify(p))).map((p) => ({ name: p.name, group: /^http/.test(p.url) ? "Other websites" : p.group })));
-  for (const { name, group } of paid) {
+Then("every game that ends in a subscription says so in its menu, with a lock, and no other game has one", async ({ page }) => {
+  const puzzles = await page.evaluate(() => window.APP.puzzles);
+  for (const p of puzzles) expect(!!p.subscription, p.name).toBe(/subscription/.test(p.tip || ""));
+  for (const group of new Set(puzzles.filter((p) => p.subscription).map((p) => /^http/.test(p.url) ? "Other websites" : p.group))) {
     await tile(page, group).click();
-    const row = sheet(page).getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
-    await expect(row.getByText(/free.*subscription/), name).toBeVisible();
+    for (const row of await sheet(page).getByRole("listitem").all()) {
+      const name = await row.locator(".name").textContent(), paid = puzzles.find((p) => p.name === name)?.subscription;
+      await expect(row.locator(".picture .lock"), name).toHaveCount(paid ? 1 : 0);
+      if (!paid) continue;
+      await expect(row.locator(".picture .lock"), name).toBeVisible();
+      await expect(row.getByText(/subscription/), name).toBeVisible();
+    }
     await done(page);
     await expect(sheet(page)).toBeHidden();
   }
+});
+
+Then("as a favorite it keeps its lock, clear of the globe, once it's finished too", async ({ page }) => {
+  const paid = await page.evaluate(() => window.APP.puzzles.find((p) => p.subscription));
+  if (!paid) return; // there may be none one day
+  await page.evaluate((p) => {
+    localStorage.setItem("favorites", JSON.stringify([p.name]));
+    localStorage.setItem("finished", JSON.stringify({ day: Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), urls: [p.url] }));
+  }, paid);
+  await page.reload();
+  const icon = page.locator(".icon", { hasText: paid.name });
+  await expect(icon).toHaveClass(/got/);
+  await expect(icon.getByRole("img", { name: /needs a subscription/ })).toBeVisible();
+  await icon.scrollIntoViewIfNeeded();
+  const [lock, globe, keyhole] = await Promise.all([".lock", ".elsewhere", ".lock svg"].map((part) => icon.locator(part).boundingBox()));
+  expect(lock.x + lock.width).toBeLessThanOrEqual(globe.x);
+  expect(keyhole.x).toBeGreaterThanOrEqual(lock.x);
+  expect(keyhole.x + keyhole.width).toBeLessThanOrEqual(lock.x + lock.width);
 });
 
 Then("today's three are all our own", async ({ page }) => {
