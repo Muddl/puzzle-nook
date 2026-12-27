@@ -1,52 +1,122 @@
 // Shared by our newer games: saving, today's puzzle and extra ones, the letter keys, and small movements.
 // play({ key, url, game, thing, fresh, draw }) gives back what a game needs. thing: "puzzle" makes "New puzzle" and "Today’s puzzle".
+// It can also have good(state), to turn away a saved one the game can't use, and arrive(), after a new one is drawn.
 // state.round 0 is the day's own puzzle, the same for everyone, and round counts the extra ones.
+// game.date is the day being played, which is an earlier one while its puzzle isn't finished. Go by that, never by new Date().
 window.play = function (what) {
   "use strict";
-  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  var daily = window.daily, today = daily.today;
   var $ = function (id) { return document.getElementById(id); };
   function fresh(round) {
     var state = what.fresh();
-    state.day = daily.today;
+    state.day = today;
     state.round = round;
+    state.idle = true; // until the first move is saved
     return state;
   }
-  var saved = null, game = { christmas: christmas, state: null };
-  try { saved = JSON.parse(localStorage.getItem(what.key)); } catch (e) {}
   // Anything damaged, or from a shape we no longer use, starts again.
   function fits(state) {
     var shape = what.fresh();
     return Object.keys(shape).every(function (k) {
       return typeof state[k] === typeof shape[k] && Array.isArray(state[k]) === Array.isArray(shape[k]) && (state[k] !== null || shape[k] === null);
-    });
+    }) && (!what.good || what.good(state));
   }
-  game.state = saved && saved.day === daily.today && typeof saved.round === "number" && fits(saved) ? saved : fresh(daily.done(what.url) ? 1 : 0);
 
-  game.save = function () { try { localStorage.setItem(what.key, JSON.stringify(game.state)); } catch (e) {} };
+  // ---- Which puzzle to open ----
+  // One that's saved holds the others inside it: kept is today's own, left for an extra one, and older are the ones from earlier days
+  // that nobody has finished. An unfinished one from an earlier day opens first, with today's a tap away.
+  // A page only ever plays one day's puzzles, since the words, the pictures and the look all go by the day. So going to another day opens the page again.
+  var saved = null, list = null, game = { state: null };
+  try { saved = JSON.parse(localStorage.getItem(what.key)); } catch (e) {}
+  try { list = JSON.parse(localStorage.getItem("finished")); } catch (e) {}
+  function done(state) { // before games said so themselves, the day's list did
+    return state.done || !state.round && !!list && list.day === state.day && Array.isArray(list.urls) && list.urls.indexOf(what.url) >= 0;
+  }
+  function alone(state) { // without the others inside it
+    var copy = {};
+    Object.keys(state).forEach(function (k) { if (k !== "kept" && k !== "older") copy[k] = state[k]; });
+    return copy;
+  }
+  var all = (saved && typeof saved === "object" ? [saved, saved.kept].concat(saved.older) : []).filter(function (s) {
+    return s && typeof s === "object" && s.day > 0 && s.day % 1 === 0 && typeof s.round === "number" && fits(s);
+  }).map(alone);
+  // These need a daily.js and a look.js that know about other days. Beside older copies, only today's is played.
+  var knows = !!daily.finishOn && !!window.dressPage.length;
+  var kept = all.filter(function (s) { return s.day === today && !s.round; })[0] || null;
+  var older = all.filter(function (s) { return s.day < today && !s.idle && !done(s); }).slice(0, 3);
+  var first = all[0], last = 0; // last: today's extra ones so far, so none comes up twice
+  all.forEach(function (s) { if (s.day === today) last = Math.max(last, s.round, s.last || 0); });
+  if (first && first.day === today) game.state = first;
+  else if (knows) game.state = older.filter(function (s) { return !s.round || s === first && s.asked === today; })[0] || null;
+  if (!game.state) game.state = kept || fresh(daily.done(what.url) ? 1 : 0);
+  var early = game.state.day !== today;
+  game.date = early ? daily.dateOf(game.state.day) : new Date();
+  window.playDay = game.date; // for How to play
+  game.christmas = window.dressPage(game.date); // from look.js
+
+  function store() {
+    var state = game.state;
+    if (state.day === today) { last = Math.max(last, state.round); if (!state.round) kept = state; }
+    var whole = alone(state), others = older.filter(function (s) { return s !== state; });
+    if (kept && kept !== state) whole.kept = alone(kept);
+    if (others.length) whole.older = others.map(alone);
+    whole.last = state.day === today ? last : state.last || 0;
+    if (whole.kept) whole.kept.last = last;
+    try { localStorage.setItem(what.key, JSON.stringify(whole)); } catch (e) {}
+  }
+  function stored() { try { return !!JSON.parse(localStorage.getItem(what.key)).done; } catch (e) { return false; } }
+  // To a puzzle from another day, on a page of its own.
+  function open(state) {
+    game.state = state;
+    if (state.day !== today) state.asked = today; // or an extra one would give way to today's
+    store();
+    document.documentElement.classList.add("waiting");
+    location.reload();
+  }
+
+  game.save = function () { delete game.state.idle; store(); };
   // Random numbers for this puzzle. from: a number of its own for each game, so they don't run alike.
   game.random = function (from) { return daily.from(game.state.day * 1000 + from + game.state.round); };
   // Which one of a list to use: a day takes the next one, and extra ones come from farther along.
   game.turn = function () { return game.state.day + game.state.round * 11; };
   game.say = function (words) { $("say").textContent = words; };
 
-  // From an extra one, the button goes back to today's until that's finished.
-  function toTodays() { return game.state.round > 0 && !daily.done(what.url); }
+  // From an extra one, or one from another day, the button goes back to today's until that's finished.
+  function toTodays() { return (game.state.round > 0 || early) && !daily.done(what.url); }
   $("next").addEventListener("click", function () {
-    var before = game.state;
-    if (toTodays()) game.state = before.kept || fresh(0);
-    else {
-      game.state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) game.state.kept = before;
-    }
-    game.state.last = Math.max(before.round, game.state.round); // so an extra one never comes up twice
-    game.save();
+    var state = toTodays() ? kept || fresh(0) : fresh(Math.max(last, early ? 0 : game.state.round) + 1);
+    if (early) return open(state);
+    if (!game.state.round) kept = game.state;
+    game.state = state;
+    store();
     game.start();
+    if (what.arrive) what.arrive();
     scrollTo(0, 0);
   });
+  var drawing = false;
+  // Which puzzle this is, on the line under the name.
+  game.which = function () {
+    var line = $("day"), quiet = document.documentElement.classList.contains("knows"), state = game.state, waits = knows && !early && !state.round && older[0], words;
+    if (early) words = state.round ? "An extra one from " + daily.dayName(state.day) : daily.dayName(state.day, true) + " " + what.thing;
+    else words = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + (quiet || waits ? "" : ", the same for everyone");
+    if (!line || line.getAttribute("data-says") === words) return; // or a screen reader says it again with every move
+    line.setAttribute("data-says", words);
+    line.textContent = words;
+    document.documentElement.classList.toggle("tells", !!(early || waits)); // a small screen shows this line after all
+    if (!waits) return;
+    var back = document.createElement("button");
+    back.type = "button";
+    back.className = "earlier";
+    back.textContent = "Finish " + daily.dayName(waits.day, "whose");
+    back.addEventListener("click", function () { open(waits); });
+    line.appendChild(back);
+  };
   game.start = function () {
     game.say("");
-    $("day").textContent = game.state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + ", the same for everyone";
+    game.which();
+    drawing = true;
     what.draw();
+    drawing = false;
     game.label();
     document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
   };
@@ -54,9 +124,17 @@ window.play = function (what) {
 
   // Shows the finished note. now: true the moment it's finished, for the confetti.
   game.finish = function (title, result, now) {
-    if (!game.state.round) daily.finish(what.url);
+    var state = game.state, before = state.done;
+    if (!state.done || state.idle) {
+      state.done = true;
+      older = older.filter(function (s) { return s !== state; });
+      game.save();
+    }
+    // Finished on its own day, before games said so themselves, so there's nothing waiting after all.
+    if (early && !before && drawing && stored()) return location.reload();
+    if (!state.round) { if (!early) daily.finish(what.url); else if (!before) daily.finishOn(what.url, state.day); }
     game.label();
-    daily.note($("say"), { game: what.game, url: what.url, title: title, today: !game.state.round, result: result });
+    daily.note($("say"), { game: what.game, url: what.url, title: title, today: !state.round && !early, day: state.round ? 0 : state.day, result: result });
     if (now) daily.celebrate();
   };
 

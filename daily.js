@@ -22,6 +22,37 @@
     plant();
     gained = petalsOn(today) - before || gained;
   }
+  // One from an earlier day, finished late, counts for its own day.
+  function finishOn(url, day) {
+    var last = null, before = petalsOn(day), all = {};
+    try { last = JSON.parse(localStorage.getItem("finished")); } catch (e) {}
+    try {
+      if (last && last.day === day && Array.isArray(last.urls)) { // nothing has been finished since
+        if (last.urls.indexOf(url) < 0) last.urls.push(url);
+        localStorage.setItem("finished", JSON.stringify(last));
+        plant();
+      } else {
+        try { all = JSON.parse(localStorage.getItem("garden")) || {}; } catch (e) {}
+        if (typeof all !== "object" || Array.isArray(all)) all = {};
+        all[day] = (Number(all[day]) || 0) + 1;
+        localStorage.setItem("garden", JSON.stringify(all));
+        all = petals();
+        all[day] = Math.min(MOST, before + 1);
+        localStorage.setItem("petals", JSON.stringify(all));
+      }
+    } catch (e) {}
+    gained = petalsOn(day) - before || gained;
+  }
+  // A day by its number, as noon on it, and by name: "yesterday", "Tuesday" or "December 24". whose: "yesterday’s", or "Yesterday’s" when it's true.
+  function dateOf(day) {
+    var d = new Date(day * 86400000);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
+  }
+  function dayName(day, whose) {
+    var ago = today - day, name = ago === 1 ? "yesterday" : dateOf(day).toLocaleDateString("en-US", ago > 1 && ago < 7 ? { weekday: "long" } : { month: "long", day: "numeric" });
+    if (whose) name += "’s";
+    return whose === true ? name.charAt(0).toUpperCase() + name.slice(1) : name;
+  }
   // Every day with something finished keeps a flower in the garden (garden.js): { 20811: 2 } means two that day.
   // "finished" only ever holds the last day the app was used, so this also runs as each page opens, before a new day replaces it.
   function plant() {
@@ -60,6 +91,27 @@
   }
   function plain(url) { return String(url).split("?level=")[0]; }
   plant();
+
+  // The games someone has finished at least once. Their pages leave out the line about how to play, which How to play still has, and
+  // say "Today’s garden" with no more to it. "knows" on the page does that, in styles.css and in each game's own line about the day.
+  var page = document.documentElement;
+  function gameOf(url) { // every level, and either way of turning the cards, is the same game to someone who knows it
+    var game = /[?&]game=\w+/.exec(url);
+    return String(url).split(/[?#]/)[0] + (game ? "?" + game[0].slice(1) : "");
+  }
+  function known() {
+    try { var saved = JSON.parse(localStorage.getItem("known")); return Array.isArray(saved) ? saved : []; } catch (e) { return []; }
+  }
+  function learn(url) {
+    var all = known(), game = gameOf(url);
+    if (all.indexOf(game) >= 0) return;
+    try { localStorage.setItem("known", JSON.stringify(all.concat(game))); } catch (e) {}
+  }
+  function quieten() {
+    var here = gameOf(location.pathname.split("/").pop() + location.search);
+    if (document.querySelector("header .day") && known().indexOf(here) >= 0) page.classList.add("knows");
+  }
+  quieten();
 
   // Random numbers that come out the same on every device for the same seed.
   function from(seed) {
@@ -193,7 +245,7 @@
 
   // One of our own games to go on to: another kind, not finished today, and right for the time of year. Null once they're all done.
   function another(url) {
-    var app = window.APP, christmas = document.documentElement.classList.contains("christmas"), file = url.split("?")[0];
+    var app = window.APP, christmas = window.isChristmasSeason ? window.isChristmasSeason(now) : document.documentElement.classList.contains("christmas"), file = url.split("?")[0];
     var all = record().urls.map(function (u) { return String(u).split("?level=")[0]; }); // any level of a game counts for it
     var ours = (app && app.puzzles || []).filter(function (p) { return !/^https?:/i.test(p.url) && p.daily !== false && (p.christmas === undefined || p.christmas === christmas); });
     var here = ours.filter(function (p) { return p.url === url; })[0] || ours.filter(function (p) { return p.url.split("?")[0] === file; })[0];
@@ -211,16 +263,17 @@
   }
 
   // Fills box with the note for a finished game.
-  // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
+  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
   function note(box, what) {
-    var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday;
-    var wish = holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
+    var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday, early = what.day && what.day !== today;
+    var wish = early ? "Well done" : holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
     var words = document.createElement("div");
     words.className = "note-done";
     words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path class="tick" pathLength="1" d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
     words.querySelector("strong").textContent = what.title + " " + wish + (who ? ", " + who : "") + ".";
-    words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." : "That was an extra one.";
-    if (gained && what.today) {
+    words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." :
+      early ? "That was " + dayName(what.day, "whose") + (done(what.url) ? "." : ". Today’s is ready when you are.") : "That was an extra one.";
+    if (gained && (what.today || early)) {
       var got = document.createElement("span");
       got.className = "earned";
       got.textContent = "You earned " + (gained === 1 ? "1 petal" : gained + " petals") + " for the shop.";
@@ -232,8 +285,8 @@
     button.className = "play";
     button.textContent = "Share how it went";
     button.addEventListener("click", function () {
-      var date = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      share([what.game + (what.today ? ", " + date : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
+      var date = (early ? dateOf(what.day) : now).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      share([what.game + (what.today || early ? ", " + date : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
     });
     words.appendChild(button);
     var next = another(what.url);
@@ -250,6 +303,7 @@
     }
     box.textContent = "";
     box.appendChild(words);
+    learn(what.url);
   }
 
   // The second touch of a double tap on the last move, or on "Next question", lands on whatever has come under the finger.
@@ -258,6 +312,7 @@
   document.addEventListener("click", function (e) {
     var it = e.target.closest && e.target.closest("a,button"), before = last;
     last = { it: it, at: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (it && it.matches("#next,#new")) quieten(); // not as a game ends, when the page would jump, but with the next one
     if (!e.detail || !it || !before || it === before.it || (before.it && before.it.closest(".note-done")) || e.timeStamp - before.at > 400 || Math.abs(e.clientX - before.x) > 30 || Math.abs(e.clientY - before.y) > 30) return;
     if (!it.matches("#next,#new,.note-done a,.note-done button,#answers button")) return;
     e.preventDefault();
@@ -287,5 +342,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

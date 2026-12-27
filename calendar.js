@@ -186,7 +186,7 @@
       on.forEach(function (c) { taken[c] = true; });
       return place;
     });
-    $("how").innerHTML = "Cover everything except <b></b>. Slide the blocks on, and tap one to turn it.";
+    $("how").innerHTML = "Cover everything except <b></b>." + (document.documentElement.classList.contains("knows") ? "" : " Slide the blocks on, and tap one to turn it.");
     $("how").querySelector("b").textContent = words;
 
     board.textContent = "";
