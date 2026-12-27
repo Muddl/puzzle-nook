@@ -77,7 +77,7 @@
   function earn(last) {
     var three = {}, all = petals(), sum = 0;
     try { three = JSON.parse(localStorage.getItem("three")) || {}; } catch (e) {}
-    // The day's own three, even after "Three more", as app.js left them. Any level of a game counts for it, once.
+    // The day's own three, even after "Three more", as home-today.js left them. Any level of a game counts for it, once.
     var double = three.day === last.day ? [].concat(three.first || three.urls || [], three.pick || []) : [];
     last.urls.forEach(function (url) {
       var at = double.map(plain).indexOf(plain(url));
@@ -301,7 +301,7 @@
     var other = left.filter(function (p) { return !here || p.group !== here.group; });
     if (other.length) left = other;
     if (!left.length) return null;
-    // First the rest of today's three, from the home page (app.js).
+    // First the rest of today's three, from the home page (home-today.js).
     var three = {};
     try { three = JSON.parse(localStorage.getItem("three")) || {}; } catch (e) {}
     var rest = three.day === today && Array.isArray(three.urls) ? three.urls.filter(function (u) { return u !== url && all.indexOf(u) < 0; }) : [];

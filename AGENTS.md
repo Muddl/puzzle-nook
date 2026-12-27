@@ -30,7 +30,9 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
 | `holidays.js` | The other American holidays: dates, greetings, drawings, and what each game does for them |
-| `index.html`, `app.js` | The home page and its tabs, welcome, options and install steps |
+| `index.html`, `home-start.js` | The home page, and what sets it going: the tabs, the first visit, and coming back to where it was left |
+| `home.js` | What the parts of the home page share. Each part lists what it has for the others at its end, and they find it in `window.home` |
+| `home-today.js`, `home-games.js`, `home-garden.js`, `home-settings.js` | The parts: today's three and the pick, the games, the garden and petals, and everything in More with the welcome and install steps |
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
@@ -83,7 +85,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `gameName`. Only the days before today put them in order, so nothing moves while someone is playing: a game that's new today joins the end.
 - **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
   finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
-  The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `app.js`).
+  The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `home-start.js`).
 - `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
@@ -177,7 +179,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
 - **The iPhone's share list covers the bottom half of the screen.** So the install steps are in a tall sheet, with the first ones near the top, where they stay in sight.
-  The arrow that points at the browser's own button (`installSteps` in `app.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
+  The arrow that points at the browser's own button (`installSteps` in `home-settings.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app. It's also why a moved copy that opens in Safari has to be copied and pasted into the app.
 - **A covered card shows only a strip in a long column.** `fitCorner` in `cards.js` sizes its number and suit to fit that strip whole. Another font, or a tighter
