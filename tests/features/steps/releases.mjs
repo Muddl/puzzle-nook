@@ -28,11 +28,14 @@ function publish(kept, name, files = null) {
 }
 const saysHome = (page) => page.evaluate(() => document.documentElement.dataset.release);
 const saysQuilt = (page) => page.evaluate(() => [document.documentElement.dataset.release, window.fromRelease]);
+// With Playwright attached, Chromium sometimes never finishes a page that's loading just as a new worker takes over: 25 of 150
+// changes, and none of 223 in the same browser without Playwright. So a page gets ten seconds, and becomes() opens it again.
+const PATIENCE = { timeout: 10_000 };
 async function look(page, address) {
-  await page.goto(address + "quilt.html");
+  await page.goto(address + "quilt.html", PATIENCE);
   await expect(page.locator("#board button").first()).toBeVisible();
   const quilt = await saysQuilt(page);
-  await page.goto(address);
+  await page.goto(address, PATIENCE);
   await expect(page.locator("#today a").first()).toBeVisible();
   return [...quilt, await saysHome(page)];
 }
