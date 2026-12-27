@@ -7,12 +7,14 @@
   "scripts": {
     "test": "bddgen && playwright test",
     "accessibility": "npm test -- --project=accessibility",
-    "evidence": "node tests/evidence.mjs"
+    "evidence": "node tests/evidence.mjs",
+    "lint": "oxlint ."
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "jsqr": "1.4.0",
+    "oxlint": "1.99.0",
     "playwright-bdd": "10.0.0"
   }
 }
