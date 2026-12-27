@@ -37,7 +37,10 @@ Then("every page follows the rules", async ({ page, kept }) => {
 });
 
 Then("everything that slides up follows the rules", async ({ page, kept }) => {
-  await page.addInitScript(() => localStorage.setItem("garden", '{"20800":1,"20811":3,"20880":2}'));
+  await page.addInitScript(() => {
+    localStorage.setItem("garden", '{"20800":1,"20811":3,"20880":2}');
+    localStorage.setItem("favorites", JSON.stringify(["Sudoku", "FreeCell"])); // so their row is there too
+  });
   await open(page, "./", kept.time, kept.colors);
   const menus = await page.locator("[data-menu]").evaluateAll((all) => all.map((b) => b.dataset.menu));
   const openers = [...menus.map((name) => `[data-menu="${name}"]`), "#garden", "#news", "#options", "#install"];
@@ -58,6 +61,16 @@ Then("every game, played and finished, follows the rules", async ({ page, kept }
     await check(page, `${label(address)} with hints, ${kept.day}, ${kept.colors}`);
     for (let n = 0; n < 90 && await hint.isVisible() && !address.startsWith("cards"); n++) await hint.click();
     if (await page.locator(".note-done").isVisible()) await check(page, `${label(address)} finished, ${kept.day}, ${kept.colors}`);
+  });
+  await step(page, "home, with all three finished", async () => {
+    await open(page, "./", kept.time, kept.colors);
+    await page.evaluate(() => JSON.parse(localStorage.getItem("three")).first.forEach((url, i) => {
+      window.daily.finish(url);
+      if (i) window.daily.note(document.createElement("div"), { game: "A game", url, title: "", today: true, result: ["🔎 Found all 6, no hints"] }); // and one that can't say how it went
+    }));
+    await page.reload();
+    await expect(page.locator("#share-three")).toBeVisible();
+    await check(page, `home with all three finished, ${kept.day}, ${kept.colors}`);
   });
 });
 

@@ -16,6 +16,7 @@ Feature: Games on other websites
   Scenario: A game that's only partly free says so before it's opened
     Given they open the home page
     Then every game that ends in a subscription says so in its menu, with a lock, and no other game has one
+    And as a favorite it keeps its lock, clear of the globe, once it's finished too
 
   @tablet
   Scenario: Going to an outside game and back

@@ -93,7 +93,7 @@ Then("games still open beside files from before the update", async ({ page }) =>
 });
 
 Then("they are about to check every page", async ({ page, kept }) => {
-  kept.keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "cards-solitaire-three", "cards-freecell", "cards-peaks", "cards-scorpion", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "sudoku-level", "mystery", "untangle", "calendar", "pairs", "seek", "decorate", "decorate-house"];
+  kept.keys = ["three", "results", "favorites", "added", "finished", "garden", "cards-solitaire", "cards-solitaire-three", "cards-freecell", "cards-peaks", "cards-scorpion", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "sudoku-level", "mystery", "untangle", "calendar", "pairs", "seek", "decorate", "decorate-house"];
   kept.pages = { "": "#today a", ...OURS };
   kept.errors = [];
   page.on("pageerror", (e) => kept.errors.push(e.message));
@@ -101,7 +101,7 @@ Then("they are about to check every page", async ({ page, kept }) => {
 
 Then("whatever is damaged, every page still opens", async ({ page, kept }) => {
   kept.day = await page.evaluate(() => { const now = new Date(); return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000; });
-  for (const damaged of ["{cut off", "null", "[]", "7", "{}", JSON.stringify({ day: kept.day })]) {
+  for (const damaged of ["{cut off", "null", "[]", "7", "{}", JSON.stringify({ day: kept.day }), JSON.stringify({ day: kept.day - 1, round: 0, kept: 7, older: [null, 7, { day: kept.day - 2, round: 0 }] })]) {
     await step(page, `Everything opens with "${damaged}" saved`, async () => {
       for (const [address, shows] of Object.entries(kept.pages)) {
         await page.evaluate(([keys, damaged]) => keys.forEach((k) => localStorage.setItem(k, damaged)), [kept.keys, damaged]);

@@ -6,12 +6,12 @@
   var festive = /set=christmas/.test(location.search), NAME = festive ? "Christmas Trivia" : "Trivia";
   document.title = document.querySelector("h1").textContent = NAME;
   var SET = festive ? "TRIVIA_CHRISTMAS" : "TRIVIA", MORE = 20813; // the day the newer questions join in
-  var ALL = (window[SET].trim() + (window.daily.today < MORE ? "" : window[SET + "_MORE"] || "")).trim().split("\n").map(function (line) { return line.split("|"); });
 
   // answers: what was picked for each question so far, as a place in its line, so 1 is the right one.
   var game = window.play({ key: festive ? "trivia-christmas" : "trivia", url: "trivia.html" + (festive ? "?set=christmas" : ""),
     game: NAME, thing: "questions", fresh: function () { return { answers: [] }; }, draw: draw });
   var questions, at;
+  var ALL = (window[SET].trim() + (game.state.day < MORE ? "" : window[SET + "_MORE"] || "")).trim().split("\n").map(function (line) { return line.split("|"); });
 
   function shuffle(list, random) {
     for (var i = list.length - 1; i > 0; i--) {
@@ -23,7 +23,7 @@
   }
   // On a holiday, the day's own questions. The extra ones are from the usual list.
   function special() {
-    var today = !festive && !game.state.round && window.holidayOn && window.holidayOn(new Date()), sets = window.TRIVIA_HOLIDAYS;
+    var today = !festive && !game.state.round && window.holidayOn && window.holidayOn(game.date || new Date()), sets = window.TRIVIA_HOLIDAYS;
     return today && today.today && sets && sets[today.name] ? { name: today.title || today.name, list: sets[today.name].trim().split("\n").map(function (line) { return line.split("|"); }) } : null;
   }
   // Each day takes the next seven, so nothing is asked again until all of them have been.
