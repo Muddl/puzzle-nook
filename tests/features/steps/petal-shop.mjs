@@ -617,6 +617,7 @@ Then("a pair in Picture Pairs opens one too", async ({ page, kept }) => {
 });
 
 Then("the flowers wait while they're out of sight", async ({ page, kept }) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 500 }); // on a tall tablet the garden is in sight from the start
   await start(page, { garden: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [DAY - i - 1, 1])) });
   kept.sizes = () => page.locator("#garden .flower").evaluateAll((all) => all.map((f) => Number(getComputedStyle(f).opacity)));
   await expect(page.locator("#garden .flower")).toHaveCount(9);

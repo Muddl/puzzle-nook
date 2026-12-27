@@ -463,6 +463,11 @@
         $("kinds").scrollLeft = along;
         page.style.overflowAnchor = "none";
         scrollBy(0, list.getBoundingClientRect().top - was);
+        // A short list on a tall screen leaves the page nowhere to go, so it gets the room.
+        if (list.getBoundingClientRect().top - was > 1) {
+          list.style.minHeight = innerHeight + "px";
+          scrollBy(0, list.getBoundingClientRect().top - was);
+        }
         requestAnimationFrame(function () { requestAnimationFrame(function () { page.style.overflowAnchor = ""; }); });
       }
     }
@@ -508,7 +513,7 @@
   function showEvery(fresh) {
     var box = $("every"), ours = puzzles.filter(function (p) { return !website(p); });
     if (!box) return;
-    box.textContent = "";
+    box.textContent = box.style.minHeight = "";
     if (!kind) {
       box.appendChild(el("ul", "icons"));
       icons(box.lastChild, ours);
