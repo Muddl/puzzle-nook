@@ -536,12 +536,16 @@
   // ---- The tabs along the bottom: Today, Games and More. ----
   // Beside an older page or older styles there are none, and everything is on one long page.
   var tabs = $("tabs"), tab = "today", places = {};
-  function showTab(name) {
-    tab = name === "games" || name === "more" ? name : "today";
+  function showTab(which) {
+    tab = which === "games" || which === "more" ? which : "today";
     ["today", "games", "more"].forEach(function (t) {
       document.documentElement.classList.toggle("tab-" + t, t === tab);
       var b = tabs.querySelector('[data-tab="' + t + '"]');
       if (t === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      // To a screen reader, its name is the title of the page while the greeting is out of sight, and what's under it moves up too.
+      if (t !== "today") document.querySelectorAll(t === "games" ? ".pick h2, .pick h3" : ".more-things h2, .more-things h3").forEach(function (h) {
+        if (t === tab) h.setAttribute("aria-level", h.tagName === "H2" ? "1" : "2"); else h.removeAttribute("aria-level");
+      });
     });
   }
   function goTab(name) {
