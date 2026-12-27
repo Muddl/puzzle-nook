@@ -51,6 +51,7 @@ window.play = function (what) {
   if (!game.state) game.state = kept || fresh(daily.done(what.url) ? 1 : 0);
   var early = game.state.day !== today;
   game.date = early ? daily.dateOf(game.state.day) : new Date();
+  window.playDay = game.date; // for How to play
   game.christmas = window.dressPage(game.date); // from look.js
 
   function store() {
@@ -95,14 +96,14 @@ window.play = function (what) {
   var drawing = false;
   // Which puzzle this is, on the line under the name.
   game.which = function () {
-    var line = $("day"), quiet = document.documentElement.classList.contains("knows"), state = game.state, words;
+    var line = $("day"), quiet = document.documentElement.classList.contains("knows"), state = game.state, waits = knows && !early && !state.round && older[0], words;
     if (early) words = state.round ? "An extra one from " + daily.dayName(state.day) : daily.dayName(state.day, true) + " " + what.thing;
-    else words = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + (quiet ? "" : ", the same for everyone");
+    else words = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + (quiet || waits ? "" : ", the same for everyone");
     if (!line || line.getAttribute("data-says") === words) return; // or a screen reader says it again with every move
     line.setAttribute("data-says", words);
     line.textContent = words;
-    var waits = !early && !state.round && older[0];
-    if (!waits || !knows) return;
+    document.documentElement.classList.toggle("tells", !!(early || waits)); // a small screen shows this line after all
+    if (!waits) return;
     var back = document.createElement("button");
     back.type = "button";
     back.className = "earlier";

@@ -23,11 +23,13 @@
   .calendar .day{display:none}
   .calendar .say{min-height:1.6rem}
   .oak{width:min(100%,max(13rem,100vh - 23rem));width:min(100%,max(13rem,100svh - 23rem))}
+  .tells .oak{width:min(100%,max(12rem,100vh - 24.7rem));width:min(100%,max(12rem,100svh - 24.7rem))} /* room for the line about the other day's */
 }
 @media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){ /* a small phone: nine in one row of five and one of four, closer together */
   .blocks{--unit:12px;gap:0 .2rem}
   .calendar .choices .quiet{padding:.5rem .6rem}
   .oak{width:min(100%,max(13rem,100vh - 21rem));width:min(100%,max(13rem,100svh - 21rem))}
+  .tells .oak{width:min(100%,max(12rem,100vh - 22.7rem));width:min(100%,max(12rem,100svh - 22.7rem))}
 }
 @media (min-width:44rem) and (orientation:portrait){
   .calendar{max-width:44rem}

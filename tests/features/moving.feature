@@ -84,10 +84,11 @@ Feature: Moving to another device
     And a small copy that would swell up to fill the memory is stopped
     And nothing about the copy was sent to any website
 
-  Scenario: A copy from another day keeps the garden and leaves that day's puzzles
+  Scenario: A copy from another day keeps the garden and that day's half-done puzzles
     Given a copy from yesterday arrives
     And they tap "Use it here in Safari"
     Then the page says which day the copy is from
     When they tap "Bring it in"
     And they open the home page
     Then yesterday's flower stays, and nothing counts as finished today
+    And yesterday's half-done garden is there to finish
