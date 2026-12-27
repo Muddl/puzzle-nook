@@ -194,4 +194,5 @@ pull request. The commands are in the README.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
 - **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.
-- **No scheduled jobs.** The checks run when something changes. GitHub also pauses schedules after 60 quiet days.
+- **One scheduled job.** `links.yml` looks once a week whether the games on other websites are still there. Everything else runs when something changes.
+  GitHub pauses schedules after 60 quiet days. Nothing breaks if it does.

@@ -1,0 +1,22 @@
+# Once a week, looks whether the games on other websites are still there. If one isn't, GitHub emails whoever last changed the line with
+# the schedule below, and the run says which. It isn't needed for a merge.
+name: Links
+on:
+  schedule:
+    - cron: "23 13 * * 1" # Monday mornings
+  workflow_dispatch:
+  pull_request:
+    paths: [tests/check-links.mjs, .github/workflows/links.yml]
+permissions:
+  contents: read
+jobs:
+  links:
+    name: Games on other websites
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: node tests/check-links.mjs

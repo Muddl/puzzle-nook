@@ -59,6 +59,7 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest @axe-core/playwright@latest`, and use the newest versions of the actions named in `.github/workflows/` |
 | `Mistakes in the code` fails | It names the file and line, such as a word that means nothing or a setting written twice. `npm run lint` shows the same on a computer |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
+| The weekly **Links** check fails | A game on another website has moved or gone. The run says which. Change its address in `puzzles.js`, or take it out |
 | Any other check fails | Open it to see which test failed, and what it expected. Nothing goes online until a release passes them all |
 
 ## Checking a move between devices
