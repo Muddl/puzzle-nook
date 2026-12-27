@@ -18,6 +18,9 @@
 .saying .on b{box-shadow:inset 0 0 0 3px var(--terracotta-deep)}
 .saying.solved b{background:var(--good);box-shadow:none;color:#fff}
 .saying.solved small{visibility:hidden}
+/* With the numbers gone, the letters settle into the middle of the paper */
+.saying .word{transition:transform .6s .35s ease-in-out}
+.saying.solved .word{transform:translateY(.65rem)}
 /* A long one, on a phone */
 @media (max-width:43.99rem){
   .saying.long{gap:5px 12px}
@@ -42,6 +45,7 @@
   .meaning{margin-top:-1rem}
   /* A long one needs all the room there is, so it does without the paper and the seal. */
   .saying.long{margin-bottom:.6rem;padding:0;background:none;box-shadow:none}
+  .saying.long.solved .word{transform:none}
   .saying.long::before,.saying.long::after{content:none}
   .long+.meaning{margin-top:0;border-radius:1rem}
 }
