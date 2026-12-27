@@ -75,6 +75,9 @@ a server. Never charge for anything. The one place money comes up is a line at t
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
 - **The home page** shows every game of ours, and the name of a kind opens its menu. Someone’s favorites are the first row, once there are any. Games on other websites have one menu of their own, which is where the word about ads is. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
+- **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
+  finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
+  The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `app.js`).
 - `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
@@ -148,13 +151,13 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
   they used it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three`, `known`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
+  `letter`, `three`, `results`, `known`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
