@@ -2,7 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-27", changes: [
-    { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today, and after half an hour a small note suggests a break. You can turn both off in Options." }
+    { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today, and after half an hour a small note suggests a break. You can turn both off in Options." },
     { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" }
   ] },
   { day: "2026-12-25", changes: [
