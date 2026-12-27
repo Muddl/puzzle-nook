@@ -24,7 +24,7 @@ Then("every outside game names its website, and our own don't", async ({ page })
 });
 
 Then("every game that ends in a subscription says so in its menu", async ({ page }) => {
-  const paid = await page.evaluate(() => window.APP.puzzles.filter((p) => /subscription/.test(JSON.stringify(p))).map((p) => ({ name: p.name, group: p.group })));
+  const paid = await page.evaluate(() => window.APP.puzzles.filter((p) => /subscription/.test(JSON.stringify(p))).map((p) => ({ name: p.name, group: /^http/.test(p.url) ? "Other websites" : p.group })));
   for (const { name, group } of paid) {
     await tile(page, group).click();
     const row = sheet(page).getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
