@@ -1,6 +1,6 @@
 // How long someone has played today, on a clock the test moves along.
 import { Given, When, Then, expect } from "./setup.mjs";
-import { sheet, button, done } from "./tools.mjs";
+import { sheet, button, done, goTo } from "./tools.mjs";
 
 const MINUTE = 60000, line = (page) => page.locator("#time");
 const front = (page, hidden) => page.evaluate((away) => {
@@ -32,6 +32,7 @@ When("they answer all the questions", async ({ page }) => {
   }
 });
 When("they switch {string} in Options", async ({ page }, name) => {
+  await goTo(page, page.locator("#options"));
   await button(page, "Options").click();
   const it = sheet(page).getByRole("switch", { name }), was = await it.getAttribute("aria-checked");
   await it.click();
@@ -48,10 +49,15 @@ When("they play in another tab, and come back", async ({ page }) => {
 });
 
 Then("the home page says nothing about time", async ({ page }) => {
+  await goTo(page, page.locator("#today .one"));
   await expect(page.locator("#today .one").first()).toBeVisible();
   await expect(line(page)).toBeHidden();
 });
-Then("it says {string}", ({ page }, words) => expect(line(page)).toHaveText(words));
+Then("it says {string}", async ({ page }, words) => {
+  await goTo(page, page.locator("#today .one"));
+  await expect(line(page)).toBeVisible();
+  await expect(line(page)).toHaveText(words);
+});
 Then("neither the game nor the finished note says anything about time", async ({ page }) => {
   await expect(page.locator(".note-done")).toBeVisible();
   await expect(page.locator("body")).not.toContainText(/playing for|played for/);

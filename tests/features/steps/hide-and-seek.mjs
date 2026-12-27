@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { sheet, button, one, at, tile, settled } from "./tools.mjs";
+import { button, one, at, settled, openKind, listed } from "./tools.mjs";
 
 const spotted = (page) => page.locator("#board button");
 
@@ -84,8 +84,8 @@ Then("Christmas and New Year's Eve have hunts among today's games", async ({ pag
   for (const [day, name, what] of [["2026-12-24", "Candy Cane Hunt", "candy canes"], ["2026-12-25", "Candy Cane Hunt", "candy canes"], ["2026-12-31", "Clock Hunt", "clocks"]]) await step(page, `${name}, on ${day}, in the menu`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
-    await tile(page, "Pictures and places").click();
-    await follow(page, sheet(page).getByRole("link", { name: "Play " + name }));
+    await openKind(page, "Pictures and places");
+    await follow(page, listed(page).getByRole("link", { name: "Play " + name }));
     await expect(page.locator("#how")).toContainText(`Ten ${what} are hiding`);
     await expect(spotted(page)).toHaveCount(10);
   });

@@ -2,6 +2,7 @@
 import { devices, mergeTests } from "@playwright/test";
 import { test as bdd, createBdd } from "playwright-bdd";
 import { test as ours, expect, caption } from "../../helpers.mjs";
+import { goTo, openKind, listed } from "./tools.mjs";
 
 // The addresses of the pages, by the names the scenarios use.
 export const GAMES = {
@@ -76,15 +77,19 @@ Given(/^(.+) is already finished for today$/, ({ page }, game) => page.addInitSc
 
 When("they open the page again", ({ page }) => page.reload());
 When(new RegExp(`^they open (${Object.keys(GAMES).join("|")})$`), ({ page }, name) => page.goto(GAMES[name]));
-When("they open the {string} menu", ({ page }, menu) => page.locator(`[data-menu="${menu}"]`).click());
-When(/^they open (.+) from the "(.+)" menu$/, async ({ page }, game, menu) => {
-  await page.locator(`[data-menu="${menu}"]`).click();
-  const link = page.getByRole("dialog").getByRole("link", { name: "Play " + game });
+When("they look at the {string} games", ({ page }, kind) => openKind(page, kind));
+When(/^they open (.+) from the "(.+)" games$/, async ({ page }, game, kind) => {
+  await openKind(page, kind);
+  const link = listed(page).getByRole("link", { name: "Play " + game });
   const address = await link.evaluate((a) => a.href);
   await link.click();
   await page.waitForURL(address);
 });
-When("they tap {string}", ({ page }, name) => page.getByRole("button", { name, exact: true }).click());
+When("they tap {string}", async ({ page }, name) => {
+  const button = page.getByRole("button", { name, exact: true, includeHidden: true }).first();
+  await goTo(page, button);
+  await button.click();
+});
 
 // Captions, when recording, with a tick only on what worked. EVIDENCE=1 has to be there for bddgen too, or these scenarios have no person.
 if (process.env.EVIDENCE) AfterStep(async ({ person, page: own, $step }) => {

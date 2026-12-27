@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { LETTER, letterTo, step, follow } from "../../helpers.mjs";
-import { done, sheet, button, at, tile, settled, findWord } from "./tools.mjs";
+import { done, sheet, button, at, settled, findWord, openKind, listed, goTo } from "./tools.mjs";
 
 // Finds every word that's left in a word search, by tapping its first and last letters.
 async function findAll(page) {
@@ -12,7 +12,8 @@ async function findAll(page) {
 }
 
 Then("the name on this device is already filled in", async ({ page, kept }) => {
-  await follow(page, page.getByRole("link", { name: "Make a puzzle" }));
+  await goTo(page, page.locator("#make"));
+  await follow(page, page.locator("#make"));
   kept.word = (n) => page.getByLabel(`Word ${n}`, { exact: true });
   kept.send = page.getByRole("button", { name: "Send it to someone" });
   kept.wrong = page.locator("#wrong");
@@ -322,8 +323,8 @@ Then("the day after, that game is gone from the top but still in its menu", asyn
   await at(page, "2026-12-26T08:00:00-05:00");
   await page.goto("./");
   await expect(kept.pick).toBeHidden();
-  await tile(page, "Other websites").click();
-  await expect(sheet(page).getByRole("link", { name: "Play Krillion Christmas" })).toBeVisible();
+  await openKind(page, "Other websites");
+  await expect(listed(page).getByRole("link", { name: "Play Krillion Christmas" })).toBeVisible();
 });
 
 Then("every pick in the real list can be opened", async ({ request, page }) => {

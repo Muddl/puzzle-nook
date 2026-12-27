@@ -6,7 +6,7 @@ Feature: Things to decorate
     Given the phone can share pictures
     And it is 10 AM on December 24, 2026
     And they open the home page
-    And they open Trim the Tree from the "Christmas" menu
+    And they open Trim the Tree from the "Christmas" games
     Then tapping hangs things on the tree, each in its own place
     And a decoration can be made bigger, turned, or taken off
     And the color of the lights can change
@@ -38,7 +38,7 @@ Feature: Things to decorate
     And they open Trim the Tree
     And they tap "Add: Gold star"
     And they open the home page
-    And they open Gingerbread House from the "Christmas" menu
+    And they open Gingerbread House from the "Christmas" games
     Then every candy has a drawing, and goes on the house
     And “All done” lights the windows, and it counts for the day
     And the tree and the house are each kept

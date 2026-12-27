@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { done, sheet, at, tile, outsideGame } from "./tools.mjs";
+import { sheet, at, outsideGame, openKind, listed } from "./tools.mjs";
 
 Then("the page is wearing the {}", async ({ page, kept }, value) => {
   const [look, day] = [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]].find(([look, day]) => String(look) === value);
@@ -8,18 +8,16 @@ Then("the page is wearing the {}", async ({ page, kept }, value) => {
 });
 
 Then("every outside game names its website, and our own don't", async ({ page }) => {
-  const menus = await page.locator("[data-menu]:visible").evaluateAll((t) => t.map((x) => x.dataset.menu));
+  const menus = await page.locator("#kinds [data-menu]").evaluateAll((t) => t.map((x) => x.dataset.menu));
   expect(menus).toContain("Other websites");
-  for (const menu of menus) {
-    await tile(page, menu).click();
-    for (const row of await sheet(page).getByRole("listitem").all()) {
+  for (const menu of menus.filter((name) => name !== "All")) {
+    await openKind(page, menu);
+    for (const row of await listed(page).getByRole("listitem").all()) {
       expect(await row.locator(".site").count() > 0, "in a menu of their own").toBe(menu === "Other websites");
       const name = await row.locator(".name").textContent(), address = await row.getByRole("link").getAttribute("href");
       if (!address.startsWith("http")) await expect(row.locator(".site"), name).toHaveCount(0);
       else await expect(row.locator(".site"), name).toContainText(new URL(address).hostname.replace(/^www\./, ""));
     }
-    await done(page);
-    await expect(sheet(page)).toBeHidden();
   }
 });
 
@@ -27,16 +25,14 @@ Then("every game that ends in a subscription says so in its menu, with a lock, a
   const puzzles = await page.evaluate(() => window.APP.puzzles);
   for (const p of puzzles) expect(!!p.subscription, p.name).toBe(/subscription/.test(p.tip || ""));
   for (const group of new Set(puzzles.filter((p) => p.subscription).map((p) => /^http/.test(p.url) ? "Other websites" : p.group))) {
-    await tile(page, group).click();
-    for (const row of await sheet(page).getByRole("listitem").all()) {
+    await openKind(page, group);
+    for (const row of await listed(page).getByRole("listitem").all()) {
       const name = await row.locator(".name").textContent(), paid = puzzles.find((p) => p.name === name)?.subscription;
       await expect(row.locator(".picture .lock"), name).toHaveCount(paid ? 1 : 0);
       if (!paid) continue;
       await expect(row.locator(".picture .lock"), name).toBeVisible();
       await expect(row.getByText(/subscription/), name).toBeVisible();
     }
-    await done(page);
-    await expect(sheet(page)).toBeHidden();
   }
 });
 
@@ -48,7 +44,7 @@ Then("as a favorite it keeps its lock, clear of the globe, once it's finished to
     localStorage.setItem("finished", JSON.stringify({ day: Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), urls: [p.url] }));
   }, paid);
   await page.reload();
-  const icon = page.locator(".icon", { hasText: paid.name });
+  const icon = page.locator(".icon:visible", { hasText: paid.name }).first();
   await expect(icon).toHaveClass(/got/);
   await expect(icon.getByRole("img", { name: /needs a subscription/ })).toBeVisible();
   await icon.scrollIntoViewIfNeeded();
@@ -64,20 +60,20 @@ Then("today's three are all our own", async ({ page }) => {
 
 Then("the game opens on its own page, and the menu is still there afterwards", async ({ page, context, kept }) => {
   kept.game = await outsideGame(page);
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   const opening = context.waitForEvent("page");
-  await sheet(page).getByRole("link", { name: "Play " + kept.game.name }).click();
+  await listed(page).getByRole("link", { name: "Play " + kept.game.name }).click();
   const outside = await opening;
   await outside.waitForLoadState();
   await outside.close();
-  await expect(sheet(page).getByRole("heading", { name: "Other websites" })).toBeVisible();
+  await expect(listed(page).getByRole("link", { name: "Play " + kept.game.name })).toBeVisible();
 });
 
 Then("the app says there's no signal, and offers the games that still work", async ({ page, context, kept }) => {
   kept.game = await outsideGame(page);
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   await context.setOffline(true);
-  await sheet(page).getByRole("link", { name: "Play " + kept.game.name }).click();
+  await listed(page).getByRole("link", { name: "Play " + kept.game.name }).click();
   await expect(sheet(page).getByRole("heading", { name: "No internet right now" })).toBeVisible();
   await expect(sheet(page).getByRole("link", { name: "Play Solitaire" })).toBeVisible();
   await expect(sheet(page).locator(".site")).toHaveCount(0);
@@ -86,8 +82,8 @@ Then("the app says there's no signal, and offers the games that still work", asy
 
 Then("there's nothing extra to tap until the game has been opened", async ({ page, kept }) => {
   kept.game = await outsideGame(page);
-  await tile(page, "Other websites").click();
-  kept.row = sheet(page).locator(".puzzle").filter({ hasText: kept.game.short || kept.game.about });
+  await openKind(page, "Other websites");
+  kept.row = listed(page).locator(".puzzle").filter({ hasText: kept.game.short || kept.game.about });
   kept.finished = kept.row.getByRole("button", { name: "I finished it" });
   await expect(kept.finished).toBeHidden();
 });
@@ -109,11 +105,11 @@ Then("a tap by mistake can be taken back", async ({ kept }) => {
 
 Then("it's remembered that day, and forgotten the next", async ({ page, kept }) => {
   await page.reload();
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   await expect(kept.row).toContainText("Finished today");
   await at(page, "2026-12-26T10:00:00-05:00");
   await page.reload();
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   await expect(kept.row).toBeVisible();
   await expect(kept.row.locator(".finish")).toBeHidden();
 });

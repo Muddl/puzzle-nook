@@ -5,7 +5,7 @@ Feature: Untangle
     Given it is 10 AM on April 9, 2027
     And the phone can share
     And they open the home page
-    And they open Untangle from the "Just for fun" menu
+    And they open Untangle from the "Just for fun" games
     Then it starts in a tangle, with nothing in bloom
     And a flower slides to where it's let go, and its strings follow
     And a flower can be tapped, and then its new place
