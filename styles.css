@@ -69,15 +69,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* The games, laid out like apps: someone's own, then every one, or a kind at a time */
-.pick h3,.mine h2,.more-things h3{margin:0 0 .6rem;font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.15}
-.mine{margin-top:1.6rem}
-.mine .icons{margin:0}
+.pick h3,.more-things h3{margin:0 0 .6rem;font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.15}
+/* A little something for today: a card that turns over */
+.little{margin-top:1.4rem;perspective:60rem}
+.little-card{display:grid;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.little-card.over{transform:rotateY(180deg)}
+.little-side{position:relative;grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-width:0;padding:1.5rem min(1.4rem,5vw) 1.4rem;border-radius:1.6rem;background:var(--paper);text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.little-side::before{content:"";position:absolute;inset:.5rem;border:2px dashed var(--ochre);border-radius:1.2rem;opacity:.55;pointer-events:none}
+.little-back{transform:rotateY(180deg)}
+.little .picture{border-radius:50%}
+.little h2{font-family:inherit;font-weight:700;font-size:1.1rem;color:var(--terracotta-deep);outline:0}
+.little-words{font-family:Caprasimo,Georgia,serif;font-size:min(1.45rem,7vw);line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.fact .little-words{font-family:inherit;font-size:1.25rem;line-height:1.35}
+.little-side .quiet{position:relative;margin-top:.2rem}
+.rather .little-side:first-child .quiet{width:100%;margin:0}
+.little-or{margin:-.2rem 0;color:var(--soft)}
+.little-again{position:relative;min-height:44px;padding:.2rem .8rem;color:var(--soft);text-decoration:underline;text-underline-offset:.2em}
+.still .little-card{transition:none}
 .kinds{position:relative;display:flex;gap:.5rem;margin:0 -1.1rem .9rem;padding:.2rem 1.1rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .kinds::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:.35rem 1rem;border-radius:2rem;background:var(--paper);font-weight:700;font-size:1.1rem;line-height:1.15;transition:background .2s,color .2s}
 .chip[aria-pressed=true]{background:var(--button);color:#fff}
 .every{margin-bottom:1.8rem}
 .every h3{margin-top:1.5rem}
+.every>h3:first-child{margin-top:.3rem}
 .away-about{margin:-.3rem 0 .9rem;color:var(--soft);font-size:1.05rem;line-height:1.3;text-wrap:pretty}
 .every.sheet-body{padding:0;overflow:visible}
 .every.fresh{animation:arrive .3s}
@@ -109,7 +124,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tabs.news button:last-child::after{content:"";position:absolute;top:.2rem;left:calc(50% + .8rem);width:.6rem;height:.6rem;border-radius:50%;background:var(--terracotta)}
 .tabbed body{padding-bottom:calc(env(safe-area-inset-bottom) + .6rem + max(52px,1.85rem + min(1.15rem,6.325vw)))} /* as tall as they are */
 .tabbed .pick,.tabbed .garden-page,.tabbed .more-things,.tabbed footer,
-.tabbed:not(.tab-today) header,.tabbed:not(.tab-today) .today,.tabbed:not(.tab-today) .mine,.tabbed.tab-games .ground,.tabbed.tab-more .ground{display:none}
+.tabbed:not(.tab-today) header,.tabbed:not(.tab-today) .today,.tabbed:not(.tab-today) .little,.tabbed.tab-games .ground,.tabbed.tab-more .ground{display:none}
 .tabbed.tab-games .pick,.tabbed.tab-garden .garden-page,.tabbed.tab-more .more-things,.tabbed.tab-more footer{display:block}
 .tabbed .choose-row{margin-top:0}
 .tabbed .garden-page .choose,.tabbed .more-things .choose{margin:0 0 1.1rem;text-align:left}
@@ -319,10 +334,10 @@ footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-
   main:not(.search)>.today{grid-column:1}
   main:not(.search)>.pick{grid-column:2;grid-row:2/span 2}
   /* There's room for the games beside today's three, so they need no tab. */
-  .tabbed.tab-today .pick,.tabbed.tab-games header,.tabbed.tab-games .mine{display:block}
+  .tabbed.tab-today .pick,.tabbed.tab-games header,.tabbed.tab-games .little{display:block}
   .tabbed.tab-games .today,.tabbed.tab-games .ground{display:block}
   main:not(.search)>.garden-page,main:not(.search)>.more-things{grid-column:1/-1}
-  main:not(.search)>.mine{grid-column:1;grid-row:3}
+  main:not(.search)>.little{grid-column:1;grid-row:3}
   .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:min(3rem,3.5vw);align-items:start}
   .kinds{flex-wrap:wrap;margin:0 0 .9rem;padding:0;overflow:visible}
   .tabbed .tabs [data-tab=games]{display:none}

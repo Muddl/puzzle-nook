@@ -120,7 +120,7 @@
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
-    if (list === "urls") { showYours(); if (!kind) showEvery(); } // a kind's own list sees to itself, and has the button that was just tapped
+    if (list === "urls" && !kind) showEvery(); // a kind's own list sees to itself, and has the button that was just tapped
   }
   // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
   var CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -232,10 +232,18 @@
       showTiles();
       showDrift(christmas);
       showEmblem(christmas);
+      showLittle();
     }
     showGarden();
     showPick();
     showThree();
+  }
+
+  // A riddle, a fact or a "would you rather", from little.js. What was done with it stays for the day.
+  function showLittle() {
+    var day = dayNumber(new Date()), was = load("little", {});
+    $("little").hidden = !window.little;
+    if (window.little) window.little.fill($("little"), day, was.day === day && was.did, function (did) { save("little", { day: day, did: did }); });
   }
 
   // The ticks already seen, or null on the first visit. The page can draw itself twice as it opens, so new ones stay new for a moment.
@@ -412,7 +420,6 @@
       if (at < 0) favorites.push(p.name); else favorites.splice(at, 1);
       save("favorites", favorites);
       heart.setAttribute("aria-pressed", String(at < 0));
-      showYours();
     });
     [pictureOf(p), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
@@ -473,12 +480,6 @@
     most.sort(function (a, b) { return b.many - a.many || b.last - a.last || a.at - b.at; });
     return hearts.concat(most.slice(0, Math.max(0, ROOM - hearts.length)).map(function (one) { return one.puzzle; }));
   }
-  function showYours() {
-    var items = yours();
-    $("mine").hidden = !items.length;
-    icons($("mine").querySelector(".icons"), items);
-  }
-
   // ---- Every game: all of them to begin with, or one kind at a time, with a line about each and a heart. ----
   var SHORT = { "Pictures and places": "Pictures", "Just for fun": "Fun" };
   var kind = ""; // the kind that's showing, or "" for all of them
@@ -509,7 +510,7 @@
     if (box.scrollTo) box.scrollTo({ left: to, behavior: still() ? "auto" : "smooth" }); else box.scrollLeft = to;
   }
   function showEvery(fresh) {
-    var box = $("every"), some = puzzles.filter(function (p) { return !kind || p.group === kind; }), away = some.filter(website);
+    var box = $("every"), theirs = kind ? [] : yours(), some = puzzles.filter(function (p) { return kind ? p.group === kind : theirs.indexOf(p) < 0; }), away = some.filter(website);
     function list(items) {
       if (kind) return rows(items);
       var ul = el("ul", "icons");
@@ -517,6 +518,13 @@
       return ul;
     }
     box.textContent = "";
+    // Someone's own come first, and aren't listed again below.
+    if (theirs.length) {
+      box.appendChild(el("h3", "", "Your games"));
+      box.appendChild(list(theirs));
+      box.lastChild.id = "yours";
+      box.appendChild(el("h3", "", "More games"));
+    }
     box.appendChild(list(some.filter(function (p) { return !website(p); })));
     if (away.length) {
       box.appendChild(el("h3", "", "On other websites"));
@@ -530,7 +538,6 @@
   function showGames() {
     showKinds();
     showEvery();
-    showYours();
   }
 
   // ---- The tabs along the bottom: Today, Games, Garden and More. ----
@@ -752,8 +759,9 @@
     b.type = "button";
     b.addEventListener("click", function () {
       closeSheet();
-      goTab("today");
-      $("mine").scrollIntoView();
+      goTab("games");
+      if (kind) pickKind("");
+      scrollTo(0, 0);
     });
     return b;
   }
@@ -852,7 +860,7 @@
   function showHowTo(ending) {
     var list = el("ul", "how");
     [[threeFor(new Date())[0].puzzle.picture, "Three for today", "A warm-up, a thinker and a wind-down wait at the top, with new ones every day."],
-     [(app.groupPictures || {})[groups[0]], "Or choose your own", (tabs && tabs.children[1].offsetWidth ? "Tap “Games” at the bottom to see them all." : "They’re all on the same page.") + " The ones you play most wait under today’s three, and so do any you give a heart."],
+     [(app.groupPictures || {})[groups[0]], "Or choose your own", (tabs && tabs.children[1].offsetWidth ? "Tap “Games” at the bottom to see them all." : "They’re all on the same page.") + " The ones you play most come first, and so do any you give a heart."],
      ["door", "Coming back", "Some puzzles say “Opens” and the name of another website. Just close it, and you’re back here."]
     ].forEach(function (note) {
       var li = el("li"), words = el("span");
