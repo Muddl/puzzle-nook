@@ -91,7 +91,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 
 1. Make its page, styles and script, with `play.js` and its board in `#board`. Say what's particular to it at the top of the script.
 2. Give it its one entry in `puzzles.js`, with a `since` a few days ahead, and a picture in `pictures.js`. The home page, offline use and the general checks all go by that entry.
-3. Run the tests. They fail until it has a guide in `guides.js` and a check for moved copies in `saves.js`, and say so.
+3. Run `npm test -- --project=phone -g "Every game has"`. It names what a new game is still missing, such as its guide in `guides.js` or its check for moved copies in `saves.js`.
 4. Write its own scenarios in a `.feature` file of its own.
 
 If something other than the first button in `#board` shows that it's ready, add that to `SHOWS` in `tests/helpers.mjs`.
@@ -146,7 +146,7 @@ Everything in it is only for looks. How it works is at the top of `shop-things.j
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
-  goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
+  goes in its `GAMES` with a check of its own, and a test says so until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
   `letter`, `three`, `results`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
