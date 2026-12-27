@@ -60,7 +60,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
-| `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
+| `play.js` | Shared by every game of ours but the cards, the jigsaw and Trim the Tree: saving, today's and extra puzzles, ones left from other days, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
 | `tests/features/steps/` | The code each line runs. `setup.mjs` has the lines many scenarios share and the `@tags` for kinds of device, `person.mjs` the browsers people use, and `tools.mjs` what several files need |
@@ -73,7 +73,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
   its own list by the day's number, so adding or removing a puzzle changes every day, today too. Give a new one a `since` a few days ahead, and nobody’s three change partway through a day. `specialDays`, or a holiday, puts its puzzle in
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
-- **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
+- **The home page** shows every game of ours, and the name of a kind opens its menu. Someone’s favorites are the first row, once there are any. Games on other websites have one menu of their own, which is where the word about ads is. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
 - **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
   finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
@@ -82,8 +82,15 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
+- **A puzzle someone has started waits.** Left half done, it opens first the next day, with today's one tap away and a way back (`older`, `idle`, `done`, `kept` and `asked` in
+  `play.js`). Up to three wait. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
+  `new Date()`, or yesterday's puzzle comes out as today's. A page plays one day only: going to another day saves and loads the page again.
 - Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
   it" button once the puzzle has been opened.
+- **A game someone has finished before has a quieter page.** The line about how to play goes, since "How to play" has it, and the line about the day stops
+  explaining itself. `daily.js` keeps the list in `known`, by file name (and `?game=` for the cards), and puts the class `knows` on the page. A new game needs
+  nothing but `daily.note` and an `id="day" class="day"` line in its header. A line that says something new each day, like the date in Calendar Blocks, has the class `keeps`.
+  It never changes as a game ends, or the board would jump.
 - The garden keeps how many were finished on each day, and nothing else. It never mentions a day that was missed, on purpose.
 
 ## How the Petal Shop works
@@ -140,17 +147,17 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
   doubles the wait on a weak signal.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
-  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
-  word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
-  back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
+  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. So `play.js` leaves other days' puzzles alone beside an old
+  `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
+  they used it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three` and `results` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
+  `letter`, `three`, `results` and `known` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or

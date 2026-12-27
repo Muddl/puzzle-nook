@@ -484,5 +484,10 @@ Then("yesterday's flower stays, and nothing counts as finished today", async ({ 
   const now = await saved(page);
   expect(now.garden).toEqual({ [DAY - 1]: 2 });
   expect(now.finished.urls).toEqual([]);
-  expect(now.flowers).toBeUndefined();
+});
+
+Then("yesterday's half-done garden is there to finish", async ({ page }) => {
+  await page.goto("flower-beds.html");
+  await expect(page.locator("#day")).toHaveText("Yesterday’s garden");
+  await expect(page.locator("#garden .flower")).toHaveCount(1);
 });

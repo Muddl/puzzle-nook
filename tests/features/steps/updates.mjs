@@ -101,7 +101,7 @@ Then("they are about to check every page", async ({ page, kept }) => {
 
 Then("whatever is damaged, every page still opens", async ({ page, kept }) => {
   kept.day = await page.evaluate(() => { const now = new Date(); return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000; });
-  for (const damaged of ["{cut off", "null", "[]", "7", "{}", JSON.stringify({ day: kept.day })]) {
+  for (const damaged of ["{cut off", "null", "[]", "7", "{}", JSON.stringify({ day: kept.day }), JSON.stringify({ day: kept.day - 1, round: 0, kept: 7, older: [null, 7, { day: kept.day - 2, round: 0 }] })]) {
     await step(page, `Everything opens with "${damaged}" saved`, async () => {
       for (const [address, shows] of Object.entries(kept.pages)) {
         await page.evaluate(([keys, damaged]) => keys.forEach((k) => localStorage.setItem(k, damaged)), [kept.keys, damaged]);

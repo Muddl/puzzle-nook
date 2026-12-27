@@ -183,3 +183,14 @@ Then("a row of stars stays whole, and a row of the same drawing becomes one", as
   expect(short).toEqual(["⭐⭐▫️⭐⭐⭐⭐ 6 of 7 right", "✏️ All 4 words, no hints", "🌼 All 8 flowers, 1 hint",
     "♠️♥️♣️♦️ Won in 98 moves, no hints", "🧵 Six words in 14 swaps, no hints", "🧩 12 pieces, 1 placed for me"]);
 });
+
+Then("a note for yesterday's Word Wreath leaves today's three as they were", async ({ page }) => {
+  const after = await page.evaluate(() => {
+    const box = document.createElement("div"), day = window.daily.today - 1;
+    window.daily.finishOn("wreath.html", day);
+    window.daily.note(box, { game: "Word Wreath", url: "wreath.html", title: "", day, today: false, result: ["🌿 9 words", "No hints"] });
+    return { beads: box.querySelectorAll(".beads").length, how: window.daily.how("wreath.html"), done: window.daily.three().done, words: box.textContent };
+  });
+  expect(after).toMatchObject({ beads: 0, how: null, done: 0 });
+  expect(after.words).toContain("That was yesterday’s");
+});

@@ -55,3 +55,8 @@ Feature: Sharing
   Scenario: However a game tells how it went, it's short in the three
     Given they open Trivia
     Then a row of stars stays whole, and a row of the same drawing becomes one
+
+  Scenario: Yesterday's puzzle, finished late, isn't counted in today's three
+    Given it is 8 AM on February 20, 2027
+    And they open the home page
+    Then a note for yesterday's Word Wreath leaves today's three as they were

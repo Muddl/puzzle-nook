@@ -70,12 +70,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 /* Every game in sight, laid out like apps */
 .shelf h3{font-size:1rem}
 .kind{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:.3rem .2rem;text-align:left;font-weight:700;font-size:1.2rem;line-height:1.15}
-.kind .count{margin-left:auto;font-weight:400}
-.kind::after{content:"";flex:none;width:.55rem;height:.55rem;margin-right:.2rem;border:solid var(--terracotta-deep);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.kind::after{content:"";flex:none;margin-left:auto;width:.55rem;height:.55rem;margin-right:.2rem;border:solid var(--terracotta-deep);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(4.6rem,22%),1fr));gap:.7rem .3rem;margin:0 0 .7rem;padding:0;list-style:none}
-.icon{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:48px;color:inherit;text-align:center;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.1;overflow-wrap:anywhere;transition:transform .15s}
+.icon{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:48px;color:inherit;text-align:center;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.1;overflow-wrap:anywhere;transition:transform .15s}
 .icon .picture{position:relative;width:4rem;height:4rem;border-radius:1.15rem;background:var(--paper)}
 .icon.got .picture svg:last-child{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
+.elsewhere{position:absolute;left:calc(50% + 1rem);top:2.75rem;display:block;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--paper)}
+.elsewhere svg{display:block;width:100%;height:100%}
 .shelf+.tiles{margin-top:1.6rem}
 .choose{font-size:1.45rem;margin:1.7rem 0 .8rem;text-align:center}
 .choose-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin:1.7rem 0 .8rem}
@@ -538,6 +539,7 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
 .words .got{color:var(--soft);font-weight:400;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ribbon,var(--sage))}
 .done{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;text-align:center;margin:.8rem 0;color:var(--terracotta-deep)}
 .search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
+.earlier{display:inline-flex;align-items:center;min-height:44px;margin:-.65rem 0 -.65rem .5rem;padding:0 .3rem;font-weight:700;color:var(--terracotta-deep);text-decoration:underline;text-underline-offset:.2em}
 /* The note when a game is finished */
 .note-done{max-width:24rem;margin:.6rem auto;padding:1.2rem 1.2rem 1.1rem;border-radius:1.4rem;background:var(--paper);text-align:center;font-family:"Alegreya Sans",sans-serif;font-size:1.15rem;line-height:1.35;color:var(--soft);animation:arrive .5s backwards}
 .note-done svg{display:block;margin:0 auto .4rem;animation:open-up .7s .15s cubic-bezier(.2,.9,.3,1.2) backwards}
@@ -567,6 +569,10 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
   .word-search .choices{align-content:flex-start}
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
+/* Someone who has finished a game knows how it goes (daily.js). A line with something new in it each day stays. */
+.knows header p:not(.day):not(.keeps){display:none}
+/* A puzzle from another day, or one that waits: this is the way there and back, so it shows on every screen (play.js). */
+.tells .search header .day{display:block}
 /* On a small phone the line about how to play steps aside, so the buttons fit. How to play still has it. */
 @media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){
   .flower-beds header p:not(.day),.hidden-pictures header p:not(.day),.untangle header p:not(.day),.word-quilt header p:not(.day),.word-search header p:not(.day),.matching header p:not(.day){display:none}

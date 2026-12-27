@@ -40,17 +40,21 @@ window.saves = (function () {
   // A daily game: parts says how to check what it keeps besides the day, round and hints. idle(state) is true if nobody has played it yet.
   function dayGame(name, parts, idle) {
     function check(s, inside) {
-      if (!isPlain(s) || s.day !== today) return undefined; // yesterday's would start again anyway
-      var out = { day: today, round: whole(s.round, 0, 9999) };
-      if (out.round === undefined) return undefined;
+      if (!isPlain(s)) return undefined;
+      var out = { day: whole(s.day, today - 400, today), round: whole(s.round, 0, 9999) };
+      if (out.day === undefined || out.round === undefined) return undefined;
       var good = Object.keys(parts).every(function (k) { return (out[k] = parts[k](s[k])) !== undefined; });
       if (!good) return undefined;
       ["hints", "last"].forEach(function (k) { if (whole(s[k], 0, 9999) !== undefined) out[k] = s[k]; });
-      var kept = !inside && out.round && check(s.kept, true); // today's, put aside for an extra one
+      ["done", "idle"].forEach(function (k) { if (s[k] === true) out[k] = true; });
+      if (inside) return out;
+      // Today's, put aside for another, and the ones from earlier days that aren't finished. play.js says how they fit together.
+      var kept = check(s.kept, true), older = (Array.isArray(s.older) ? s.older.slice(0, 3) : []).map(function (o) { return check(o, true); }).filter(function (o) { return o && !o.done; });
       if (kept && !kept.round) out.kept = kept;
+      if (older.length) out.older = older;
       return out;
     }
-    return { name: name, check: function (s) { return check(s); }, idle: function (s) { return !s.round && !s.hints && idle(s); } };
+    return { name: name, check: function (s) { return check(s); }, idle: function (s) { return !s.round && !s.hints && !s.older && !s.kept && idle(s); } };
   }
   function deck(cards) { // all 52, once each
     return cards.length === 52 && cards.slice().sort(function (a, b) { return a - b; }).every(function (c, i) { return c === i; });

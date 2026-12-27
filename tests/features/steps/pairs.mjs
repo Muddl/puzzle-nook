@@ -74,6 +74,7 @@ Then("Christmas and other holidays have their own pictures on the cards", async 
     const names = await page.locator("#board button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label").split(", ")[1]));
     expect(new Set(names).size).toBe(10);
     expect(new Set(names.filter((n) => some.includes(n))).size).toBeGreaterThanOrEqual(Math.min(8, some.length));
+    await page.evaluate(() => localStorage.removeItem("pairs")); // or this one waits, and opens first on the next holiday
   });
 });
 

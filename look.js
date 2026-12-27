@@ -76,13 +76,15 @@ window.isChristmasSeason = function (d) {
 };
 
 // Puts on the Christmas look when it's the season, and says whether it did. window.holiday is today's holiday, from holidays.js, or null.
-window.dressPage = function () {
-  var christmas = window.isChristmasSeason(new Date());
+// day: another day to dress for, while someone finishes that day's puzzle.
+window.dressPage = function (day) {
+  day = day || new Date();
+  var christmas = window.isChristmasSeason(day);
   document.documentElement.classList.toggle("christmas", christmas);
   document.querySelector('link[rel="icon"]').href = "icons/tab-" + (christmas ? "christmas" : "everyday") + ".png";
   // The look for a holiday, or for the days before it. New Year's keeps the Christmas one.
   var page = document.documentElement;
-  window.holiday = window.holidayOn ? window.holidayOn(new Date()) : null;
+  window.holiday = window.holidayOn ? window.holidayOn(day) : null;
   page.className = page.className.replace(/\s*\bon-[a-z]+/g, "").trim();
   if (window.holiday) page.classList.add("on-" + window.holiday.look);
   if (window.wearColors) window.wearColors(); // from dark.js
