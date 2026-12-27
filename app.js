@@ -828,7 +828,13 @@
     var broken = el("button", "quiet", "Something not working?");
     broken.type = "button";
     broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
-    openSheet("Options", [form, colorChoice(), toggle, how, move, broken]);
+    // A thank-you for anyone who wants to. It stays the last line here, and nothing else in the app mentions it.
+    var thanks = el("p", "thanks", "Enjoying Puzzle Nook? You can "), coffee = el("a", "", "buy Wade a coffee");
+    coffee.href = "https://ko-fi.com/muddl";
+    coffee.target = "_blank";
+    coffee.rel = "noopener";
+    thanks.append(coffee, " on Ko-fi.");
+    openSheet("Options", [form, colorChoice(), toggle, how, move, broken, thanks]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

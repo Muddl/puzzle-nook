@@ -1,14 +1,15 @@
 # Notes for anyone picking this up, person or agent
 
 A daily puzzle app that began as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
-how to change the puzzles and what to do when something breaks. This file has the rules and reasons that aren't obvious
+and [docs/upkeep.md](docs/upkeep.md) how to change the puzzles and what to do when something breaks. Keep the README short and plain:
+it's for people, so the details go in one of the other two. This file has the rules and reasons that aren't obvious
 from the code.
 
 ## Who it's for
 
 People who aren't technical, on their own phones and tablets. iPhones come first, then Android tablets. Keep it calm,
 with big buttons, short plain sentences and little scrolling. Don't add accounts, tracking, ads, or anything that needs
-a server.
+a server. Never charge for anything. The one place money comes up is a line at the bottom of Options with a link to Wade's Ko-fi page.
 
 ## Before you change anything
 
@@ -187,6 +188,8 @@ pull request. The commands are in the README.
   `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
 - **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
   dropped it or built our own.
+- **One optional tip link, and no more.** It's the last line in Options, for anyone who goes looking. Nothing depends on it: no pop-ups, no thank-you
+  for tapping it, nothing in the games, and never a tie to petals or the shop. A test checks that no other page mentions it.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
 - **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.
