@@ -6,7 +6,8 @@
   var $ = function (id) { return document.getElementById(id); }, board = $("board");
   var game = window.play({
     key: "pairs", url: "pairs.html", game: "Picture Pairs", thing: "set",
-    fresh: function () { return { up: [], found: [], turns: 0, peeks: 0 }; }, draw: draw
+    fresh: function () { return { up: [], found: [], turns: 0, peeks: 0 }; }, draw: draw,
+    did: function (n) { return "took " + n + " turns."; }
   });
   var deck = [], cards = [], timer = 0, peeking = false;
 
@@ -136,7 +137,7 @@
     show();
     if (now && game.ripple) game.ripple(cards, last);
     if (now) spin(last);
-    game.finish("You found them all!", [(game.christmas ? "🎄" : "🔎") + " " + PAIRS + " pairs in " + s.turns + " turns, " + (s.peeks ? s.peeks + (s.peeks === 1 ? " peek" : " peeks") : "no peeks")], now);
+    game.finish("You found them all!", [(game.christmas ? "🎄" : "🔎") + " " + PAIRS + " pairs in " + s.turns + " turns, " + (s.peeks ? s.peeks + (s.peeks === 1 ? " peek" : " peeks") : "no peeks")], now, s.turns);
   }
 
   game.start();

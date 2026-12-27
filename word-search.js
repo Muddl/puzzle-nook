@@ -208,7 +208,7 @@
       var hinted = state.hinted || [];
       play.finish("You found them all!", [
         state.found.map(function (f) { return hinted.indexOf(f[0]) < 0 ? emoji : "💡"; }).join(""),
-        "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")]);
+        "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")], false, hinted.length);
     }
     $("hint").hidden = finished;
     if (finished) {

@@ -311,7 +311,7 @@
   }
 
   // Fills box with the note for a finished game.
-  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
+  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], link: the address to share when it has the day in it, theirs: how the person who shared it did, shareFirst: true to keep that button the big one }
   function note(box, what) {
     var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday, early = what.day && what.day !== today;
     var wish = early ? "Well done" : holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
@@ -338,13 +338,19 @@
       words.appendChild(got);
       words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
     }
+    if (what.theirs) {
+      var sender = document.createElement("span");
+      sender.className = "theirs";
+      sender.textContent = what.theirs;
+      words.appendChild(sender);
+    }
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";
     button.textContent = whole ? "Share my three" : "Share how it went"; // the three together have this one in them
     button.addEventListener("click", function () {
       if (whole) return share(three().words, button);
-      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
+      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.link || what.url, location.href).href).join("\n"), button);
     });
     words.appendChild(button);
     var next = another(what.url);

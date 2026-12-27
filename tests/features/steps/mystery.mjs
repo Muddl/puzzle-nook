@@ -96,7 +96,7 @@ Then("once that's put right, it says who did it", async ({ page, kept }) => {
   for (let p = 0; p < 4; p++) await kept.check(1, p, kept.way[1][p]);
   await expect(page.locator(".note-done strong")).toHaveText(new RegExp(`^It was ${kept.who}! Well done, Amy\\.$`, "i"));
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Cozy Mystery, Feb 2\n🔎 Solved with 1 hint\nhttps?:.+mystery\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Cozy Mystery, Feb 2\n🔎 Solved with 1 hint\nhttps?:.+mystery\.html\?day=2027-02-02&with=1$/u);
 });
 
 Then("on three sizes of phone, the hints and the ending are in sight", async ({ page, kept }) => {

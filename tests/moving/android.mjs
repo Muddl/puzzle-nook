@@ -16,6 +16,7 @@ function layout() { // what's on the screen, as text. It can't always be had whi
   } catch { return ""; }
 }
 const words = () => [...layout().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]);
+const NO_ACCOUNT = /^Use Messages without an account$/;
 const openMessages = () => adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
 async function tap(pattern, seconds = 90) { // whatever on the screen says this, once it does
   const until = Date.now() + seconds * 1000;
@@ -31,6 +32,8 @@ async function tap(pattern, seconds = 90) { // whatever on the screen says this,
       press(find(screen, /^Wait$/));
       openMessages();
     }
+    const offer = find(screen, NO_ACCOUNT); // the first tap on it can be lost while Messages is still opening
+    if (offer) press(offer);
     await wait(2);
   }
   throw new Error("Nothing to tap for " + pattern);
@@ -66,7 +69,7 @@ try {
   const text = execFileSync("node", ["tests/moving/links.mjs", "800"], { encoding: "utf8" }).trim();
   adb("emu", "sms", "send", "5555550100", text);
   openMessages();
-  await tap(/^Use Messages without an account$/);
+  await tap(NO_ACCOUNT);
   for (let tries = 0; tries < 5 && !/Text message/.test(layout()); tries++) { // the box to write in shows once the conversation is open
     await tap(/555.*0100/);
     await wait(6);
