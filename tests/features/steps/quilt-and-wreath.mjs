@@ -86,7 +86,7 @@ Then("the last swap finishes it", async ({ page, kept }) => {
   while (!(await page.locator(".note-done").count())) for (const patch of await kept.pair()) await kept.patches.nth(patch).evaluate((b) => b.click());
   await expect(page.locator(".note-done strong")).toHaveText("It all fits! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Word Quilt, Dec 26\n🧵 Six words in \d+ swaps\nNo hints\nhttps?:.+quilt\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Word Quilt, Dec 26\n🧵 Six words in \d+ swaps\nNo hints\nhttps?:.+quilt\.html\?day=2026-12-26&with=0$/u);
 });
 
 Then("it is a day for quilts {}, with every word they can use to hand", async ({ page, kept }, value) => {
@@ -190,7 +190,7 @@ Then("a hint gives the next letter, and the last word finishes it", async ({ pag
   for (const word of kept.words.filter((w) => !have.includes(w))) { await kept.tapOut(word); await button(page, "Done").click(); }
   await expect(page.locator(".note-done strong")).toHaveText("Every word found! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Word Wreath, Dec 26\n🌿 \d+ words\n1 hint\nhttps?:.+wreath\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Word Wreath, Dec 26\n🌿 \d+ words\n1 hint\nhttps?:.+wreath\.html\?day=2026-12-26&with=1$/u);
 });
 
 Then("typing a real word that isn't on the list counts it as an extra", async ({ page, kept }) => {

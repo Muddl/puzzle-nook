@@ -2,6 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-27", changes: [
+    { picture: "envelope", title: "Play the one they sent", words: "When someone shares how a game went, their link opens the same puzzle, even days later. Finish it to see how they did." },
     { picture: "heart", title: "Your games come first", words: "Today, Games and More are along the bottom now. The games you play most are at the top of Games, and a few wait under today’s three." },
     { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today. You can turn it off in Options." },
     { picture: "calendar", title: "Share your three", words: "Finish today’s three and send how all of them went in one message. Everyone gets the same three, so you can compare." },

@@ -132,7 +132,7 @@ Then("only April 9 still shows, and the note says so", async ({ page }) => {
   await expect(page.locator("#blocks")).toBeHidden();
   await expect(button(page, "Hint")).toBeHidden();
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Calendar Blocks, Apr 9\n🪵 Every block fitted, in \d+ moves, 8 hints\nhttps?:.+calendar\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Calendar Blocks, Apr 9\n🪵 Every block fitted, in \d+ moves, 8 hints\nhttps?:.+calendar\.html\?day=2027-04-09&with=8$/u);
 });
 
 Then("the finished calendar is still there after coming back", async ({ page }) => {

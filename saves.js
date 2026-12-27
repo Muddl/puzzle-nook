@@ -45,11 +45,11 @@ window.saves = (function () {
       if (out.day === undefined || out.round === undefined) return undefined;
       var good = Object.keys(parts).every(function (k) { return (out[k] = parts[k](s[k])) !== undefined; });
       if (!good) return undefined;
-      ["hints", "last"].forEach(function (k) { if (whole(s[k], 0, 9999) !== undefined) out[k] = s[k]; });
-      ["done", "idle"].forEach(function (k) { if (s[k] === true) out[k] = true; });
+      ["hints", "last", "score"].forEach(function (k) { if (whole(s[k], 0, 9999) !== undefined) out[k] = s[k]; });
+      ["done", "idle", "link"].forEach(function (k) { if (s[k] === true) out[k] = true; });
       if (inside) return out;
-      // Today's, put aside for another, and the ones from earlier days that aren't finished. play.js says how they fit together.
-      var kept = check(s.kept, true), older = (Array.isArray(s.older) ? s.older.slice(0, 3) : []).map(function (o) { return check(o, true); }).filter(function (o) { return o && !o.done; });
+      // Today's, put aside for another, and the ones that aren't finished: up to three from earlier days, and an extra one of today's. play.js says how they fit together.
+      var kept = check(s.kept, true), older = (Array.isArray(s.older) ? s.older.slice(0, 4) : []).map(function (o) { return check(o, true); }).filter(function (o) { return o && !o.done; });
       if (kept && !kept.round) out.kept = kept;
       if (older.length) out.older = older;
       return out;

@@ -68,7 +68,7 @@ Then("the end says how many were right, and can be shared", async ({ page, kept 
   }
   await expect(page.locator("#done, .note-done strong").first()).toHaveText("You got 6 of 7! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Trivia, Dec 26\n⭐▫️⭐⭐⭐⭐⭐\n6 of 7 right\nhttps?:.+trivia\.html\?set=christmas$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Trivia, Dec 26\n⭐▫️⭐⭐⭐⭐⭐\n6 of 7 right\nhttps?:.+trivia\.html\?set=christmas&day=2026-12-26&with=6$/u);
 });
 
 Then("the home page knows it's finished", async ({ page }) => {
