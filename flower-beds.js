@@ -1,4 +1,5 @@
 // Flower Beds: one flower in each row, column and bed, and no two flowers touching.
+// Every garden has one answer, and never needs a guess.
 (function open() {
   "use strict";
   // A page saved before an update doesn't bring play.js along.

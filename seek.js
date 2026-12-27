@@ -1,5 +1,6 @@
 // Hide and Seek: small things hidden in one of the jigsaw's pictures. On some holidays it's a hunt for ten of the same thing instead.
 // The drawings are in seek-things.js. Where each can hide is in seek-places.js, which tests/find-hiding-places.mjs works out.
+// So run that after changing a picture or a drawing. The hunts are hunt and huntOn in holidays.js.
 (function () {
   "use strict";
   var MANY = 8, HUNTED = 10; // how many things to find

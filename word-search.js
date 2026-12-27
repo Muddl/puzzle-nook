@@ -1,3 +1,6 @@
+// The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday. It also draws the ones
+// people make (letter.js). Links to those keep opening, so build has to keep giving the same grid. If the daily puzzles come out differently,
+// raise LAYOUT, so old marks don't land on the wrong letters.
 (function begin() {
   "use strict";
   // Right after an update, a saved copy of the page may not ask for these yet. A puzzle someone made does without play.js.

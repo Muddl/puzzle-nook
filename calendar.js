@@ -1,6 +1,7 @@
 // Calendar Blocks: nine wooden blocks cover the whole calendar, all but one month and one day. Today's puzzle is today's date.
 // It's the old idea of a wooden date puzzle, with blocks of our own. Each one is the same on both sides, so it only ever needs
 // turning, never flipping. They were picked because every date, February 29 too, has at least thirteen ways. A test works out every one of the 366 days.
+// So changing a block means checking them all again. The two bare corners have drawings burned into the wood, one of them for the season of the date.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, board = $("board"), tray = $("blocks");

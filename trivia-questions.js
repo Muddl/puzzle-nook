@@ -1,6 +1,7 @@
 // The questions for the trivia games, one to a line: the question, the right answer, then three wrong ones.
 // They're mixed up on the screen. Add more anywhere. The right answer comes first. Only use facts that
 // a good source backs up, that nobody disputes, and that won't change over the years.
+// On a holiday, trivia asks that day's own seven, from TRIVIA_HOLIDAYS. The _MORE lists join in from December 26, 2026, so nothing changed on Christmas Eve.
 window.TRIVIA_CHRISTMAS = `
 Which reindeer has a red nose?|Rudolph|Dasher|Blitzen|Comet
 In “The Twelve Days of Christmas,” what sits in the pear tree?|A partridge|A turtle dove|A calling bird|A swan

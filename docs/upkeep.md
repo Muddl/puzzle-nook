@@ -14,6 +14,9 @@ GitHub, even from a phone.
 
 ## Putting a release online
 
+First, write what's new: one pull request that adds a day to the top of `news.js`, from the "What's new" part of each pull request merged since the last
+release. If there's nothing people can see or play, skip it. Then:
+
 1. On GitHub, open **Actions**, then **Release**, tap **Run workflow**, leave `main` as it is, and tap the green button.
 2. It runs every test on exactly what will go online, which takes about 20 minutes. If one fails, nothing changes.
 3. The site updates by itself. Phones fetch the release in the background and show it from the next page they open.
@@ -30,7 +33,7 @@ with `release-fix-`, fix it there, and pick that branch under **Use workflow fro
 | --- | --- |
 | The puzzles, the Christmas dates, a greeting for a day of your own, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The holidays: their dates, greetings, colors, drawings and words | `holidays.js`, and their colors in `styles.css` |
-| The "What's new" list | `news.js` |
+| The "What's new" list | `news.js`, once for each release |
 | Trivia questions, sayings, places and word sets | `trivia-questions.js`, `sayings.js`, `places-map.js`, `wreath-words.js` |
 | The "How to play" words | the bottom of `guides.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
@@ -56,6 +59,7 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest @axe-core/playwright@latest`, and use the newest versions of the actions named in `.github/workflows/` |
 | `Mistakes in the code` fails | It names the file and line, such as a word that means nothing or a setting written twice. `npm run lint` shows the same on a computer |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
+| The weekly **Links** check fails | A game on another website has moved or gone. The run says which. Change its address in `puzzles.js`, or take it out |
 | Any other check fails | Open it to see which test failed, and what it expected. Nothing goes online until a release passes them all |
 
 ## Checking a move between devices

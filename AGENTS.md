@@ -17,6 +17,8 @@ a server. Never charge for anything. The one place money comes up is a line at t
   puts it online. `main` only takes pull requests. Leave merges and releases to the owner unless they have said to do it.
 - **There is one branch, `main`.** An urgent fix can branch off the last release's tag, as `release-fix-...`, and be released from there, so nothing unfinished goes with
   it. Then bring the same fix into `main`, or the next release would lose it.
+- **Leave `news.js` alone in a change.** If people can see or play it, say so in plain words under "What's new" in the pull request. The release's own pull request
+  gathers those lines from everything merged since the last one, so changes don't collide there and the date is right.
 - **The address can't change.** It's printed in a QR code on a card.
 - **The repo is public.** No phone numbers, email addresses or family details in code, tests, pictures or pull requests.
 - **No libraries in the app, and nothing to build.** It's plain HTML, CSS and JavaScript, so it keeps working untouched. Publishing only copies the
@@ -30,37 +32,20 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
 | `holidays.js` | The other American holidays: dates, greetings, drawings, and what each game does for them |
-| `index.html`, `app.js` | The home page and its tabs, welcome, options and install steps |
+| `index.html`, `home-start.js` | The home page, and what sets it going: the tabs, the first visit, and coming back to where it was left |
+| `home.js` | What the parts of the home page share. Each part lists what it has for the others at its end, and they find it in `window.home` |
+| `home-today.js`, `home-games.js`, `home-garden.js`, `home-settings.js` | The parts: today's three and the pick, the games, the garden and petals, and everything in More with the welcome and install steps |
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
-| `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
+| `news.js` | The "What’s new" list. It's written once for each release, not with each change (below) |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also counts the time played (`time`), for the line on the home page. That line is all there is, on purpose: nothing about time comes up inside a game. It rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
-| `shop.html`, `shop.css`, `shop.js`, `shop-things.js`, `card-backs.css` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. What's in it, the prices and what someone has are in `shop-things.js`, which the home page and `saves.js` read too. The card backs are drawn in `card-backs.css`, which the card games and Picture Pairs load, and the confetti in `daily.js` |
-| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
-| `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
-| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
-| `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
-| `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
-| `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
-| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with Christmas’s and each holiday’s own, and a new grid is filled from them each day |
-| `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there, in `places-map.js` and in `crossword-words.js` join in from December 26, 2026, so nothing changed on Christmas Eve. On a holiday it asks that day's own seven, from `TRIVIA_HOLIDAYS` |
-| `quilt.html`, `quilt.css`, `quilt.js` | Word Quilt. Six crossing words with their letters mixed up, made from a word list each day. On holidays the first is one of that holiday’s crossword words |
-| `wreath.html`, `wreath.css`, `wreath.js`, `wreath-words.js` | Word Wreath. Words hidden in six letters. The sets are in their own file, with one for each holiday, and the other real words that count as extras |
-| `saying.html`, `saying.css`, `saying.js`, `sayings.js` | Secret Saying, a number code. The sayings are proverbs, or lines from carols and stories old enough to be in the public domain. Check the wording of a new one at a source. Each holiday has its own, in `SAYINGS_HOLIDAYS` |
-| `places.html`, `places.css`, `places.js`, `places-map.js` | Pin the Place, six places a day on a map. The places, both maps and the sums that turn latitude and longitude into a spot are in `places-map.js` |
-| `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
-| `mystery.html`, `mystery.css`, `mystery.js`, `mystery-art.js` | Cozy Mystery, a who-did-it with four people, places and things. Their faces and pictures are in `mystery-art.js`, so a new neighbor, place or thing needs one there. Each can be worked out one clue at a time, and the same steps give the hints |
-| `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
-| `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
-| `untangle.html`, `untangle.css`, `untangle.js`, `untangle-pictures.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way. A finished one glides into a drawing. The drawings, and which holiday has which, are in their own file, eleven points each |
-| `calendar.html`, `calendar.css`, `calendar.js` | Calendar Blocks. Nine wooden blocks cover a calendar, all but the date. The set of blocks is our own, picked by trying every set that never needs flipping: each of the 366 dates has at least thirteen ways with it. So changing a block means checking them all again, and a test does. The two bare corners have drawings burned into the wood, one of them for the season of the date |
-| `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
-| `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
-| `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
+| `shop.html`, `shop.css`, `shop.js`, `shop-things.js`, `card-backs.css` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. The home page and `saves.js` read `shop-things.js` too |
+| `sudoku.html`, `sudoku.css`, `sudoku.js` and so on | Each game has a page, its styles and its script, and some have their words or drawings in a file of their own, such as `crossword-words.js`. **What to know about a game is at the top of its script.** Put new notes there and not here, so two people working on two games don't meet in this file |
+| `pick.js` | "Wade's pick", at the top of the home page for everyone for a few days. How to write one is at its top |
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by every game of ours but the cards, the jigsaw and Trim the Tree: saving, today's and extra puzzles, ones left from other days, and the letter keys. Start a new game with it |
 | `sw.js`, `publish/stamp.mjs` | Offline use, and changing from one release to the next. The second fills in the list of files in the first when the site is published, and for the tests, which run on that copy in `site/` |
@@ -83,7 +68,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `gameName`. Only the days before today put them in order, so nothing moves while someone is playing: a game that's new today joins the end.
 - **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
   finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
-  The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `app.js`).
+  The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `home-start.js`).
 - `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
@@ -102,21 +87,19 @@ a server. Never charge for anything. The one place money comes up is a line at t
   It never changes as a game ends, or the board would jump.
 - The garden keeps how many were finished on each day, and nothing else. It never mentions a day that was missed, on purpose.
 
-## How the Petal Shop works
+## Adding a game
 
-- A finished puzzle earns a petal. The day's first three and the pick earn two, up to eight a day (`earn` in `daily.js`). An extra puzzle in
-  the same game earns nothing. Days from before the shop count one for each puzzle in the garden.
-- **It's never for real money, and never a reason to worry.** Nothing expires, goes up in price, sells out or needs a streak, and a missed day is never mentioned.
-  Everything in it is only for looks.
-- What's left is what was earned less what was given (`balance`), so there's no total that could go wrong. `petals` never goes down for a day.
-- What someone chose shows all year, over the season's look. With nothing chosen, things follow the season as before.
-- **Some things are only there for a holiday or a season** (`SEASONS` in `shop-things.js`). They come back every year at the same price, the page says so, and
-  whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
-- Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
-- On the hill, everything stands by the width of the page (`margin-bottom` in `styles.css`), clear of the cottage and behind the flowers. In the shop’s window the middle stays free for
-  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats`, `glows`, `breathes` or `blinks`. Keep it to a few, since the phone redraws them all the time.
-- A card back that has a pattern leaves out the picture in the middle of Picture Pairs (`--own` in `card-backs.css`).
-- An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
+1. Make its page, styles and script, with `play.js` and its board in `#board`. Say what's particular to it at the top of the script.
+2. Give it its one entry in `puzzles.js`, with a `since` a few days ahead, and a picture in `pictures.js`. The home page, offline use and the general checks all go by that entry.
+3. Run `npm test -- --project=phone -g "Every game has"`. It names what a new game is still missing, such as its guide in `guides.js` or its check for moved copies in `saves.js`.
+4. Write its own scenarios in a `.feature` file of its own.
+
+If something other than the first button in `#board` shows that it's ready, add that to `SHOWS` in `tests/helpers.mjs`.
+
+## The Petal Shop
+
+**It's never for real money, and never a reason to worry.** Nothing expires, goes up in price, sells out or needs a streak, and a missed day is never mentioned.
+Everything in it is only for looks. How it works is at the top of `shop-things.js`.
 
 ## How the Christmas look works
 
@@ -163,7 +146,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
-  goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
+  goes in its `GAMES` with a check of its own, and a test says so until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
   `letter`, `three`, `results`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
@@ -177,11 +160,9 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
 - **The iPhone's share list covers the bottom half of the screen.** So the install steps are in a tall sheet, with the first ones near the top, where they stay in sight.
-  The arrow that points at the browser's own button (`installSteps` in `app.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
+  The arrow that points at the browser's own button (`installSteps` in `home-settings.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app. It's also why a moved copy that opens in Safari has to be copied and pasted into the app.
-- **A covered card shows only a strip in a long column.** `fitCorner` in `cards.js` sizes its number and suit to fit that strip whole. Another font, or a tighter
-  column, changes the sums there. J and Q hang below the line in this font, so they have their own places in `cards.css`.
 
 ## Testing
 
@@ -194,8 +175,7 @@ pull request. The commands are in the README.
 - On a phone, a part of the home page can be in a tab that isn't open. `goTo(page, thing)` in `tools.mjs` goes to it, and `openKind(page, "Words")` shows one kind of game.
 - Write a line about what the person does or sees, not about the code. What one line leaves for the next goes in `kept`.
 - `@tablet` also runs a scenario on Android tablets, and `@android` keeps it off the iPhone. `@fail` is for a known problem that isn't fixed yet.
-- List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
-  today's puzzle for everyone, and more.
+- Every game of ours in `puzzles.js` gets the general checks by itself: offline, large text, older tablets, accessibility, today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.
 - After tapping a link to another of our pages, use `follow(page, link)`. WebKit can lose track of the page otherwise.
@@ -214,4 +194,5 @@ pull request. The commands are in the README.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
 - **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.
-- **No scheduled jobs.** The checks run when something changes. GitHub also pauses schedules after 60 quiet days.
+- **One scheduled job.** `links.yml` looks once a week whether the games on other websites are still there. Everything else runs when something changes.
+  GitHub pauses schedules after 60 quiet days. Nothing breaks if it does.
