@@ -619,3 +619,21 @@ Then("a string hums when it comes free, and no other string does", async ({ page
   }
   expect(heard).toBeGreaterThan(0);
 });
+
+// Calendar Blocks
+const color = (page) => page.locator(".burned").evaluateAll((all) => all.map((one) => getComputedStyle(one.querySelector(".tint")).fillOpacity));
+Then("a sprig and a tulip are burned into the wood, with no color yet", async ({ page }) => expect(await color(page)).toEqual(["0", "0"]));
+When("hints fit every block", ({ page }) => hints(page));
+Then("the sprig and the tulip are in color", ({ page }) => expect.poll(() => color(page)).toEqual(["1", "1"]));
+Then("the season's drawing goes by the month of the date", async ({ page }) => {
+  const seen = [];
+  for (const day of ["2027-01-15", "2027-02-20", "2027-03-01", "2027-07-20", "2027-08-31", "2027-10-10", "2027-12-10"]) {
+    await page.clock.setFixedTime(new Date(`${day}T12:00:00-05:00`));
+    await page.goto("calendar.html");
+    seen.push(await page.locator(".burned").first().innerHTML());
+  }
+  const [january, february, march, july, august, october, december] = seen;
+  expect(new Set(seen).size).toBe(4);
+  expect([february, december, august]).toEqual([january, january, july]);
+  expect(march).not.toBe(october);
+});
