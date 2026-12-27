@@ -12,9 +12,7 @@ async function right(response, file) {
 }
 
 // Most files are the same as in the release before, so those are copied over instead of being fetched again.
-// What's here already, from a try that the signal cut short, stays.
 async function bring(file, cache, older) {
-  if (await right(await cache.match(file), file)) return;
   for (var i = 0; i < older.length; i++) {
     var had = await older[i].match(file);
     if (await right(had, file)) return cache.put(file, had);
@@ -26,12 +24,29 @@ async function bring(file, cache, older) {
   return cache.put(file, response);
 }
 
+async function lacking(cache) {
+  var files = Object.keys(FILES), here = await Promise.all(files.map(async function (file) { return right(await cache.match(file), file); }));
+  return files.filter(function (file, i) { return !here[i]; });
+}
+
+// What's here already, from a try that the signal cut short, stays. Nothing takes over until every file has been read back:
+// after a try that went wrong, WebKit can say it has saved a file that then isn't there, however often it's saved again.
+// Only a new, empty copy gets it out of that.
 async function install() {
   var names = (await caches.keys()).filter(function (name) { return name !== RELEASE; });
   var cache = await caches.open(RELEASE), older = await Promise.all(names.map(function (name) { return caches.open(name); }));
-  var waiting = Object.keys(FILES);
+  var waiting = await lacking(cache);
   async function next() { while (waiting.length) await bring(waiting.shift(), cache, older); }
-  await Promise.all([next(), next(), next(), next(), next(), next()]);
+  for (var tries = 0; waiting.length; tries++) {
+    if (tries === 3) throw new Error("Files keep going missing");
+    if (tries) {
+      await caches.delete(RELEASE);
+      cache = await caches.open(RELEASE);
+      waiting = Object.keys(FILES);
+    }
+    await Promise.all([next(), next(), next(), next(), next(), next()]);
+    waiting = await lacking(cache);
+  }
   await self.skipWaiting();
 }
 

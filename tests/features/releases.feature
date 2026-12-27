@@ -34,3 +34,10 @@ Feature: Releases
     When a new release is published
     Then the next pages they open are the new ones
     And only the files that changed were fetched
+
+  @can-go-offline
+  Scenario: A file the phone said it had saved, but hadn't
+    Given the app is on a phone, all of it saved
+    When a new release is published, and the phone loses one of its files while saving it
+    Then the next pages they open are the new ones
+    And with no signal, they still are

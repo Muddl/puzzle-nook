@@ -80,6 +80,16 @@ When("a new release is published", async ({ kept, context }) => {
   kept.fetched = [];
   context.on("request", (request) => { if (request.serviceWorker()) kept.fetched.push(new URL(request.url()).pathname); });
 });
+When("a new release is published, and the phone loses one of its files while saving it", async ({ kept }) => {
+  publish(kept, "new");
+  // WebKit does this now and then: it says a file is saved, it isn't, and only a new copy can hold it.
+  const worker = join(kept.live, "sw.js");
+  writeFileSync(worker, readFileSync(worker, "utf8") + `
+var put = Cache.prototype.put, remove = CacheStorage.prototype.delete, losing = true;
+Cache.prototype.put = function (file, response) { return losing && file === "quilt.js" ? Promise.resolve() : put.call(this, file, response); };
+CacheStorage.prototype.delete = function (name) { losing = false; return remove.call(this, name); };
+`);
+});
 When("the release before is published again", async ({ kept }) => cpSync(join(kept.folder, "old"), kept.live, { recursive: true }));
 
 When("they go to Word Quilt and back a few times", async ({ page, kept }) => {
