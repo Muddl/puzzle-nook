@@ -227,6 +227,14 @@
       words.appendChild(got);
       words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
     }
+    var pause = window.playtime && window.playtime.pause(); // from look.js, after a long sitting
+    if (pause) {
+      var rest = document.createElement("span");
+      rest.className = "earned";
+      rest.textContent = pause;
+      words.appendChild(rest);
+      words.classList.add("earning");
+    }
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";
@@ -275,7 +283,8 @@
   // Everything on a page is saved as it happens, so starting it again is safe. It does that when the page has stayed open
   // overnight, as a Home Screen app can, and when the same game has been played in another tab, or in a newer copy of the page
   // before swiping back to this one. Otherwise this one would save its older game over the newer. The home page just looks again.
-  function kept() { try { return JSON.stringify(localStorage); } catch (e) { return ""; } }
+  // The time played (look.js) changes all along, and is no reason to.
+  function kept() { try { var all = Object.assign({}, localStorage); delete all.time; return JSON.stringify(all); } catch (e) { return ""; } }
   var left = null, home = !!document.getElementById("today");
   function leave() { left = kept(); }
   function back() {

@@ -30,3 +30,4 @@
 .holidays svg{width:2.8rem;height:2.8rem}
 .holidays [aria-pressed=true]{box-shadow:0 0 0 3px var(--button)}
 @media (min-width:44rem){.pieces{max-width:40rem}}
+.break.shown{position:static;width:auto;animation:none}
