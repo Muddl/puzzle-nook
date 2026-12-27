@@ -1,15 +1,21 @@
 import { test as base, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const recording = !!process.env.EVIDENCE;
 
-// Our own games, each with something that shows once it's ready. A new game goes here, and all the general checks then include it.
-// A game made with play.js keeps its puzzle in #board.
-export const OURS = {
-  "decorate.html": "#tray button", "decorate.html?scene=house": "#tray button", "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "pairs.html": "#board button", "untangle.html": "#board button", "calendar.html": "#board button", "sudoku.html?level=hard": "#board button", "seek.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
-  "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible", "cards.html?game=scorpion": ".card:visible", "cards.html?game=solitaire&turn=3": ".card:visible",
+// Our own games come from the list in puzzles.js, so all the general checks include a new one by themselves. Each has something that shows
+// once it's ready: the first button in #board, where play.js has a game keep its puzzle, or what's here.
+const SHOWS = {
+  "decorate.html": "#tray button", "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "tiles.html": "#table button:visible",
+  "crossword.html": "#grid button", "wreath.html": "#board .letter", "places.html": "#board .land", "cards.html": ".card:visible",
 };
+const VIEWS = ["sudoku.html?level=hard", "cards.html?game=solitaire&turn=3"]; // more ways to play one, which a button in the game goes to
+const list = {};
+vm.runInNewContext(readFileSync("puzzles.js", "utf8"), { window: list });
+export const LISTED = list.APP.puzzles.filter((p) => !/^https?:/.test(p.url));
+export const OURS = Object.fromEntries([...LISTED.map((p) => p.url), ...VIEWS].map((url) => [url, SHOWS[url.split("?")[0]] || "#board button"]));
 // DAILY: the ones that are the same for everyone each day.
 export const PAGES = Object.keys(OURS), DAILY = PAGES.filter((address) => !address.startsWith("decorate")), TABLETOP = DAILY.filter((address) => !address.startsWith("cards"));
 // A puzzle someone made: a link like the ones the "Make a puzzle" page gives.

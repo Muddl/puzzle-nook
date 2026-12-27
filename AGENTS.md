@@ -87,6 +87,15 @@ a server. Never charge for anything. The one place money comes up is a line at t
   It never changes as a game ends, or the board would jump.
 - The garden keeps how many were finished on each day, and nothing else. It never mentions a day that was missed, on purpose.
 
+## Adding a game
+
+1. Make its page, styles and script, with `play.js` and its board in `#board`. Say what's particular to it at the top of the script.
+2. Give it its one entry in `puzzles.js`, with a `since` a few days ahead, and a picture in `pictures.js`. The home page, offline use and the general checks all go by that entry.
+3. Run the tests. They fail until it has a guide in `guides.js` and a check for moved copies in `saves.js`, and say so.
+4. Write its own scenarios in a `.feature` file of its own.
+
+If something other than the first button in `#board` shows that it's ready, add that to `SHOWS` in `tests/helpers.mjs`.
+
 ## The Petal Shop
 
 **It's never for real money, and never a reason to worry.** Nothing expires, goes up in price, sells out or needs a streak, and a missed day is never mentioned.
@@ -166,8 +175,7 @@ pull request. The commands are in the README.
 - On a phone, a part of the home page can be in a tab that isn't open. `goTo(page, thing)` in `tools.mjs` goes to it, and `openKind(page, "Words")` shows one kind of game.
 - Write a line about what the person does or sees, not about the code. What one line leaves for the next goes in `kept`.
 - `@tablet` also runs a scenario on Android tablets, and `@android` keeps it off the iPhone. `@fail` is for a known problem that isn't fixed yet.
-- List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
-  today's puzzle for everyone, and more.
+- Every game of ours in `puzzles.js` gets the general checks by itself: offline, large text, older tablets, accessibility, today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.
 - After tapping a link to another of our pages, use `follow(page, link)`. WebKit can lose track of the page otherwise.
