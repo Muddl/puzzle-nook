@@ -107,6 +107,39 @@
   }
   if (document.querySelector("header .day, #tray")) played(location.pathname.split("/").pop() + location.search);
 
+  // How each puzzle finished today went, for sharing the three together: { day, by: { "trivia.html": ["Trivia", "⭐⭐▫️", "6 of 7 right"] } }.
+  function results() {
+    try { var saved = JSON.parse(localStorage.getItem("results")); if (saved && saved.day === today && saved.by && typeof saved.by === "object") return saved; } catch (e) {}
+    return { day: today, by: {} };
+  }
+  function how(url) { var it = results().by[plain(url)]; return Array.isArray(it) && it.every(function (words) { return typeof words === "string"; }) ? it : null; }
+  // Keeps one from the lines its own note shares. A row of drawings stays, unless it's one drawing over and over, or several rows, as in the jigsaw.
+  function keep(what) {
+    function isWords(line) { return /[a-z0-9]/i.test(line); }
+    var rows = what.result.filter(function (line) { return !isWords(line); }), said = what.result.filter(isWords), all = results();
+    var row = rows.length > 1 ? "🧩" : rows[0] || (/^[^a-z0-9]+/i.exec(said[0] || "") || [""])[0].trim(), one = (/^(?:[\ud800-\udbff][\udc00-\udfff]|[^\ud800-\udfff])\ufe0f?/.exec(row) || [""])[0];
+    if (one && !row.split(one).join("")) row = one;
+    var words = said.map(function (line, i) { line = line.replace(/^[^a-z0-9]+/i, ""); return i ? line.charAt(0).toLowerCase() + line.slice(1) : line; }).join(", ");
+    all.by[plain(what.url)] = [what.game, row, words];
+    try { localStorage.setItem("results", JSON.stringify(all)); } catch (e) {}
+  }
+  // The day's own three, as the home page left them: { urls, done: how many are finished, words: what to share }. Null until it has been opened today.
+  function three() {
+    var saved = null, all = record().urls.map(plain);
+    try { saved = JSON.parse(localStorage.getItem("three")); } catch (e) {}
+    if (!saved || saved.day !== today || !Array.isArray(saved.first) || saved.first.length !== 3) return null;
+    var urls = saved.first.map(plain), names = window.APP && window.APP.puzzles || [];
+    return {
+      urls: urls,
+      done: urls.filter(function (url) { return all.indexOf(url) >= 0; }).length,
+      words: ["My daily three, " + shortDate()].concat(urls.map(function (url, i) {
+        var it = how(url) || [(names.filter(function (p) { return p.url === url; })[0] || {}).name || "A puzzle", "✅", "Finished"];
+        return ["Warm-up", "Thinker", "Wind-down"][i] + ": " + it[0] + "\n" + (it[1] + " " + it[2]).trim();
+      }), "The same three for everyone today:\n" + new URL("./#three", location.href).href).join("\n\n")
+    };
+  }
+  function shortDate(d) { return (d || now).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+
   // The games someone has finished at least once. Their pages leave out the line about how to play, which How to play still has, and
   // say "Today’s garden" with no more to it. "knows" on the page does that, in styles.css and in each game's own line about the day.
   var page = document.documentElement;
@@ -282,12 +315,22 @@
   function note(box, what) {
     var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday, early = what.day && what.day !== today;
     var wish = early ? "Well done" : holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
+    if (what.today && !early && done(what.url)) keep(what); // one from another day has no part in today's three
+    var set = what.today && !early && three(), part = set && set.done && set.urls.indexOf(plain(what.url)) >= 0, whole = part && set.done === 3;
     var words = document.createElement("div");
     words.className = "note-done";
     words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path class="tick" pathLength="1" d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
     words.querySelector("strong").textContent = what.title + " " + wish + (who ? ", " + who : "") + ".";
-    words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." :
+    words.querySelector("span").textContent = whole ? "That’s all three for today, the same ones everyone gets." : part ? "That’s " + ["one", "two"][set.done - 1] + " of today’s three, the same for everyone." :
+      what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." :
       early ? "That was " + dayName(what.day, "whose") + (done(what.url) ? "." : ". Today’s is ready when you are.") : "That was an extra one.";
+    if (part) { // a bead for each of the three, filled in once it's finished
+      var beads = document.createElement("span");
+      beads.className = "beads";
+      beads.setAttribute("aria-hidden", "true");
+      set.urls.forEach(function (url, i) { beads.appendChild(document.createElement("i")).className = i < set.done ? "on" : ""; });
+      words.insertBefore(beads, words.lastChild);
+    }
     if (gained && (what.today || early)) {
       var got = document.createElement("span");
       got.className = "earned";
@@ -298,19 +341,20 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";
-    button.textContent = "Share how it went";
+    button.textContent = whole ? "Share my three" : "Share how it went"; // the three together have this one in them
     button.addEventListener("click", function () {
-      var date = (early ? dateOf(what.day) : now).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      share([what.game + (what.today || early ? ", " + date : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
+      if (whole) return share(three().words, button);
+      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
     });
     words.appendChild(button);
     var next = another(what.url);
-    if (next) { // going on comes first, unless the game says that sharing does
+    if (next) { // going on comes first, unless the game says that sharing does, or all three are finished
+      var shareFirst = what.shareFirst || whole;
       var link = document.createElement("a");
-      link.className = "onward " + (what.shareFirst ? "quiet" : "play");
+      link.className = "onward " + (shareFirst ? "quiet" : "play");
       link.href = next.url;
       link.textContent = "Next: " + next.name;
-      if (what.shareFirst) words.appendChild(link);
+      if (shareFirst) words.appendChild(link);
       else {
         button.className = "quiet";
         words.insertBefore(link, button);
@@ -356,5 +400,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

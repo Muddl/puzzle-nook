@@ -64,6 +64,16 @@ Then("every game, played and finished, follows the rules", async ({ page, kept }
     for (let n = 0; n < 90 && await hint.isVisible() && !address.startsWith("cards"); n++) await hint.click();
     if (await page.locator(".note-done").isVisible()) await check(page, `${label(address)} finished, ${kept.day}, ${kept.colors}`);
   });
+  await step(page, "home, with all three finished", async () => {
+    await open(page, "./", kept.time, kept.colors);
+    await page.evaluate(() => JSON.parse(localStorage.getItem("three")).first.forEach((url, i) => {
+      window.daily.finish(url);
+      if (i) window.daily.note(document.createElement("div"), { game: "A game", url, title: "", today: true, result: ["🔎 Found all 6, no hints"] }); // and one that can't say how it went
+    }));
+    await page.reload();
+    await expect(page.locator("#share-three")).toBeVisible();
+    await check(page, `home with all three finished, ${kept.day}, ${kept.colors}`);
+  });
 });
 
 Then("the home page follows the rules on every holiday, in light and dark colors", async ({ page }) => {

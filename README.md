@@ -14,7 +14,7 @@ It's free, with no accounts, no tracking and no ads of its own. If you'd like to
 
 ## What's in it
 
-- Three puzzles picked for each day, the same for everyone, so you can compare results.
+- Three puzzles picked for each day, the same for everyone, and one message to share how you did.
 - More than twenty games made for it, all of which work offline, and a few good ones on other websites.
 - Colors, drawings and puzzles that change for Christmas and sixteen other American holidays.
 - A garden that grows a flower for every day you finish something. There are no streaks to lose.
