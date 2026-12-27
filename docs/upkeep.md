@@ -41,6 +41,7 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | An update breaks something | Open its pull request and tap **Revert**, then merge that. The site goes back in a minute or two |
 | A check takes far longer than usual, or stops while installing a browser | GitHub's downloads are slow. Give it up to an hour, then open the check and choose **Re-run failed jobs** |
 | Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest @axe-core/playwright@latest`, and use the newest versions of the actions named in `.github/workflows/` |
+| `Mistakes in the code` fails | It names the file and line, such as a word that means nothing or a setting written twice. `npm run lint` shows the same on a computer |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
 | Any other check fails | Open it to see which test failed, and what it expected. Nothing is live until you merge |
 
@@ -52,3 +53,8 @@ the Home Screen, carries a copy there from Safari, and checks that Messages keep
 taps a link in a text and opens it in Chrome, and Apple's barcode reader looks at pretend photos of the code. None of
 them has a real camera, a real phone number or the iMessage service, and the simulator can't tap a link in Messages,
 so try those by hand after a big change. A new iPhone version can move the buttons it taps.
+
+## The video
+
+Each pull request gets a video of the scenarios it changed, under **Artifacts** at the bottom of its Tests run. For one
+of every feature, open **Actions**, then **Tests**, and tap **Run workflow**.

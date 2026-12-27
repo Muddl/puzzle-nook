@@ -26,7 +26,7 @@ for (const spec of specs) {
   if (video && result.status !== "skipped") clips.push(video.path);
 }
 writeFileSync("evidence/results.txt", summary.join("\n") + "\n");
-if (!clips.length) process.exit(run.status || 1);
+if (!clips.length) process.exit(run.status ?? 1); // with --pass-with-no-tests, nothing to record is fine
 
 const same = "scale=390:844:force_original_aspect_ratio=decrease,pad=390:844:(ow-iw)/2:0:white,setsar=1,fps=25";
 const joined = clips.map((_, i) => `[${i}:v]${same}[v${i}]`).join(";") +
