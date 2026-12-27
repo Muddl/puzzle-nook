@@ -39,6 +39,7 @@ Feature: Moving to another device
     And they tap "Show a code to scan"
     Then the code holds a year of flowers and a game
     And the code leaves out what doesn't fit, and says so
+    And it leaves puzzles from other days behind before any of today's
 
   Scenario: Nothing already on the device is lost
     Given this device has plenty saved already

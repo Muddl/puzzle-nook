@@ -250,6 +250,24 @@ Then("the code leaves out what doesn't fit, and says so", async ({ page, kept })
   expect(Object.keys(copy.games)).toEqual(["sudoku-gentle"]);
 });
 
+Then("it leaves puzzles from other days behind before any of today's", async ({ page, kept }) => {
+  let n = 1;
+  const random = (most) => (n = n * 16807 % 2147483647) % most;
+  const one = (day) => ({ day, round: 0, hints: 0, letters: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [i, String.fromCharCode(65 + random(26))])) });
+  const waits = () => ({ ...one(DAY), older: [1, 2, 3].map((ago) => one(DAY - ago)) });
+  const flowers = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [DAY - 60 + i, 1 + random(7)])); // two months of play
+  await page.evaluate(() => localStorage.clear());
+  await put(page, { garden: flowers, petals: flowers, crossword: waits(), "sudoku-gentle": { put: {}, notes: {}, hints: 6, day: DAY, round: 0 } });
+  await page.reload();
+  const whole = await page.evaluate(() => window.saves.collect());
+  expect(whole.games.crossword.older).toHaveLength(3);
+  await button(page, "Show a code to scan").click();
+  await expect(page.locator(".note", { hasText: "Tap the link that comes up" })).toContainText("There wasn’t room for puzzles from other days. Send a copy to take those too.");
+  const copy = await page.evaluate((text) => window.saves.unpack(text), await kept.read());
+  const { older, ...todays } = whole.games.crossword;
+  expect(copy.games).toEqual({ ...whole.games, crossword: todays });
+});
+
 Then("this device has plenty saved already", async ({ page, kept }) => {
   await page.clock.setFixedTime(new Date(NOON));
   await move(page);
