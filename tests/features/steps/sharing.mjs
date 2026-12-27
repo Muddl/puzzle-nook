@@ -119,7 +119,7 @@ Then("the home page says how each one went, and shares the same message", async 
   await follow(page, page.getByRole("link", { name: "All puzzles" }));
   await expect(page.locator("#today")).toContainText("That’s all three, Amy!");
   await expect(one(page, "Word Wreath").locator(".meta")).toHaveText(/^\d+ words, \d+ hints$/);
-  await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName(/^Jigsaw Puzzle\s*Finished: 24 pieces, 24 placed for me$/);
+  await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName(/^Jigsaw Puzzle\s*24 pieces, 24 placed for me\s*Finished$/);
   await page.evaluate(() => { window.shared = null; });
   await button(page, "Share my three").click();
   expect((await page.evaluate(() => window.shared)).text).toBe(kept.text);

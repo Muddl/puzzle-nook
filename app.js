@@ -246,10 +246,14 @@
       words.appendChild(el("span", "meta", got ? went(p) : one.part + ", " + p.time.replace(" minutes", "\u00a0min")));
       row.appendChild(words);
       row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
-      if (got) row.lastChild.innerHTML = CHECK; // hidden from a screen reader, so the name says it's finished
-      if (got && went(p) !== "Finished") row.setAttribute("aria-label", called(p) + " Finished: " + went(p));
+      if (got) row.lastChild.innerHTML = CHECK;
+      if (got && went(p) !== "Finished") { // the words say how it went, so for a screen reader the check mark says it's finished
+        row.lastChild.firstChild.removeAttribute("aria-hidden");
+        row.lastChild.firstChild.setAttribute("role", "img");
+        row.lastChild.firstChild.setAttribute("aria-label", "Finished");
+      }
       if (got && ticked && ticked.indexOf(p.url) < 0) fresh.push(row.lastChild);
-      else row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
+      row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
       box.appendChild(row);
     });
     if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
