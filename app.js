@@ -934,6 +934,20 @@
     box.appendChild(row);
     return box;
   }
+  function onOff(name, on, set) {
+    var toggle = el("button", "toggle");
+    toggle.type = "button";
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-checked", String(on));
+    toggle.appendChild(el("span", "", name));
+    toggle.appendChild(el("i"));
+    toggle.addEventListener("click", function () {
+      on = !on;
+      toggle.setAttribute("aria-checked", String(on));
+      set(on);
+    });
+    return toggle;
+  }
   function colorChoice() {
     return pickOne("Colors", [["light", "Light"], ["dark", "Dark"], ["phone", "Same as phone"]], load("colors", "light"), function (colors) {
       var page = document.documentElement;
@@ -949,18 +963,14 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); box.blur(); });
     form.appendChild(field);
 
-    var toggle = el("button", "toggle");
-    toggle.type = "button";
-    toggle.setAttribute("role", "switch");
-    toggle.setAttribute("aria-checked", String(!still()));
-    toggle.appendChild(el("span", "", "Little animations"));
-    toggle.appendChild(el("i"));
-    toggle.addEventListener("click", function () {
-      var on = still();
+    var toggle = onOff("Little animations", !still(), function (on) {
       document.documentElement.classList.toggle("still", !on);
       save("animations", on);
-      toggle.setAttribute("aria-checked", String(on));
     });
+    var time = window.playtime ? [onOff("Time played today", load("timeShown", true), function (on) { // from look.js
+      save("timeShown", on);
+      window.playtime.show();
+    })] : [];
 
     var how = el("button", "quiet", "How it works");
     how.type = "button";
@@ -976,7 +986,7 @@
     coffee.target = "_blank";
     coffee.rel = "noopener";
     thanks.append(coffee, " on Ko-fi.");
-    openSheet("Options", [form, colorChoice(), toggle, how, move, broken, thanks]);
+    openSheet("Options", [form, colorChoice(), toggle].concat(time, [how, move, broken, thanks]));
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

@@ -412,6 +412,8 @@ html{overflow-x:clip}
 
 /* ---- The other holidays. look.js adds "on-" and the look's name to <html>, on the dates in holidays.js. ---- */
 .occasion{margin-top:.35rem;color:var(--soft)}
+.time{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.35rem;color:var(--soft);font-size:1.05rem;line-height:1.2}
+.time svg{flex:none;width:1.1rem;height:1.1rem}
 .holiday .arch .everyday{display:none}
 html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(--glow),transparent) no-repeat,var(--cream)}
 .on-valentine,.dark.on-valentine .arch,.dark.on-valentine .picture{--terracotta:#D05A6C;--terracotta-deep:#A32A44;--berry:#7E1D35;--ochre:#EBA9A6;--sage:#A33A55;--glow:#FBD5D2}

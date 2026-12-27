@@ -3,6 +3,7 @@
 window.NEWS = [
   { day: "2026-12-27", changes: [
     { picture: "heart", title: "Your games come first", words: "Today, Games and More are along the bottom now. The games you play most are at the top of Games, and a few wait under today’s three." },
+    { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today. You can turn it off in Options." },
     { picture: "calendar", title: "Share your three", words: "Finish today’s three and send how all of them went in one message. Everyone gets the same three, so you can compare." },
     { picture: "calendar", title: "Puzzles that wait", words: "Leave one half done and it’s still there the next day, even past midnight. Today’s is one tap away, and yesterday’s flower still grows." },
     { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s under Games, with the other websites." },
