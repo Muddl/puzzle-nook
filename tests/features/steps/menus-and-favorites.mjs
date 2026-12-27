@@ -72,7 +72,7 @@ Then("every game is back", async ({ page }) => {
   await expect(listed(page).locator(".icon")).toHaveCount(await howMany(page));
 });
 
-const tabOf = (page, name) => page.locator("#places").getByRole("button", { name, exact: true });
+const tabOf = (page, name) => page.locator("#tabs").getByRole("button", { name, exact: true });
 
 Then("it opens on Today, with nothing but today's three, a little something and the hill", async ({ page }) => {
   await expect(tabOf(page, "Today")).toHaveAttribute("aria-current", "page");
@@ -87,7 +87,7 @@ Then("the other tabs are one tap away, and each says where they are", async ({ p
     await tabOf(page, name).click();
     await expect(page.locator(part)).toBeVisible();
     await expect(page.locator(other)).toBeHidden();
-    await expect(page.locator("#places [aria-current]")).toHaveText(name);
+    await expect(page.locator("#tabs [aria-current]")).toHaveText(name);
   }
 });
 
@@ -106,7 +106,7 @@ Then("a tab they come back to is where they left it, and a second tap goes to it
 Then("today's three and the games are both in sight, and the Games tab is not needed", async ({ page }) => {
   await expect(page.locator("#today")).toBeVisible();
   await expect(page.locator("#every")).toBeVisible();
-  await expect(page.locator("#places button:visible")).toHaveText(["Today", "Garden", "More"]);
+  await expect(page.locator("#tabs button:visible")).toHaveText(["Today", "Garden", "More"]);
   for (const [name, part] of [["Garden", "#months"], ["More", "#settings"]]) {
     await tabOf(page, name).click();
     await expect(page.locator("#every")).toBeHidden();

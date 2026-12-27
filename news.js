@@ -1,11 +1,6 @@
 // What's new, newest day first, as the footer's "What's new" shows it. Only things people can see or play, in plain words.
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
-  { day: "2027-01-02", changes: [
-    { picture: "question", title: "A little something", words: "Under today’s three there’s a small card now. One day it’s a riddle, the next something to know, then a “would you rather” to ask someone." },
-    { picture: "petal", title: "The garden has its own page", words: "Garden is along the bottom now, with your flowers, the month and the Petal Shop all together." },
-    { picture: "heart", title: "Everything in one place", words: "Games starts with the ones you play most, then all the rest. Your settings are open under More, with nothing to look for." }
-  ] },
   { day: "2026-12-27", changes: [
     { picture: "envelope", title: "Play the one they sent", words: "When someone shares how a game went, their link opens the same puzzle, even days later. Finish it to see how they did." },
     { picture: "heart", title: "Your games come first", words: "Today, Games and More are along the bottom now. The games you play most are at the top of Games." },

@@ -1,5 +1,7 @@
 // Decorating: a tree to trim at Christmas, a snowman in January, an egg for Easter, a pumpkin for Halloween, and a cake the rest of the year.
 // There's no wrong way to do it. It stays up until she starts again, and can be sent as a picture.
+// There's no right answer either, so it's daily: false in puzzles.js. Which one it is goes by craftOn in holidays.js, and ?scene=house is the
+// gingerbread house. The scenes and what goes on them are in decorate-scenes.js.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, board = $("board"), daily = window.daily, KEY = "decorate", MOST = 60, address = "decorate.html";

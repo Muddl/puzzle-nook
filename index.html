@@ -104,7 +104,7 @@
     <div id="tiles" class="tiles"></div>
   </section>
 
-  <!-- The hill at the foot of Today comes up into the first card here, from app.js. -->
+  <!-- The hill at the foot of Today comes up into the first card here, from home-start.js. -->
   <section class="garden-page">
     <h2 class="choose">Garden</h2>
     <div class="panels">
@@ -172,8 +172,8 @@
   </svg>
     <div id="garden" class="meadow" role="img" hidden></div>
   </section>
-<!-- app.js shows these, once it knows the styles have them too. An older app.js, from before the garden had a tab, looks for "tabs" and leaves it all on one page. -->
-<nav id="places" class="tabs" aria-label="Pages" hidden>
+<!-- home-start.js shows these, once it knows the styles have them too. -->
+<nav id="tabs" class="tabs" aria-label="Pages" hidden>
   <button type="button" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fills" cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4 13H2.5M21.5 13H20M6.300 7.300 5.200 6.200M17.700 7.300l1.100-1.100M3 20.5h18"/></svg>Today</button>
   <button type="button" data-tab="games"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="fills"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg>Games</button>
   <button type="button" data-tab="garden"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fills" d="M12 11.5c-3-1-4.5-3.5-4-6.5 1.5 0 2.5.7 4 2 1.5-1.300 2.5-2 4-2 .5 3-1 5.5-4 6.5z"/><path d="M12 11.5V21M12 18c-2.5 0-4.5-1-5.5-3M12 18c2.5 0 4.5-1 5.5-3"/></svg>Garden</button>
@@ -189,6 +189,11 @@
 <script defer src="garden.js"></script>
 <script defer src="news.js"></script>
 <script defer src="pick.js"></script>
-<script defer src="app.js"></script>
+<script defer src="home.js"></script>
+<script defer src="home-today.js"></script>
+<script defer src="home-games.js"></script>
+<script defer src="home-garden.js"></script>
+<script defer src="home-settings.js"></script>
+<script defer src="home-start.js"></script>
 </body>
 </html>

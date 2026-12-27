@@ -4,6 +4,8 @@
 //   game  a name from puzzles.js      link  or a made puzzle's own link
 //   by    (optional) whose pick it is, or the helper named in puzzles.js if left out
 // Only what's merged into this file shows as a pick. The file is public, and so are the words and the note inside a link.
+// So no family details, and never write one in someone's name. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret.
+// A link that isn't in this file never says "pick", whoever signed it.
 window.PICKS = [
   { from: "2026-12-25", days: 1, game: "Krillion Christmas" }
 ];

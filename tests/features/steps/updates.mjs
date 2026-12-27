@@ -16,18 +16,6 @@ Then("the home page works with an older list of puzzles, that doesn't say which 
   await page.unroute("**/puzzles.js");
 });
 
-Then("beside an older page, it asks for the new one", async ({ page, kept }) => {
-  let old = 1;
-  await page.route("**/", async (route) => { // the first time, a page from before the garden had a tab
-    const r = await route.fetch(), body = await r.text();
-    await route.fulfill({ response: r, body: old-- > 0 ? body.replace(/<nav id="places"[^]*?<\/nav>/, "") : body });
-  });
-  await page.goto("./");
-  await expect(today(page)).toHaveCount(3);
-  expect(kept.errors).toEqual([]);
-  await page.unroute("**/");
-});
-
 Then("the styles and the page are from before the update", async ({ page }) => {
   // Right after a release, a phone can briefly mix new files with ones it saved earlier.
   await page.route("**/look.js", (route) => route.fulfill({ contentType: "text/javascript", body:
@@ -81,7 +69,8 @@ Then("games still open beside files from before the update", async ({ page }) =>
 });
 
 Then("they are about to check every page", async ({ page, kept }) => {
-  kept.keys = ["three", "results", "little", "favorites", "added", "finished", "garden", "cards-solitaire", "cards-solitaire-three", "cards-freecell", "cards-peaks", "cards-scorpion", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "sudoku-level", "mystery", "untangle", "calendar", "pairs", "seek", "decorate", "decorate-house"];
+  await page.goto("move.html"); // saves.js there knows every game
+  kept.keys = ["three", "results", "little", "favorites", "added", "finished", "garden", "sudoku-level", ...await page.evaluate(() => Object.keys(window.saves.GAMES))];
   kept.pages = { "": "#today a", ...OURS };
   kept.errors = [];
   page.on("pageerror", (e) => kept.errors.push(e.message));

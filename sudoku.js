@@ -1,5 +1,6 @@
 // Sudoku, in three levels, each with its own puzzle a day. Every one can be worked out a certain step at a time, never by guessing,
 // and the same steps give the hints.
+// Each is made by taking numbers away for as long as it can still be worked out like that. ?level=medium and ?level=hard are the others.
 (function () {
   "use strict";
   var LEVELS = { gentle: { name: "Gentle", leave: 38, how: 1 }, medium: { name: "Medium", leave: 30, how: 2 }, hard: { name: "Harder", leave: 24, how: 3 } };

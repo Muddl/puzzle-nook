@@ -1,4 +1,4 @@
-// The garden: a flower for every day a puzzle was finished. daily.js plants them, app.js shows them on the home page.
+// The garden: a flower for every day a puzzle was finished. daily.js plants them, home-garden.js shows them on the home page.
 (function () {
   "use strict";
   // Each month has a flower of its own. It grows from the foot of a 40 by 56 drawing, and opens around 20, 20.

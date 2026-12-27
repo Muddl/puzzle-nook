@@ -1,5 +1,6 @@
 // A little something under today's three: a riddle one day, a fact the next, then a "would you rather". The same for everyone.
 // It takes ten seconds and earns nothing, on purpose. Facts go by the month, so they suit the season. Check each one at a source.
+// A year of them is here. The day's number picks one, so adding to a list changes which day has what, and that's fine.
 (function () {
   "use strict";
   // A riddle, then its answer.
@@ -400,7 +401,7 @@
     return b;
   }
 
-  // What a day has. day counts days, as dayNumber in app.js does.
+  // What a day has. day counts days, as dayNumber in home.js does.
   function on(day) {
     var turn = Math.floor(day / 3), date = new Date(day * 86400000), facts = FACTS[date.getUTCMonth()];
     if (day % 3 === 0 && facts.length) return { kind: "fact", is: facts[Math.floor((date.getUTCDate() - 1) / 3) % facts.length] };

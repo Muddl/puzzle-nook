@@ -212,7 +212,7 @@ Then("it shows a friendly message, not a blank page", async ({ page }) => {
 
 Then("a dot shows that something was added", async ({ page, kept }) => {
   kept.open = page.locator("#news");
-  await expect(page.locator("#places")).toHaveClass(/news/);
+  await expect(page.locator("#tabs")).toHaveClass(/news/);
   kept.dotted = () => kept.open.evaluate((b) => b.classList.contains("unseen"));
   await expect(await kept.dotted()).toBe(true);
 });
@@ -243,7 +243,7 @@ Then("the list says what, newest first, with a way to try it", async ({ page }) 
 
 Then("the dot goes away once it's been read, and stays away", async ({ page, kept }) => {
   await done(page);
-  await expect(page.locator("#places")).not.toHaveClass(/news/);
+  await expect(page.locator("#tabs")).not.toHaveClass(/news/);
   expect(await kept.dotted()).toBe(false);
   await page.reload();
   expect(await kept.dotted()).toBe(false);

@@ -25,6 +25,7 @@ function publish(kept, name, files = null) {
   const from = release(kept, name);
   if (files) for (const file of files) cpSync(join(from, file), join(kept.live, file));
   else cpSync(from, kept.live, { recursive: true });
+  rmSync(join(kept.live, "app.js"), { force: true });
 }
 const saysHome = (page) => page.evaluate(() => document.documentElement.dataset.release);
 const saysQuilt = (page) => page.evaluate(() => [document.documentElement.dataset.release, window.fromRelease]);
@@ -61,6 +62,7 @@ Given("a phone has the app from before there were releases, with a half-done Sud
   await begin(kept, context, test.info());
   publish(kept, "old");
   cpSync("tests/sw-before-releases.js", join(kept.live, "sw.js"));
+  writeFileSync(join(kept.live, "app.js"), ""); // the home page's script then, which its list asks for
   await arrive(kept, page, person); // person stops the server at the end
   await page.goto(kept.own.address + "sudoku.html");
   await page.locator("#board button:not([disabled])").first().waitFor();
