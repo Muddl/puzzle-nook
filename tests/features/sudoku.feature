@@ -44,3 +44,10 @@ Feature: Sudoku
 
   Scenario: Sudoku's small notes grow with the text
     Then the small notes are easy to read, and bigger when the phone's text is
+
+  @tablet
+  Scenario: Every sudoku square is the same size, whatever is in it
+    Given it is 10 AM on December 26, 2026
+    And they open Sudoku
+    When they write one small note in each empty square, a different one each time
+    Then every square is as tall and as wide as the rest, in straight rows and columns
