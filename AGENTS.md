@@ -1,7 +1,8 @@
 # Notes for anyone picking this up, person or agent
 
 A daily puzzle app that began as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
-how to change the puzzles and what to do when something breaks. This file has the rules and reasons that aren't obvious
+and [docs/upkeep.md](docs/upkeep.md) how to change the puzzles and what to do when something breaks. Keep the README short and plain:
+it's for people, so the details go in one of the other two. This file has the rules and reasons that aren't obvious
 from the code.
 
 ## Who it's for
