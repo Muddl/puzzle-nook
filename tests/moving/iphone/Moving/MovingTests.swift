@@ -86,6 +86,8 @@ final class MovingTests: XCTestCase {
     for _ in 0..<3 where !(add.exists && add.isHittable) { safari.swipeUp(); sleep(1) }
     picture("share")
     tapSafari("Add to Home Screen")
+    let ready = expectation(for: NSPredicate(format: "exists == true AND isEnabled == true"), evaluatedWith: safari.buttons["Add"].firstMatch) // it's gray while Apple's sheet is still empty
+    wait(for: [ready], timeout: 60)
     sleep(4) // it needs a moment to fetch the icon
     picture("add")
     tapSafari("Add")
