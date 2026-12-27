@@ -1,6 +1,7 @@
 // Scenarios that name the device and the browser, or carry on in another one. person, in setup.mjs, is who holds it.
 import { Given, When, Then, expect } from "./setup.mjs";
 import { serveFolder } from "../../helpers.mjs";
+import { goTo } from "./tools.mjs";
 
 const APPLE = "AppleWebKit/605.1.15 (KHTML, like Gecko)", IPHONE = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) ${APPLE}`;
 const MAC = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${APPLE} Version/18.6 Safari/605.1.15`;
@@ -156,6 +157,7 @@ When("they fly to California", async ({ person }) => {
 });
 When("they switch to dark colors", async ({ person }) => {
   await person.page.goto("./");
+  await goTo(person.page, person.page.locator("#options"));
   await person.page.locator("#options").click();
   await person.page.getByRole("dialog").getByRole("radio", { name: "Dark" }).check();
   await sit(person, person.game);

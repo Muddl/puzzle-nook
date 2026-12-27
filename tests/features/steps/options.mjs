@@ -1,9 +1,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { Then, expect } from "./setup.mjs";
 import { step, OURS, PAGES, nameOf } from "../../helpers.mjs";
-import { done, sheet, button, today, at, corner } from "./tools.mjs";
+import { done, sheet, button, today, at, corner, goTo } from "./tools.mjs";
 
-const options = (page) => page.getByRole("button", { name: "Options" }).click();
+const options = async (page) => {
+  await goTo(page, page.locator("#options"));
+  await page.locator("#options").click();
+};
 const toggle = (page) => sheet(page).getByRole("switch", { name: "Little animations" });
 const moving = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
 const colors = (page, name) => sheet(page).getByRole("radio", { name, exact: true });
@@ -12,7 +15,7 @@ Then("the name can be changed in Options", async ({ page }) => {
   await options(page);
   await sheet(page).getByLabel("Your name").fill("Rosie");
   await done(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/, Rosie$/);
+  await expect(page.locator("h1")).toHaveText(/, Rosie$/);
 });
 
 Then("“How it works” is there to read again", async ({ page }) => {
@@ -176,7 +179,7 @@ Then("every movement has a name of its own", async ({ kept }) => {
 
 Then("the app is light until someone picks otherwise", async ({ page }) => {
   expect(await corner(page)).toBeGreaterThan(500);
-  await button(page, "Options").click();
+  await options(page);
   await expect(colors(page, "Light")).toBeChecked();
 });
 
@@ -203,7 +206,7 @@ Then("Christmas has dark colors of its own", async ({ page }) => {
 });
 
 Then("picking Light changes it back", async ({ page }) => {
-  await button(page, "Options").click();
+  await options(page);
   await expect(colors(page, "Dark")).toBeChecked();
   await colors(page, "Light").check();
   await expect.poll(() => corner(page)).toBeGreaterThan(500);
@@ -218,7 +221,7 @@ Then("a dark phone doesn't change the app by itself", async ({ page }) => {
 });
 
 Then("“Same as phone” makes it dark on a dark phone", async ({ page }) => {
-  await button(page, "Options").click();
+  await options(page);
   await colors(page, "Same as phone").check();
   await expect.poll(() => corner(page)).toBeLessThan(150);
 });

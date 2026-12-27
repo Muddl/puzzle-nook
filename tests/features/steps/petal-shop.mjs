@@ -1,12 +1,13 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow, OURS } from "../../helpers.mjs";
+import { goTo } from "./tools.mjs";
 
 const NOON = "2027-03-03T12:00:00-05:00", DAY = Date.UTC(2027, 2, 3) / 864e5;
 const button = (page, name) => page.getByRole("button", { name });
 const sheet = (page) => page.getByRole("dialog");
 const thing = (page, id) => page.locator(`[data-id="${id}"]`);
 const purse = (page) => page.locator("#purse");
-const shopTile = (page) => page.getByRole("link", { name: /^Petal Shop/ });
+const shopTile = (page) => page.locator("#shop");
 const saved = (page, key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 const put = (page, all) => page.evaluate((all) => { for (const k in all) localStorage.setItem(k, JSON.stringify(all[k])); }, all);
 const finish = (page, ...urls) => page.evaluate((urls) => urls.forEach((u) => window.daily.finish(u)), urls);
@@ -68,6 +69,7 @@ Then("another day's puzzles add to them", async ({ page }) => {
 });
 
 Then("the shop is one tap away", async ({ page }) => {
+  await goTo(page, shopTile(page));
   await follow(page, shopTile(page));
   await expect(purse(page)).toHaveText("You have 11 petals");
 });
@@ -293,7 +295,7 @@ Then("an older home page works without the shop's file", async ({ page, kept }) 
   await older(page, "", (s) => s.replace(/<script defer src="shop-things.js"><\/script>/, ""));
   await page.goto("./");
   await expect(page.locator("#today .one")).toHaveCount(3);
-  await expect(page.locator("#ask")).toBeVisible();
+  await expect(page.locator("#ask")).toBeAttached();
   await page.unrouteAll();
 });
 
@@ -538,9 +540,10 @@ Then("today's three stay in view on the way down", async ({ page }) => {
 });
 
 Then("at the bottom, nothing covers Options", async ({ page }) => {
+  await goTo(page, page.locator("#options"));
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  const card = await page.locator(".today-card").boundingBox(), foot = await page.locator("footer").boundingBox();
-  expect(card.y + card.height).toBeLessThanOrEqual(foot.y);
+  const tabs = await page.locator("#tabs").boundingBox(), foot = await page.locator("footer").boundingBox();
+  expect(foot.y + foot.height).toBeLessThanOrEqual(tabs.y);
   await button(page, "Options").click();
   await expect(sheet(page)).toBeVisible();
 });

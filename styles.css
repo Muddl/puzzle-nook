@@ -10,6 +10,7 @@
   /* What things are for, rather than which color they are. White words go on button and good. */
   --button:var(--terracotta-deep); --button-down:var(--berry); --good:var(--sage-deep); --box:#FFFAF0;
   --edge:#43291D40; --shade:#43291D4D; --mark:#F6E0B0; --mark-strong:#EDBC55; --gold:#8A5A12; --wrong:#8E2A1E; --wrong-soft:#F0D3C4; --glow:#FBD997; --star:#D9A441;
+  --tabs:1; /* tells app.js that the tabs along the bottom have their styles */
   color-scheme:only light; /* or Android can darken it, pictures and all */
 }
 *{box-sizing:border-box}
@@ -62,8 +63,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .one .go svg{display:block;width:30px;height:30px}
 .landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
-/* Every game in sight, laid out like apps */
-.shelf h3{font-size:1rem}
+/* The games, laid out like apps: someone's own, then every one, or a kind at a time */
+.shelf h3,.mine h2{margin:0 0 .6rem;font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.15}
+#yours .icons,.mine .icons{margin-bottom:1.5rem}
+.mine{margin-top:1.5rem;text-align:left}
+.mine>.quiet{display:block;width:100%;background-color:var(--paper)}
+.kinds{position:relative;display:flex;gap:.5rem;margin:0 -1.1rem .9rem;padding:.2rem 1.1rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.kinds::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:.35rem 1rem;border-radius:2rem;background:var(--paper);font-weight:700;font-size:1.1rem;line-height:1.15;transition:background .2s,color .2s}
+.chip[aria-pressed=true]{background:var(--button);color:#fff}
+.every{min-height:70vh} /* so a short list doesn't pull the page out from under the finger */
+.every.sheet-body{padding:0;overflow:visible}
+.every.fresh{animation:arrive .3s}
 .kind{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:.3rem .2rem;text-align:left;font-weight:700;font-size:1.2rem;line-height:1.15}
 .kind::after{content:"";flex:none;margin-left:auto;width:.55rem;height:.55rem;margin-right:.2rem;border:solid var(--terracotta-deep);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(4.6rem,22%),1fr));gap:.7rem .3rem;margin:0 0 .7rem;padding:0;list-style:none}
@@ -73,6 +84,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .elsewhere{position:absolute;left:calc(50% + 1rem);top:2.75rem;display:block;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--paper)}
 .elsewhere svg{display:block;width:100%;height:100%}
 .shelf+.tiles{margin-top:1.6rem}
+.more-things>h2{margin:0 0 1rem;font-size:min(2.1rem,8.8vw);line-height:1.1}
+/* Today, Games and More, along the bottom. The part that's showing has its name on the page, from app.js. */
+.tabs{position:fixed;z-index:2;inset:auto 0 0;display:flex;justify-content:center;padding:.3rem max(.5rem,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + .3rem) max(.5rem,env(safe-area-inset-left));background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -.2rem 1rem #43291d1a}
+.tabs button{position:relative;flex:0 1 9rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:52px;font-weight:700;font-size:min(1rem,5.5vw);line-height:1.15;color:var(--soft);border-radius:1rem;transition:color .2s}
+.tabs svg{width:1.75rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs .fills{transition:fill .2s}
+.tabs [aria-current]{color:var(--terracotta-deep)}
+.tabs [aria-current] .fills{fill:currentColor}
+.tabs.news button:last-child::after{content:"";position:absolute;top:.2rem;left:calc(50% + .8rem);width:.6rem;height:.6rem;border-radius:50%;background:var(--terracotta)}
+.tabbed body{padding-bottom:calc(env(safe-area-inset-bottom) + .6rem + max(52px,1.85rem + min(1.15rem,6.325vw)))} /* as tall as they are */
+.tabbed.tab-today .pick,.tabbed.tab-today .more-things,.tabbed.tab-today footer,
+.tabbed.tab-games header,.tabbed.tab-games .today,.tabbed.tab-games .mine,.tabbed.tab-games .more-things,.tabbed.tab-games footer,.tabbed.tab-games .ground,
+.tabbed.tab-more header,.tabbed.tab-more .today,.tabbed.tab-more .mine,.tabbed.tab-more .pick{display:none}
+.tabbed.tab-games .choose-row{margin-top:0}
+.tabbed .choose{font-size:min(2.1rem,8.8vw);line-height:1.1}
+.tabbed.tab-games main,.tabbed.tab-more main{animation:tab-in .25s}
+@keyframes tab-in{from{opacity:0}}
+html:not(.tabbed) .mine>.quiet{display:none}
 .choose{font-size:1.45rem;margin:1.7rem 0 .8rem;text-align:center}
 .choose-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin:1.7rem 0 .8rem}
 .choose-row .choose{margin:0;text-align:left}
@@ -261,12 +290,20 @@ footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-
 }
 @keyframes grow{from{transform:translateY(1.5rem) scale(.97);opacity:0}}
 @media (min-width:46rem){
-  main:not(.search){max-width:62rem;display:grid;grid-template-columns:1fr 1fr;column-gap:min(3rem,3.5vw);align-items:start}
+  main:not(.search){max-width:62rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:min(3rem,3.5vw);align-items:start}
   main:not(.search)>header,main:not(.search)>footer{grid-column:1/-1}
   main:not(.search) h1{font-size:2.8rem}
   .choose-row{margin-top:.4rem}
   main:not(.search)>.today{grid-column:1}
   main:not(.search)>.pick{grid-column:2;grid-row:2/span 3}
+  main:not(.search)>.more-things{grid-column:1/-1}
+  /* There's room for the games beside today's three, so two tabs are enough. */
+  .tabbed.tab-today .pick,.tabbed.tab-games header{display:block}
+  .tabbed.tab-games .today,.tabbed.tab-games .ground{display:block}
+  .kinds{flex-wrap:wrap;margin:0 0 .9rem;padding:0;overflow:visible}
+  .tabbed .mine,.tabbed .tabs [data-tab=games]{display:none}
+  .tabbed.tab-games .tabs [data-tab=today]{color:var(--terracotta-deep)}
+  .tabbed.tab-games .tabs [data-tab=today] .fills{fill:currentColor}
 }
 @media (hover:hover){
   .tile:hover,.pill:hover{box-shadow:0 .2rem .9rem var(--shade)}

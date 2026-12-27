@@ -14,7 +14,7 @@ Feature: Trivia
     And it is 10 AM on December 26, 2026
     And the phone can share
     And they open the home page
-    And they open Christmas Trivia from the "Christmas" menu
+    And they open Christmas Trivia from the "Christmas" games
     Then it opens on the first of seven questions, with four answers
     And a right answer turns green, and all of it fits on the screen
     And changing their mind afterwards doesn't count

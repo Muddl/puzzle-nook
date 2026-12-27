@@ -9,7 +9,7 @@ Feature: Sudoku
     Given it is 10 AM on December 26, 2026
     And the phone can share
     And they open the home page
-    And they open Sudoku from the "Trivia and logic" menu
+    And they open Sudoku from the "Trivia and logic" games
     Then tapping a square and then a number fills it in
     And the numbers it came with stay put
     And two of the same in a line show at once, and one can be erased

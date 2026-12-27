@@ -92,6 +92,21 @@
   function plain(url) { return String(url).split("?level=")[0]; }
   plant();
 
+  // The days each game was played, for "Your games" on the home page: { "sudoku.html": [20814, 20815] }, a month of them at most.
+  function gameName(url) { // every level is the same game, but each card game, and each kind of trivia or thing to decorate, is its own
+    var which = /[?&]((?:game|set|scene)=\w+)/.exec(url);
+    return /^https?:/i.test(url) ? String(url) : String(url).split(/[?#]/)[0].replace("./", "") + (which ? "?" + which[1] : "");
+  }
+  function played(url) {
+    try {
+      var all = JSON.parse(localStorage.getItem("played")), name = gameName(url);
+      if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
+      all[name] = (Array.isArray(all[name]) ? all[name] : []).filter(function (d) { return d < today && d > today - 30; }).concat(today);
+      localStorage.setItem("played", JSON.stringify(all));
+    } catch (e) {}
+  }
+  if (document.querySelector("header .day, #tray")) played(location.pathname.split("/").pop() + location.search);
+
   // The games someone has finished at least once. Their pages leave out the line about how to play, which How to play still has, and
   // say "Today’s garden" with no more to it. "knows" on the page does that, in styles.css and in each game's own line about the day.
   var page = document.documentElement;
@@ -341,5 +356,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

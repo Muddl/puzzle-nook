@@ -1,6 +1,6 @@
 // What more than one file of steps uses: finding things on a page, playing the games, and working out their answers.
 import { readFileSync } from "node:fs";
-import { expect } from "./setup.mjs";
+import { expect } from "@playwright/test";
 
 // Slides are made with a finger, not a mouse, where a test can.
 export const usesFinger = (page) => page.context().browser().browserType().name() === "chromium";
@@ -8,6 +8,22 @@ export const today = (page) => page.locator("#today h3"); // the names of today'
 export const names = (page) => today(page).allTextContents();
 export const one = (page, name) => page.locator("#today .one").filter({ has: page.getByRole("heading", { name, exact: true }) });
 export const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
+// The home page is in tabs on a phone, and side by side where there's room. This goes to the one that has something on it.
+export async function goTo(page, thing) {
+  await expect(thing.first()).toBeAttached();
+  for (const tab of ["games", "more", "today"]) {
+    if (await thing.first().isVisible()) return;
+    const button = page.locator(`[data-tab="${tab}"]`);
+    if (await button.isVisible()) await button.click();
+  }
+}
+// One kind of game, under Games, and what's listed there.
+export async function openKind(page, name) {
+  await goTo(page, tile(page, name));
+  await tile(page, name).click();
+  await expect(tile(page, name)).toHaveAttribute("aria-pressed", "true");
+}
+export const listed = (page) => page.locator("#every");
 export const sheet = (page) => page.getByRole("dialog");
 export const done = (page) => sheet(page).getByRole("button", { name: "Done" }).click();
 // Any game on another website, so that taking one off the list doesn't break a test.

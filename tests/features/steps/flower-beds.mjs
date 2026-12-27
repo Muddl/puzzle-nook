@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { sheet, button, settled, slide, middle } from "./tools.mjs";
+import { button, settled, slide, middle, listed } from "./tools.mjs";
 
 const garden = async (page) => {
   await expect(page.locator("#garden button")).toHaveCount(64);
@@ -78,7 +78,7 @@ Then("there is always another garden", async ({ page, kept }) => {
 });
 
 Then("the menu remembers they finished today's garden", async ({ page }) => {
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today");
 });
 
 Then("a dot steps back when a flower rules its square out", async ({ page, kept }) => {

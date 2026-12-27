@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step } from "../../helpers.mjs";
-import { sheet, button, at, settled, slide, middle } from "./tools.mjs";
+import { button, at, settled, slide, middle, listed } from "./tools.mjs";
 
 // With today's finished, every tap on "New" gives another one.
 const alreadyFinished = (page, address) => page.addInitScript((address) => {
@@ -103,7 +103,7 @@ Then("there is always another picture", async ({ page, kept }) => {
 });
 
 Then("the menu remembers they finished today's picture", async ({ page }) => {
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Hidden Pictures" })).toContainText("Finished today");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Hidden Pictures" })).toContainText("Finished today");
 });
 
 Then("every picture can be worked out from its numbers, all year", async ({ page }) => {

@@ -5,7 +5,7 @@ Feature: Calendar Blocks
     Given it is 10 AM on April 9, 2027
     And the phone can share
     And they open the home page
-    And they open Calendar Blocks from the "Trivia and logic" menu
+    And they open Calendar Blocks from the "Trivia and logic" games
     Then only April and 9 are in gold, and all nine blocks are waiting
     And a tap turns a block
     And a block slides onto the board and sits where it was dropped

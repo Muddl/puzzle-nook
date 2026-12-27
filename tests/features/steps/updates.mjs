@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, OURS } from "../../helpers.mjs";
-import { sheet, today, tile } from "./tools.mjs";
+import { sheet, today, tile, openKind, listed } from "./tools.mjs";
 
 const heading = (page, name) => sheet(page).getByRole("heading", { name });
 const press = (page, name) => sheet(page).getByRole("button", { name, exact: true }).click();
@@ -19,7 +19,7 @@ Then("the home page works with an older list of puzzles, that doesn't say which 
 Then("it works in an older page, without the places for the new parts", async ({ page }) => {
   await page.route("**/", async (route) => {
     const r = await route.fetch();
-    await route.fulfill({ response: r, body: (await r.text()).replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/<button id="garden"[^>]*><\/button>/, "").replace('<div id="tiles"', '<button id="garden" class="garden" type="button" hidden></button><div id="tiles"')
+    await route.fulfill({ response: r, body: (await r.text()).replace(/<nav id="tabs"[^]*?<\/nav>/, "").replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/<button id="garden"[^>]*><\/button>/, "").replace('<div id="tiles"', '<button id="garden" class="garden" type="button" hidden></button><div id="tiles"')
       .replace('<div id="pick" hidden></div>', "").replace('<section class="pick">', '<a id="pick" class="tile pick-tile" hidden></a><section class="pick">') });
   });
   await page.route("**/pick.js", (route) => route.fulfill({ contentType: "text/javascript", body: 'window.PICKS = [{ from: "2020-01-01", days: 9999, game: "Trivia" }]' }));
@@ -29,7 +29,7 @@ Then("it works in an older page, without the places for the new parts", async ({
   const garden = await page.locator("#garden").boundingBox(), three = await page.locator("#today").boundingBox();
   expect(garden.y).toBeGreaterThan(three.y + three.height);
   await expect(page.locator("#pick").getByRole("button")).toContainText("Trivia");
-  await expect(page.locator(".icon").first()).toBeVisible();
+  await expect(page.locator("#every .icon").first()).toBeAttached();
   await page.unroute("**/");
 });
 
@@ -76,8 +76,8 @@ Then("the welcome shows once, even for someone who had the app before", async ({
 
 Then("favorites and everything else saved are still there", async ({ page, kept }) => {
   expect(await page.evaluate(() => ({ ...localStorage }))).toMatchObject(kept.before);
-  await tile(page, "Your favorites").click();
-  await expect(sheet(page).getByRole("listitem").filter({ hasText: "FreeCell" })).toBeVisible();
+  await openKind(page, "Favorites");
+  await expect(listed(page).getByRole("listitem").filter({ hasText: "FreeCell" })).toBeVisible();
 });
 
 Then("games still open beside files from before the update", async ({ page }) => {

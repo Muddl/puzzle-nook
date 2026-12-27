@@ -5,7 +5,7 @@ Feature: Picture Pairs
     Given it is 10 AM on February 2, 2027
     And the phone can share
     And they open the home page
-    And they open Picture Pairs from the "Just for fun" menu
+    And they open Picture Pairs from the "Just for fun" games
     Then there are twenty cards, all face down, and all on the screen
     And a peek shows them all for a moment
     And two cards that don't match turn back over
