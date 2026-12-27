@@ -150,6 +150,7 @@ Then("every game of ours has its quieter page, with nothing but the day under it
     await page.goto(address);
     await expect(page.locator(OURS[address]).first()).toBeVisible();
     const said = await lines(page);
+    if (address === "calendar.html") expect(said.shift(), "the date to leave showing is new every day").toMatch(/^Cover everything except [^.]+\.$/);
     expect(said.length, address).toBeLessThanOrEqual(1);
     for (const words of said) expect(words, address).toMatch(/^Today’s [a-z ]+$/);
   }
