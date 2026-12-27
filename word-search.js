@@ -1,9 +1,9 @@
 (function begin() {
   "use strict";
-  // Right after an update, a saved copy of the page may not ask for daily.js yet.
-  if (!window.daily) {
+  // Right after an update, a saved copy of the page may not ask for these yet. A puzzle someone made does without play.js.
+  if (!window.daily || !window.play && !window.letter) {
     var missing = document.createElement("script");
-    missing.src = "daily.js";
+    missing.src = window.daily ? "play.js" : "daily.js";
     missing.onload = begin;
     return document.head.appendChild(missing);
   }
@@ -56,29 +56,17 @@
 
   // In letter.html the words come from someone's link instead: { words, from, note, seed, state, keep, found }, set by letter.js.
   var letter = window.letter;
-  var christmas = window.dressPage(), emoji = christmas ? "🎄" : "🌼", name; // from look.js
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $("letters");
-  var daily = window.daily, day = daily.today, URL_HERE = "word-search.html";
-  // round 0 is the day's own puzzle. found: [word, first cell, last cell]. hinted: words a hint pointed at.
-  function fresh(round) { return { day: day, round: round, found: [], layout: LAYOUT }; }
-  var state = fresh(0);
-  try {
-    var saved = JSON.parse(localStorage.getItem("wordSearch"));
-    if (saved && saved.day === day && saved.layout === LAYOUT) state = saved;
-  } catch (e) {}
-  function save() { if (letter) letter.keep(state); else try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
-  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
-  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
-  function another() {
-    var before = state;
-    if (toTodays()) state = before.kept || fresh(0);
-    else {
-      state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) state.kept = before;
-    }
-    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
-  }
+  var grid = $("letters"), daily = window.daily;
+  if ($("done")) $("done").id = "say"; // where play.js puts the finished note
+  // found: [word, first cell, last cell]. hinted: words a hint pointed at.
+  var what = { key: "wordSearch", url: "word-search.html", game: "Word Search", thing: "word search",
+    fresh: function () { return { found: [], layout: LAYOUT }; }, good: function (s) { return s.layout === LAYOUT; },
+    draw: draw, arrive: function () { move(grid, "drop"); } };
+  var play = letter ? null : window.play(what);
+  var christmas = play ? play.christmas : window.dressPage(), emoji = christmas ? "🎄" : "🌼", name; // from look.js
+  var state = null; // play.state, once it's drawn
+  function save() { if (letter) letter.keep(state); else play.save(); }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
   // tries: for words of someone's own, which might not fit together. It gives up after that many, with null.
@@ -167,6 +155,7 @@
   function isFound(word) { return state.found.some(function (f) { return f[0] === word; }); }
 
   function draw() {
+    if (play) state = play.state;
     var themes = Object.keys(THEMES), theme = themes[(state.day + state.round) % themes.length], list = THEMES[theme];
     var special = !state.round && window.holiday && window.holiday.today && window.holiday; // the day's own puzzle, from holidays.js
     if (christmas) {
@@ -175,7 +164,7 @@
       if (state.day >= 20813) list = (CHRISTMAS + CHRISTMAS_MORE).split(" ").filter(function (w, i) { return (i + state.day + state.round) % 4 === 0; }).join(" ");
     }
     if (special) { theme = special.title || special.name; list = special.words; }
-    name = theme + " Word Search";
+    what.game = name = theme + " Word Search";
     document.title = document.querySelector("h1").textContent = name;
     // The same day and round always give the same puzzle.
     puzzle = letter ? letter.build(letter.seed, letter.words) : build(daily.from(state.day * 1000 + state.round), list.split(" "));
@@ -213,14 +202,13 @@
       if (word === just) move(li, "pop");
     });
     var finished = all.every(isFound);
-    if (!finished) $("done").textContent = "";
-    else if (letter) letter.found($("done"));
+    if (!finished) $("say").textContent = "";
+    else if (letter) letter.found($("say"));
     else {
       var hinted = state.hinted || [];
-      if (!state.round) daily.finish(URL_HERE);
-      daily.note($("done"), { game: name, url: URL_HERE, title: "You found them all!", today: !state.round, result: [
+      play.finish("You found them all!", [
         state.found.map(function (f) { return hinted.indexOf(f[0]) < 0 ? emoji : "💡"; }).join(""),
-        "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
+        "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")]);
     }
     $("hint").hidden = finished;
     if (finished) {
@@ -229,13 +217,13 @@
       grid.classList.add("solved");
     }
     today();
-    if ($("next")) $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
   }
 
   // The line above the letters says which puzzle this is, until a hint needs it.
   function today(hint) {
-    var line = $("day"), words = hint || (state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s word search" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone"));
-    if (line && line.textContent !== words) line.textContent = words; // or a screen reader says it again with every word found
+    var line = $("day");
+    if (!hint) return play && play.which && play.which();
+    if (line) { line.textContent = hint; line.removeAttribute("data-says"); }
   }
 
   function choose(from, to) {
@@ -331,14 +319,8 @@
     move(buttons[circled[circled.length - 1]], "pop");
     if (window.daily.reveal) window.daily.reveal(buttons[circled[circled.length - 1]]);
   });
-  if ($("next")) $("next").addEventListener("click", function () {
-    another();
-    save();
-    draw();
-    move(grid, "drop");
-    scrollTo(0, 0);
-  });
 
+  if (play) return play.start();
   draw();
   document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
 })();

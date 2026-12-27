@@ -1,8 +1,15 @@
 // Matching Tiles: clear the tiles two at a time, like mahjong solitaire.
 // Every picture is on exactly two tiles, so clearing a pair can only open things up, and nobody can get stuck.
-(function () {
+(function open() {
   "use strict";
-  var SIZE = 7, URL_HERE = "tiles.html";
+  // A page saved before an update doesn't bring play.js along.
+  if (!window.play) {
+    var script = document.createElement("script");
+    script.src = "play.js";
+    script.onload = open;
+    return document.head.appendChild(script);
+  }
+  var SIZE = 7;
 
   // How high the tiles are stacked in each place. The numbers in a layout must add up to an even number, 72 at most.
   var LAYOUTS = {
@@ -73,7 +80,9 @@
     "Ornament": '<path d="M20 5h8v7h-8z" fill="#C08A2C"/><circle cx="24" cy="28" r="16" fill="#7B4B6E"/><path d="M9 24l5 5 5-5 5 5 5-5 5 5 5-5" fill="none" stroke="#E0AE3C" stroke-width="3"/>'
   };
 
-  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  var daily = window.daily, state = null; // game.state, once it's drawn
+  var play = window.play({ key: "tiles", url: "tiles.html", game: "Matching Tiles", thing: "tiles",
+    fresh: function () { return { gone: [], hints: 0 }; }, draw: draw, arrive: function () { move(table, "drop"); } }), christmas = play.christmas;
   // On a holiday, and the days before it, its own drawings are always in the game. They're in holidays.js.
   var holiday = !christmas && window.holidayArt ? window.holiday : null;
   var special = {};
@@ -115,22 +124,8 @@
 
   // ---- Playing ----
   // state.gone: the pictures cleared so far. Everyone gets the same tiles each day, and round counts the extra ones.
-  function fresh(round) { return { day: daily.today, round: round, gone: [], hints: 0 }; }
-  var state = null, game, stacks, buttons = [], chosen = null;
-  try { state = JSON.parse(localStorage.getItem("tiles")); } catch (e) {}
-  if (!state || state.day !== daily.today || !Array.isArray(state.gone)) state = fresh(daily.done(URL_HERE) ? 1 : 0);
-  function save() { try { localStorage.setItem("tiles", JSON.stringify(state)); } catch (e) {} }
-  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
-  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
-  function another() {
-    var before = state;
-    if (toTodays()) state = before.kept || fresh(0);
-    else {
-      state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) state.kept = before;
-    }
-    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
-  }
+  var game, stacks, buttons = [], chosen = null;
+  function save() { play.save(); }
 
   function finished() { return state.gone.length === game.pairs; }
   function top(i) { return stacks[i][stacks[i].length - 1]; }
@@ -142,9 +137,9 @@
   }
 
   function draw() {
-    game = deal(daily.from(state.day * 1000 + 800 + state.round));
+    state = play.state;
+    game = deal(play.random(800));
     chosen = null;
-    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s tiles" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
     table.textContent = "";
     buttons = game.stacks.map(function (stack, i) {
       var b = document.createElement("button");
@@ -172,11 +167,9 @@
     });
     var won = finished();
     table.hidden = $("hint").hidden = won;
-    if (won && !state.round) daily.finish(URL_HERE);
-    $("next").textContent = toTodays() ? "Today’s tiles" : "New tiles";
-    if (won) daily.note($("say"), { game: "Matching Tiles", url: URL_HERE, title: "You cleared every tile!", today: !state.round, result: [
+    if (won) play.finish("You cleared every tile!", [
       christmas ? "🎄🎁🔔" : "🌙🍎🐝",
-      "All " + game.pairs + " pairs, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+      "All " + game.pairs + " pairs, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")]);
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
@@ -243,14 +236,6 @@
     two.forEach(function (i) { buttons[i].classList.add("nudge"); });
     say("These two match. Tap them both.");
   });
-  $("next").addEventListener("click", function () {
-    another();
-    save();
-    draw();
-    move(table, "drop");
-    scrollTo(0, 0);
-  });
 
-  draw();
-  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+  play.start();
 })();

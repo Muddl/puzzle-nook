@@ -198,7 +198,7 @@
   function picture(now) {
     var pictures = window.TANGLE_PICTURES; // not there beside an older copy of the page
     if (!pictures) return now && window.daily.celebrate();
-    var state = game.state, holiday = window.holiday, date = new Date(), eve = christmas && date.getMonth() === 11 && (date.getDate() === 24 || date.getDate() === 25);
+    var state = game.state, holiday = window.holiday, date = game.date || new Date(), eve = christmas && date.getMonth() === 11 && (date.getDate() === 24 || date.getDate() === 25);
     var it = pictures.pick(christmas, holiday, game.turn(), !state.round && (eve || !!holiday && holiday.today));
     var at = it.at.map(function (p) { return [p[0] / 100, p[1] / 100]; }), joins = [], joined = {}, shapes = "";
     it.parts.forEach(function (part) {

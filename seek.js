@@ -11,16 +11,16 @@
   var CHRISTMAS = { gingerbread: "A gingerbread house", penguins: "Penguins on the ice", reindeer: "Reindeer in the snow", village: "A snowy village", fireside: "A cat by the fire", cardinals: "Two cardinals in the snow" };
 
   var $ = function (id) { return document.getElementById(id); }, board = $("board"), list = $("list");
-  var hunt = window.huntOn && window.huntOn(new Date()); // ["Egg Hunt", "egg", "eggs", "🥚"], from holidays.js
+  var what = { key: "seek", url: "seek.html", game: "Hide and Seek", thing: "picture", fresh: function () { return { found: [], hints: 0 }; }, draw: draw };
+  var game = window.play(what);
+  var hunt = window.huntOn && window.huntOn(game.date || new Date()); // ["Egg Hunt", "egg", "eggs", "🥚"], from holidays.js
   if (hunt) {
+    what.game = hunt[0];
+    what.thing = "hunt";
     document.title = $("title").textContent = hunt[0];
     $("list").parentNode.classList.add("hunting");
     $("how").textContent = "Ten " + hunt[2] + " are hiding in the picture. Tap each one you find.";
   }
-  var game = window.play({
-    key: "seek", url: "seek.html", game: hunt ? hunt[0] : "Hide and Seek", thing: hunt ? "hunt" : "picture",
-    fresh: function () { return { found: [], hints: 0 }; }, draw: draw
-  });
   var hidden = [], buttons = [], ring = null; // hidden: [{ name, art, x, y, turn, size }], in the picture's own numbers
 
   function shuffle(things, random) {

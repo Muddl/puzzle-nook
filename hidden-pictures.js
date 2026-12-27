@@ -1,8 +1,17 @@
 // Hidden Pictures: the numbers say how many squares to fill, and a small picture comes out.
-(function () {
+(function open() {
   "use strict";
-  var SIZE = 9, ALL = SIZE * SIZE, URL_HERE = "hidden-pictures.html";
-  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  // A page saved before an update doesn't bring play.js along.
+  if (!window.play) {
+    var script = document.createElement("script");
+    script.src = "play.js";
+    script.onload = open;
+    return document.head.appendChild(script);
+  }
+  var SIZE = 9, ALL = SIZE * SIZE;
+  var daily = window.daily, state = null; // game.state, once it's drawn
+  var play = window.play({ key: "pictures", url: "hidden-pictures.html", game: "Hidden Pictures", thing: "picture",
+    fresh: function () { return { marks: {}, hints: 0 }; }, draw: draw, arrive: function () { move(board, "drop"); } }), christmas = play.christmas;
   var $ = function (id) { return document.getElementById(id); };
   var board = $("board");
 
@@ -124,22 +133,8 @@
 
   // ---- Playing ----
   // state.marks: "fill" or "dot" by square. Everyone gets the same picture each day, and round counts the extra ones.
-  function fresh(round) { return { day: daily.today, round: round, marks: {}, hints: 0 }; }
-  var state = null, picture, numbers, buttons = [], clues = [];
-  try { state = JSON.parse(localStorage.getItem("pictures")); } catch (e) {}
-  if (!state || state.day !== daily.today || !state.marks) state = fresh(daily.done(URL_HERE) ? 1 : 0);
-  function save() { try { localStorage.setItem("pictures", JSON.stringify(state)); } catch (e) {} }
-  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
-  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
-  function another() {
-    var before = state;
-    if (toTodays()) state = before.kept || fresh(0);
-    else {
-      state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) state.kept = before;
-    }
-    state.last = Math.max(before.round, state.round); // so an extra one doesn't come up again
-  }
+  var picture, numbers, buttons = [], clues = [];
+  function save() { play.save(); }
 
   function filled(i) { return state.marks[i] === "fill"; }
   function matches(line) { return runs(LINES[line].map(filled)).join() === numbers[line].join(); }
@@ -150,6 +145,7 @@
   }
 
   function draw() {
+    state = play.state;
     settled = false;
     var list = christmas ? CHRISTMAS : PICTURES;
     // The extra ones start halfway round the list, so they don't give away the next few days.
@@ -158,7 +154,6 @@
     if (holiday && holiday.today && holiday.picture) picture = list.filter(function (p) { return p[0] === holiday.picture; })[0] || picture;
     picture = { name: picture[0], colors: picture[1].replace(/ /g, "").split("") };
     numbers = LINES.map(function (squares) { return runs(squares.map(function (i) { return picture.colors[i] !== "."; })); });
-    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s picture" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
     board.textContent = "";
     clues = LINES.map(function (squares, line) {
       var clue = document.createElement("div"), about = document.createElement("span");
@@ -207,11 +202,9 @@
       b.setAttribute("aria-label", "Row " + (r + 1) + ", column " + (c + 1) + (filled(i) ? ", filled" : mark === "dot" ? ", dot" : mark ? ", empty" : ""));
     });
     $("hint").hidden = won;
-    if (won && !state.round) daily.finish(URL_HERE);
-    $("next").textContent = toTodays() ? "Today’s picture" : "New picture";
     if (!won) return;
-    daily.note($("say"), { game: "Hidden Pictures", url: URL_HERE, title: "It’s " + picture.name.charAt(0).toLowerCase() + picture.name.slice(1) + "!", today: !state.round, result: [
-      "🖼️ Found with " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+    play.finish("It’s " + picture.name.charAt(0).toLowerCase() + picture.name.slice(1) + "!", [
+      "🖼️ Found with " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")]);
   }
   // Small movements. A daily.js saved before an update may not have them yet.
   var move = window.daily.move || function () {};
@@ -316,14 +309,6 @@
     save();
     point(blanks.squares, "Look at " + nameOf(blanks.line) + ". Nothing fits here, so " + (blanks.squares.length === 1 ? "this square has a dot" : "these squares have dots") + " now.", blanks.line);
   });
-  $("next").addEventListener("click", function () {
-    another();
-    save();
-    draw();
-    move(board, "drop");
-    scrollTo(0, 0);
-  });
 
-  draw();
-  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+  play.start();
 })();

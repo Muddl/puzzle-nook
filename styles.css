@@ -493,6 +493,7 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
 .words .got{color:var(--soft);font-weight:400;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ribbon,var(--sage))}
 .done{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;text-align:center;margin:.8rem 0;color:var(--terracotta-deep)}
 .search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
+.earlier{display:inline-flex;align-items:center;min-height:44px;margin:-.5rem 0 -.5rem .5rem;padding:0 .3rem;font-weight:700;color:var(--terracotta-deep);text-decoration:underline;text-underline-offset:.2em}
 /* The note when a game is finished */
 .note-done{max-width:24rem;margin:.6rem auto;padding:1.2rem 1.2rem 1.1rem;border-radius:1.4rem;background:var(--paper);text-align:center;font-family:"Alegreya Sans",sans-serif;font-size:1.15rem;line-height:1.35;color:var(--soft);animation:arrive .5s backwards}
 .note-done svg{display:block;margin:0 auto .4rem;animation:open-up .7s .15s cubic-bezier(.2,.9,.3,1.2) backwards}

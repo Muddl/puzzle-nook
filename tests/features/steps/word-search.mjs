@@ -42,7 +42,7 @@ Then("the hint circles a first letter", async ({ page }) => {
 
 Then("finding every word says Merry Christmas", async ({ page, kept }) => {
   for (const word of kept.words.slice(2)) for (const cell of kept.ends(word)) await kept.letter(cell).click();
-  await expect(page.locator("#done strong")).toHaveText("You found them all! Merry Christmas, Amy.");
+  await expect(page.locator("#say strong")).toHaveText("You found them all! Merry Christmas, Amy.");
 });
 
 Then("the result to share shows which word needed the hint", async ({ page }) => {
@@ -144,7 +144,7 @@ Then("it can be finished and shared like the others", async ({ page, kept }) => 
     const cells = findWord(letters, word)[0];
     for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
   }
-  await expect(page.locator("#done strong")).toHaveText("You found them all! Well done, Amy.");
+  await expect(page.locator("#say strong")).toHaveText("You found them all! Well done, Amy.");
   await page.getByRole("button", { name: "Share how it went" }).click();
   expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^${kept.theme}, Feb 2\n🌼{8}\nAll 8 words, no hints\nhttps?:`, "u"));
 });
