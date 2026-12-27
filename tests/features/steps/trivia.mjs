@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { sheet, button, today, at, tile, settled } from "./tools.mjs";
+import { button, today, at, settled, openKind, listed } from "./tools.mjs";
 
 // The right answer comes first on each line of trivia-questions.js.
 const TRIVIA = readFileSync(new URL("../../../trivia-questions.js", import.meta.url), "utf8");
@@ -68,13 +68,13 @@ Then("the end says how many were right, and can be shared", async ({ page, kept 
   }
   await expect(page.locator("#done, .note-done strong").first()).toHaveText("You got 6 of 7! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Trivia, Dec 26\n⭐▫️⭐⭐⭐⭐⭐\n6 of 7 right\nhttps?:.+trivia\.html\?set=christmas$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Trivia, Dec 26\n⭐▫️⭐⭐⭐⭐⭐\n6 of 7 right\nhttps?:.+trivia\.html\?set=christmas&day=2026-12-26&with=6$/u);
 });
 
 Then("the home page knows it's finished", async ({ page }) => {
   await follow(page, page.getByRole("link", { name: "All puzzles" }));
-  await tile(page, "Christmas").click();
-  await expect(sheet(page).getByText("Finished today")).toHaveCount(1);
+  await openKind(page, "Christmas");
+  await expect(listed(page).getByText("Finished today")).toHaveCount(1);
 });
 
 Then("every question and its answers fit", async ({ page }) => {

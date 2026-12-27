@@ -78,7 +78,7 @@ Then("once every flower is in its place, everything blooms", async ({ page, kept
   await expect(kept.board.locator(".free")).toHaveCount(11);
   await expect(page.locator(".note-done strong")).toHaveText("Everything’s in bloom! Well done, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Untangle, Apr 9\n🌸 Untangled in \d+ moves, \d+ hints\nhttps?:.+untangle\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Untangle, Apr 9\n🌸 Untangled in \d+ moves, \d+ hints\nhttps?:.+untangle\.html\?day=2027-04-09&with=\d+$/u);
 });
 
 Then("the finished tangle glides into a drawing", async ({ page, kept }) => {

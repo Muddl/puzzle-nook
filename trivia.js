@@ -9,7 +9,8 @@
 
   // answers: what was picked for each question so far, as a place in its line, so 1 is the right one.
   var game = window.play({ key: festive ? "trivia-christmas" : "trivia", url: "trivia.html" + (festive ? "?set=christmas" : ""),
-    game: NAME, thing: "questions", fresh: function () { return { answers: [] }; }, draw: draw });
+    game: NAME, thing: "questions", fresh: function () { return { answers: [] }; }, draw: draw,
+    did: function (n) { return "got " + Math.min(n, MANY) + " of " + MANY + " right."; } });
   var questions, at;
   var ALL = (window[SET].trim() + (game.state.day < MORE ? "" : window[SET + "_MORE"] || "")).trim().split("\n").map(function (line) { return line.split("|"); });
 
@@ -78,7 +79,7 @@
     if (over) {
       var good = right();
       return game.finish(good === MANY ? "All seven right!" : "You got " + good + " of " + MANY + "!", [
-        game.state.answers.map(function (a) { return a === 1 ? "⭐" : "▫️"; }).join(""), good + " of " + MANY + " right"], now);
+        game.state.answers.map(function (a) { return a === 1 ? "⭐" : "▫️"; }).join(""), good + " of " + MANY + " right"], now, good);
     }
     $("question").textContent = question.line[0];
     $("tell").textContent = "";

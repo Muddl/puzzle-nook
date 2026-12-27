@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step } from "../../helpers.mjs";
-import { sheet, button, at, settled, slide, middle } from "./tools.mjs";
+import { button, at, settled, slide, middle, listed } from "./tools.mjs";
 
 // With today's finished, every tap on "New" gives another one.
 const alreadyFinished = (page, address) => page.addInitScript((address) => {
@@ -92,7 +92,7 @@ Then("the picture and its name are on the screen together", async ({ page }) => 
 
 Then("sharing doesn't give the picture away", async ({ page }) => {
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hidden Pictures, Dec 26\n🖼️ Found with 2 hints\nhttps?:.+hidden-pictures\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hidden Pictures, Dec 26\n🖼️ Found with 2 hints\nhttps?:.+hidden-pictures\.html\?day=2026-12-26&with=2$/u);
 });
 
 Then("there is always another picture", async ({ page, kept }) => {
@@ -103,7 +103,7 @@ Then("there is always another picture", async ({ page, kept }) => {
 });
 
 Then("the menu remembers they finished today's picture", async ({ page }) => {
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Hidden Pictures" })).toContainText("Finished today");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Hidden Pictures" })).toContainText("Finished today");
 });
 
 Then("every picture can be worked out from its numbers, all year", async ({ page }) => {
@@ -134,4 +134,18 @@ Then("hints alone can finish a picture", async ({ page }) => {
     for (const i of await page.locator("#board .nudge:not(.dot)").evaluateAll((all) => all.map((b) => b.dataset.cell))) await pixel(page, i).click();
     await expect(page.locator("#say strong")).toBeVisible({ timeout: 50 });
   }).toPass();
+});
+
+Then("all year, the picture is one they haven't seen for two weeks", async ({ page }) => {
+  // The weeks around the holidays with a picture of their own. In 2027 the everyday list has the same one beside two of them.
+  for (const [name, from, days] of [["Valentine’s Day", "2027-02-01", 21], ["The Fourth of July", "2027-06-24", 21], ["Halloween", "2027-10-20", 21], ["Thanksgiving", "2027-11-14", 17]]) await step(page, name, async () => {
+    const seen = [];
+    for (let n = 0; n < days; n++) {
+      await at(page, new Date(Date.parse(from + "T15:00:00Z") + n * 864e5).toISOString());
+      await page.goto("hidden-pictures.html");
+      const picture = (await numbersBeside(page)).join();
+      expect(seen.slice(-13), new Date(Date.parse(from) + n * 864e5).toDateString()).not.toContain(picture);
+      seen.push(picture);
+    }
+  });
 });

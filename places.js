@@ -6,7 +6,8 @@
   var $ = function (id) { return document.getElementById(id); };
   // miles: how far off each pin was, so far.
   var game = window.play({ key: "places", url: "places.html", game: "Pin the Place", thing: "places",
-    fresh: function () { return { miles: [] }; }, draw: draw });
+    fresh: function () { return { miles: [] }; }, draw: draw,
+    did: function (n) { return "was spot on for " + Math.min(n, MANY) + " of " + MANY + "."; } });
   var board = $("board"), rounds, at, map, view, spot, told, land, thread, pin, truth;
 
   function shuffle(list, random) {
@@ -53,7 +54,7 @@
       var marks = game.state.miles.map(mark), hits = marks.filter(function (m) { return m === "hit"; }).length, best = Math.min.apply(null, game.state.miles);
       return game.finish(hits === MANY ? "Six out of six!" : (hits > 2 ? "You know your way around! " : "What a trip! ") + (hits ? hits + " of " + MANY + " spot on." : "Your nearest was " + tell(best) + " away."), [
         marks.map(function (m) { return m === "hit" ? "📍" : m === "close" ? "🟡" : "▫️"; }).join(""),
-        hits + " of " + MANY + " spot on, the best within " + tell(best)], now);
+        hits + " of " + MANY + " spot on, the best within " + tell(best)], now, hits);
     }
     $("place").textContent = "Where is " + round.name + "?";
     $("place").appendChild(document.createElement("small")).textContent = round.area;

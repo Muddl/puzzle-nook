@@ -5,7 +5,7 @@ Feature: Word Quilt and Word Wreath
     Given it is the morning of December 26, with the finished quilt known
     And the phone can share
     And they open the home page
-    And they open Word Quilt from the "Words" menu
+    And they open Word Quilt from the "Words" games
     Then a few letters are already in place, and it all fits on the screen
     And green and gold tell the truth
     And tapping two letters swaps them
@@ -30,7 +30,7 @@ Feature: Word Quilt and Word Wreath
     Given it is 10 AM on December 26, 2026
     And the phone can share
     And they open the home page
-    And they open Word Wreath from the "Words" menu
+    And they open Word Wreath from the "Words" games
     Then there are six letters, and the words to find as empty boxes, all on one screen
     And tapping letters and Done finds a word
     And so does sliding from letter to letter

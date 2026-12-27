@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { sheet, button, at, settled } from "./tools.mjs";
+import { button, at, settled, listed } from "./tools.mjs";
 
 // What can be seen on the table: { name, at, free }. Tiles on their way out have no data-cell.
 const tiles = (page) => page.locator("#table [data-cell]:visible").evaluateAll((all) => all.map((b) => {
@@ -83,7 +83,7 @@ Then("clearing the rest finishes it", async ({ page, kept }) => {
   for (let n = kept.pairs - 3; n > 0; n--) for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
   await expect(page.locator("#say strong")).toHaveText("You cleared every tile! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${kept.pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html$`, "u"));
+  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${kept.pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html\\?day=2026-12-28&with=1$`, "u"));
 });
 
 Then("the note about the tiles is still there when they come back", async ({ page }) => {
@@ -97,7 +97,7 @@ Then("there are always more tiles", async ({ page }) => {
 });
 
 Then("the menu remembers they finished today's set of tiles", async ({ page }) => {
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today");
 });
 
 Then("today's tiles are one tap away from an extra set, even after leaving", async ({ page, kept }) => {

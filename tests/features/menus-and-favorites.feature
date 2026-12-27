@@ -1,4 +1,4 @@
-Feature: Menus, favorites and asking for a puzzle
+Feature: Finding a game, favorites and asking for a puzzle
 
   @tablet
   Scenario: Surprise me
@@ -11,14 +11,65 @@ Feature: Menus, favorites and asking for a puzzle
     And the button works again after going back
 
   @tablet
-  Scenario: Menus
+  Scenario: One kind of game at a time
     Given they open the home page
-    Then tapping a menu slides up its puzzles
-    And “Done” puts it away
-    When they open the "Pictures and places" menu
+    When they look at the "Pictures and places" games
+    Then only those are listed, each with a line about it and a heart
+    When they look at the "Other websites" games
+    Then the name of the kind they picked is in sight
+    When they look at the "All" games
+    Then every game of ours is back
+
+  @tablet
+  Scenario: Putting a sheet away
+    Given they open the home page
+    When they tap "Options"
+    Then “Done” puts it away
+    When they tap "Options"
     Then pulling the menu down puts it away
-    When they open the "Trivia and logic" menu
+    When they tap "Options"
     Then tapping outside the menu puts it away
+
+  Scenario: The tabs along the bottom
+    Given it is 10 AM on February 2, 2027
+    And they open the home page
+    Then it opens on Today, with nothing but today's three, the way to the games, and the garden
+    And Games and More are one tap away, and each says where they are
+    And a tab they come back to is where they left it, and a second tap goes to its top
+
+  @tablet @android
+  Scenario: On a tablet on its side, the games are beside today's three
+    Given it is 10 AM on February 2, 2027
+    And the screen is 1280 by 800
+    And they open the home page
+    Then today's three and the games are both in sight, and there are only two tabs
+
+  Scenario: The games they play most come first
+    Given it is 10 AM on February 2, 2027
+    And they have played Sudoku on three days, Trivia on two, and a game on another website on one
+    And they open the home page
+    Then those are their games, the most played first
+    When they play Untangle for the first time
+    Then it joins the end, and nothing else has moved
+    When it is 10 AM on March 20, 2027
+    And they open the page again
+    Then games from more than a month ago have gone
+
+  Scenario: Hearts come before the games they play most
+    Given it is 10 AM on February 2, 2027
+    And they have played Sudoku on three days, Trivia on two, and a game on another website on one
+    And they have given Word Quilt a heart
+    And they open the home page
+    Then Word Quilt is first, and then the most played
+
+  Scenario: Nobody's games yet
+    Given it is 10 AM on February 2, 2027
+    And they open the home page
+    Then there's no row of their own, only the way to every game
+
+  Scenario: Every game notes the days it's played
+    Given it is 10 AM on February 2, 2027
+    Then opening each game of ours counts one day for it, however often it's opened
 
   @tablet
   Scenario: Opening a puzzle
@@ -31,7 +82,7 @@ Feature: Menus, favorites and asking for a puzzle
   Scenario: A drawing that isn't there
     Given some puzzles name a drawing that doesn't exist, and some use an emoji
     And they open the home page
-    And they open the "Words" menu
+    And they look at the "Words" games
     Then it shows a puzzle piece, never the name itself, and emoji still work
 
   @tablet
@@ -40,7 +91,7 @@ Feature: Menus, favorites and asking for a puzzle
     And they open the home page
     Then tapping a heart saves the puzzle
     When they open the page again
-    Then the puzzle is waiting in favorites
+    Then the puzzle is the first of their games, and under Favorites
     And tapping the heart again removes it
 
   Scenario: Asking for a puzzle
@@ -66,10 +117,10 @@ Feature: Menus, favorites and asking for a puzzle
     Then the words say it's Android in Chrome, and go wherever they pick
 
   @tablet
-  Scenario: Favorites are the first row of games
+  Scenario: Favorites come first
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then the page behind a menu stays where it was as favorites come and go
+    Then the list stays under their finger as favorites come and go
     And favorites are in the order they were picked
 
   Scenario: Other websites are listed once

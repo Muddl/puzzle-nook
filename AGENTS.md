@@ -28,11 +28,11 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
 | `holidays.js` | The other American holidays: dates, greetings, drawings, and what each game does for them |
-| `index.html`, `app.js` | The home page, menus, welcome, options and install steps |
+| `index.html`, `app.js` | The home page and its tabs, welcome, options and install steps |
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
-| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
+| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also counts the time played (`time`), for the line on the home page. That line is all there is, on purpose: nothing about time comes up inside a game. It rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
@@ -73,8 +73,12 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
   its own list by the day's number, so adding or removing a puzzle changes every day, today too. Give a new one a `since` a few days ahead, and nobody’s three change partway through a day. `specialDays`, or a holiday, puts its puzzle in
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
-- **The home page** shows every game of ours, and the name of a kind opens its menu. Someone’s favorites are the first row, once there are any. Games on other websites have one menu of their own, which is where the word about ads is. The home page
+- **The home page has three tabs along the bottom.** Today has the three, a few of someone's own games and the garden. Games has all of their own, then every game of ours, or one kind
+  at a time with a line about each and a heart. More has the rest. Where there's room, on a tablet on its side or a computer, the games are beside today's three and there are two tabs.
+  Games on other websites are a kind of their own, which is where the word about ads is. Beside an older page or older styles (`--tabs` in `styles.css`), it's all one long page. The home page also
   leaves today's three in `three`, so the note in a finished game can offer the next one.
+- **Your games** are the favorites in the order they were picked, then the ones played on the most days in the last month, eight in all. `daily.js` notes the day in `played` as a game opens, by
+  `gameName`. Only the days before today put them in order, so nothing moves while someone is playing: a game that's new today joins the end.
 - **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
   finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
   The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `app.js`).
@@ -83,8 +87,11 @@ a server. Never charge for anything. The one place money comes up is a line at t
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
 - **A puzzle someone has started waits.** Left half done, it opens first the next day, with today's one tap away and a way back (`older`, `idle`, `done`, `kept` and `asked` in
-  `play.js`). Up to three wait. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
+  `play.js`). Up to three wait, and an extra one of today's (`aside`) while a shared one is open. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
   `new Date()`, or yesterday's puzzle comes out as today's. A page plays one day only: going to another day saves and loads the page again.
+- **A shared link opens the sharer's puzzle.** It ends in the day and a number for how it went, such as `crossword.html?day=2026-12-27&with=2` (`shared` in `play.js`). Links already sent have to
+  keep opening. Only a date and a number are read from it, never words, so nobody can put their own on the page. A day in the past that wasn't half done already is played for fun: no flower,
+  no petal, since anyone can type a date. The cards and the jigsaw don't have a day in their links yet.
 - Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
   it" button once the puzzle has been opened.
 - **A game someone has finished before has a quieter page.** The line about how to play goes, since "How to play" has it, and the line about the day stops
@@ -151,13 +158,13 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
   they used it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three`, `results` and `known` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
+  `letter`, `three`, `results`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
@@ -183,6 +190,7 @@ pull request. The commands are in the README.
 - **To add a test,** write a scenario in the `.feature` file for that part of the app, then run it: `npm test -- --project=phone -g "its name"`.
   If a line has no code yet, the run stops and shows what to add to the file of the same name in `steps/`. Use a shared line when there is one,
   such as `it is 10 AM on December 24, 2026` or `they open Sudoku`. The words are matched across every file, so no two lines can say the same thing with different code.
+- On a phone, a part of the home page can be in a tab that isn't open. `goTo(page, thing)` in `tools.mjs` goes to it, and `openKind(page, "Words")` shows one kind of game.
 - Write a line about what the person does or sees, not about the code. What one line leaves for the next goes in `kept`.
 - `@tablet` also runs a scenario on Android tablets, and `@android` keeps it off the iPhone. `@fail` is for a known problem that isn't fixed yet.
 - List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,

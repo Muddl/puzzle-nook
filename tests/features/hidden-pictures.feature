@@ -5,7 +5,7 @@ Feature: Hidden Pictures
     Given the phone can share
     And it is 10 AM on December 26, 2026
     And they open the home page
-    And they open Hidden Pictures from the "Pictures and places" menu
+    And they open Hidden Pictures from the "Pictures and places" games
     Then the whole picture game is on the screen
     And one tap fills a square, two makes a dot, three empties it
     And sliding fills squares, and back again empties them
@@ -19,8 +19,11 @@ Feature: Hidden Pictures
     And sharing doesn't give the picture away
     And there is always another picture
     When they open the home page
-    And they open the "Pictures and places" menu
+    And they look at the "Pictures and places" games
     Then the menu remembers they finished today's picture
+
+  Scenario: No picture comes back within two weeks
+    Then all year, the picture is one they haven't seen for two weeks
 
   Scenario: Every hidden picture is fair
     Then every picture can be worked out from its numbers, all year

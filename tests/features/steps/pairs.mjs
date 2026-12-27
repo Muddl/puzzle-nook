@@ -56,7 +56,7 @@ Then("finding all the pairs finishes the game", async ({ page, kept }) => {
   }
   await expect(page.locator(".note-done strong")).toHaveText("You found them all! Well done, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Picture Pairs, Feb 2\n🔎 10 pairs in 11 turns, 1 peek\nhttps?:.+pairs\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Picture Pairs, Feb 2\n🔎 10 pairs in 11 turns, 1 peek\nhttps?:.+pairs\.html\?day=2027-02-02&with=11$/u);
 });
 
 Then("another kind of puzzle is one tap away", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { Then, expect } from "./setup.mjs";
-import { sheet, button, settled, slide, middle } from "./tools.mjs";
+import { button, settled, slide, middle, listed } from "./tools.mjs";
 
 const garden = async (page) => {
   await expect(page.locator("#garden button")).toHaveCount(64);
@@ -67,7 +67,7 @@ Then("the last flower finishes it", async ({ page, kept }) => {
   for (const i of kept.answer.slice(1, 7)) for (let n = 0; n < 2; n++) await square(page, i).click();
   await expect(page.locator("#say strong")).toHaveText("Your garden is planted! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Flower Beds, Dec 28\n(🌺){8}\nAll 8 flowers, 1 hint\nhttps?:.+flower-beds\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Flower Beds, Dec 28\n(🌺){8}\nAll 8 flowers, 1 hint\nhttps?:.+flower-beds\.html\?day=2026-12-28&with=1$/u);
 });
 
 Then("there is always another garden", async ({ page, kept }) => {
@@ -78,7 +78,7 @@ Then("there is always another garden", async ({ page, kept }) => {
 });
 
 Then("the menu remembers they finished today's garden", async ({ page }) => {
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today");
 });
 
 Then("a dot steps back when a flower rules its square out", async ({ page, kept }) => {

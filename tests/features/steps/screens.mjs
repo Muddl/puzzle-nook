@@ -1,11 +1,11 @@
 import { Then, GAMES, expect } from "./setup.mjs";
 import { step, OURS, PAGES, TABLETOP, nameOf } from "../../helpers.mjs";
-import { done, button, at, tile, anotherPicture, choosing, settled } from "./tools.mjs";
+import { done, button, at, anotherPicture, choosing, settled, openKind, goTo } from "./tools.mjs";
 
 // Words, buttons and boxes that stick out past the side of the screen.
 const sticksOut = (page) => page.evaluate(() => {
   const wide = document.documentElement.clientWidth, top = document.querySelector("dialog[open]") || document.body;
-  const all = [...top.querySelectorAll("h1, h2, h3, p, a, button, input, label, span:not(.aside)")].filter((e) => e.checkVisibility());
+  const all = [...top.querySelectorAll("h1, h2, h3, p, a, button, input, label, span:not(.aside)")].filter((e) => e.checkVisibility() && !e.closest("#kinds")); // the kinds of games slide sideways
   return all.filter((e) => {
     const box = document.createRange();
     box.selectNodeContents(e);
@@ -61,23 +61,23 @@ Then("the home page fits", async ({ page }) => {
 });
 
 Then("Options fits, and the switch is clear of its words", async ({ page }) => {
-  await page.getByRole("button", { name: "Options" }).click();
+  await goTo(page, page.locator("#options"));
+  await page.locator("#options").click();
   await settled(page);
   expect(await sticksOut(page)).toEqual([]);
-  expect(await page.locator(".toggle").evaluate((toggle) => {
+  expect(await page.locator(".toggle").evaluateAll((all) => all.every((toggle) => {
     const words = document.createRange(), knob = toggle.querySelector("i").getBoundingClientRect();
     words.selectNodeContents(toggle.querySelector("span"));
     const box = words.getBoundingClientRect();
     return box.right <= knob.left || box.bottom <= knob.top;
-  })).toBe(true);
+  }))).toBe(true);
   await done(page);
 });
 
 Then("a menu of puzzles fits", async ({ page }) => {
-  await page.locator("[data-menu]:visible").first().click();
+  await openKind(page, "Words");
   await settled(page);
   expect(await sticksOut(page)).toEqual([]);
-  await done(page);
 });
 
 Then("every game fits", async ({ page }) => {
@@ -163,9 +163,11 @@ Then("nothing runs off the side of the screen", async ({ page, kept }) => {
 });
 
 Then("the menus fit too", async ({ page, kept }) => {
-  await tile(page, "Christmas").click();
+  await openKind(page, "Christmas");
   expect(await kept.spill()).toBeLessThanOrEqual(0);
-  expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await page.locator("#every").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+  await goTo(page, page.locator("#install"));
+  await page.locator("#install").click();
   const title = page.locator("#sheet-title");
   expect(await title.evaluate((t) => t.scrollWidth - t.clientWidth), "the title clears the Done button").toBeLessThanOrEqual(0);
 });

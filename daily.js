@@ -92,6 +92,21 @@
   function plain(url) { return String(url).split("?level=")[0]; }
   plant();
 
+  // The days each game was played, for "Your games" on the home page: { "sudoku.html": [20814, 20815] }, a month of them at most.
+  function gameName(url) { // every level is the same game, but each card game, and each kind of trivia or thing to decorate, is its own
+    var which = /[?&]((?:game|set|scene)=\w+)/.exec(url);
+    return /^https?:/i.test(url) ? String(url) : String(url).split(/[?#]/)[0].replace("./", "") + (which ? "?" + which[1] : "");
+  }
+  function played(url) {
+    try {
+      var all = JSON.parse(localStorage.getItem("played")), name = gameName(url);
+      if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
+      all[name] = (Array.isArray(all[name]) ? all[name] : []).filter(function (d) { return d < today && d > today - 30; }).concat(today);
+      localStorage.setItem("played", JSON.stringify(all));
+    } catch (e) {}
+  }
+  if (document.querySelector("header .day, #tray")) played(location.pathname.split("/").pop() + location.search);
+
   // How each puzzle finished today went, for sharing the three together: { day, by: { "trivia.html": ["Trivia", "⭐⭐▫️", "6 of 7 right"] } }.
   function results() {
     try { var saved = JSON.parse(localStorage.getItem("results")); if (saved && saved.day === today && saved.by && typeof saved.by === "object") return saved; } catch (e) {}
@@ -296,7 +311,7 @@
   }
 
   // Fills box with the note for a finished game.
-  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
+  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], link: the address to share when it has the day in it, theirs: how the person who shared it did, shareFirst: true to keep that button the big one }
   function note(box, what) {
     var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday, early = what.day && what.day !== today;
     var wish = early ? "Well done" : holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
@@ -323,13 +338,19 @@
       words.appendChild(got);
       words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
     }
+    if (what.theirs) {
+      var sender = document.createElement("span");
+      sender.className = "theirs";
+      sender.textContent = what.theirs;
+      words.appendChild(sender);
+    }
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";
     button.textContent = whole ? "Share my three" : "Share how it went"; // the three together have this one in them
     button.addEventListener("click", function () {
       if (whole) return share(three().words, button);
-      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
+      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.link || what.url, location.href).href).join("\n"), button);
     });
     words.appendChild(button);
     var next = another(what.url);
@@ -374,7 +395,8 @@
   // Everything on a page is saved as it happens, so starting it again is safe. It does that when the page has stayed open
   // overnight, as a Home Screen app can, and when the same game has been played in another tab, or in a newer copy of the page
   // before swiping back to this one. Otherwise this one would save its older game over the newer. The home page just looks again.
-  function kept() { try { return JSON.stringify(localStorage); } catch (e) { return ""; } }
+  // The time played (look.js) changes all along, and is no reason to.
+  function kept() { try { var all = Object.assign({}, localStorage); delete all.time; return JSON.stringify(all); } catch (e) { return ""; } }
   var left = null, home = !!document.getElementById("today");
   function leave() { left = kept(); }
   function back() {
@@ -385,5 +407,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

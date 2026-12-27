@@ -5,7 +5,7 @@ Feature: Secret Saying
     Given it is 10 AM on December 26, 2026
     And the phone can share
     And they open the home page
-    And they open Secret Saying from the "Words" menu
+    And they open Secret Saying from the "Words" games
     Then some letters are given, a number is the same letter all through, and it all fits
     And a letter goes in every box with that number
     And two letters the wrong way round are counted once every box is full

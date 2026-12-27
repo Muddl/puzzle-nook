@@ -1,6 +1,6 @@
 import { Then, GAMES, expect } from "./setup.mjs";
 import { step, follow, OURS, DAILY } from "../../helpers.mjs";
-import { done, sheet, button, one, today, at, names, tile, outsideGame, findWord } from "./tools.mjs";
+import { done, sheet, button, one, today, at, names, outsideGame, findWord, openKind, listed, goTo } from "./tools.mjs";
 
 // What is on the table, however the page keeps it.
 const dealt = async (page, address) => {
@@ -127,9 +127,9 @@ Then("the note is still there later that day, without the confetti", async ({ pa
 
 Then("the menus say it's finished", async ({ page }) => {
   await page.goto("./");
-  await tile(page, "Pictures and places").click();
-  await expect(sheet(page).locator(".puzzle").filter({ hasText: "Jigsaw" })).toContainText("Finished today");
-  await expect(sheet(page).getByText("Finished today")).toHaveCount(1);
+  await openKind(page, "Pictures and places");
+  await expect(listed(page).locator(".puzzle").filter({ hasText: "Jigsaw" })).toContainText("Finished today");
+  await expect(listed(page).getByText("Finished today")).toHaveCount(1);
 });
 
 Then("the next day starts fresh", async ({ page, kept }) => {
@@ -209,8 +209,8 @@ Then("they are looking at the garden", async ({ page, context, kept }) => {
   kept.grown = () => sheet(page).getByRole("img");
   // Finish one on another website, since that takes a single tap.
   kept.finishOne = async (game) => {
-        await tile(page, "Other websites").click();
-        const row = sheet(page).locator(".puzzle").filter({ hasText: game.short || game.about });
+        await openKind(page, "Other websites");
+        const row = listed(page).locator(".puzzle").filter({ hasText: game.short || game.about });
         const opening = context.waitForEvent("page");
         await row.getByRole("link", { name: "Play " + game.name }).click();
         await (await opening).close();
@@ -227,17 +227,17 @@ Then("the garden is bare grass before the first puzzle is finished", async ({ ke
 Then("finishing one grows a flower", async ({ page, kept }) => {
   kept.game = await outsideGame(page);
   kept.row = await kept.finishOne(kept.game);
-  await done(page);
+  await goTo(page, page.locator("#garden"));
   await expect(kept.garden).toHaveText("Your garden 1 flower");
   await expect(kept.garden.locator("svg")).toHaveCount(1);
 });
 
 Then("taking it back takes the flower away", async ({ page, kept }) => {
-  await tile(page, "Other websites").click();
+  await openKind(page, "Other websites");
   await kept.row.getByRole("button", { name: "Finished today" }).click();
   await expect(page.locator("#garden svg")).toHaveCount(0);
   await kept.row.getByRole("button", { name: "I finished it" }).click();
-  await done(page);
+  await goTo(page, page.locator("#garden"));
 });
 
 Then("one of our own games grows one too, even when the home page isn't opened that day", async ({ page, kept }) => {

@@ -15,7 +15,7 @@ Feature: Cozy Mystery
     Given it is 10 AM on February 2, 2027
     And the phone can share
     And they open the home page
-    And they open Cozy Mystery from the "Trivia and logic" menu
+    And they open Cozy Mystery from the "Trivia and logic" games
     Then one tap is a cross, two a check, and three clears it
     And a clue can be crossed off, and it's all there after coming back
     And when it's filled in but not quite right, it says which clue doesn't fit

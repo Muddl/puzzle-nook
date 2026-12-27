@@ -52,7 +52,7 @@ Then("two hints put them right, and it says what the saying is from", async ({ p
   await expect(page.locator(".note-done strong")).toHaveText("You cracked it! Merry Christmas, Amy.");
   await expect(page.locator("#meaning")).toHaveText(kept.meaning);
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Secret Saying, Dec 26\n🗝️ Solved with 2 hints\nhttps?:.+saying\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Secret Saying, Dec 26\n🗝️ Solved with 2 hints\nhttps?:.+saying\.html\?day=2026-12-26&with=2$/u);
 });
 
 Then("each tap on Erase takes back the last letter typed, and then stops", async ({ page, kept }) => {

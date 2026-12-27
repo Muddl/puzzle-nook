@@ -30,7 +30,7 @@ It's free, with no accounts, no tracking and no ads of its own. If you'd like to
 
 ![The home page in spring, on the Fourth of July and on Halloween in dark colors, and the Petal Shop with a gnome and a birdbath in the garden](docs/looks.webp)
 
-To keep it on your phone, open the site and tap **Add to your Home Screen** at the bottom. Your name and games stay on your device.
+To keep it on your phone, open the site, tap **More**, then **Add to your Home Screen**. Your name and games stay on your device.
 
 ## Running it
 

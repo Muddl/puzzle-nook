@@ -35,7 +35,7 @@ Feature: The home page
   Scenario: Every puzzle in sight
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then each of our games is there once, under its kind, and no other website is
+    Then each of our games is there once, and no other website is
     And one tap opens a game
     And one that's finished today has a check mark, for the eye and the ear
     And the check mark is gone the next day

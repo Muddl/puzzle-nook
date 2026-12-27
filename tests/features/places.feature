@@ -5,7 +5,7 @@ Feature: Pin the Place
     Given it is 10 AM on December 26, 2026
     And the phone can share
     And they open the home page
-    And they open Pin the Place from the "Pictures and places" menu
+    And they open Pin the Place from the "Pictures and places" games
     Then the map and everything under it fits on the screen
     And a tap drops a pin, and on a phone brings the map closer
     And the pin can be moved before it's pinned, and then it says how near it was
