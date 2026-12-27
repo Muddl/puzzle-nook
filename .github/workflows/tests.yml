@@ -1,10 +1,12 @@
 # Runs the browser tests and Lighthouse on every pull request, and on main after a merge.
-# The video of the run is under "Artifacts" at the bottom of the run's page.
+# A pull request gets a video of the scenarios it changed. Started by hand from the Actions tab, this records every feature.
+# The video is under "Artifacts" at the bottom of the run's page.
 name: Tests
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 # A newer commit on a pull request stops the checks still running for the older one.
@@ -12,6 +14,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # The longest ones are split into parts that run side by side.
   test:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
@@ -20,10 +23,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "iPhone (WebKit)", browser: webkit, run: "npm test -- --project=iphone" }
+          - { name: "iPhone, part 1 of 4", browser: webkit, run: "npm test -- --project=iphone --shard=1/4" }
+          - { name: "iPhone, part 2 of 4", browser: webkit, run: "npm test -- --project=iphone --shard=2/4" }
+          - { name: "iPhone, part 3 of 4", browser: webkit, run: "npm test -- --project=iphone --shard=3/4" }
+          - { name: "iPhone, part 4 of 4", browser: webkit, run: "npm test -- --project=iphone --shard=4/4" }
+          - { name: "Phone in Chromium, part 1 of 2", browser: chromium, run: "npm test -- --project=phone --shard=1/2" }
+          - { name: "Phone in Chromium, part 2 of 2", browser: chromium, run: "npm test -- --project=phone --shard=2/2" }
           - { name: "Android tablet (Chromium)", browser: chromium, run: "npm test -- --project=android --project=android-sideways" }
           - { name: "Accessibility", browser: chromium, run: "npm run accessibility" }
-          - { name: "Every feature, on video (Chromium)", browser: chromium, run: "npm run evidence", video: true }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -36,23 +43,67 @@ jobs:
         run: | # its download server sometimes stalls, so it gets a second try
           deps() { sudo env "PATH=$PATH" timeout "$1" npx playwright install-deps ${{ matrix.browser }}; }
           deps 300 || deps 900
-      - if: matrix.video
-        run: sudo timeout 120 apt-get install -y ffmpeg || sudo timeout 300 apt-get install -y ffmpeg # sometimes stalls, so it gets a second try
       - run: ${{ matrix.run }}
-      - name: Keep the video
-        if: always() && matrix.video
-        uses: actions/upload-artifact@v7
-        with:
-          name: video
-          path: evidence/
-          retention-days: 30
       - name: Keep what a failed test saw
-        if: failure() && !matrix.video
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }} failures
           path: test-results/
           retention-days: 30
+  video:
+    name: ${{ github.event_name == 'pull_request' && 'Video of what changed' || 'Video of every feature' }}
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request is checked out as a merge, and the commit before it is what it would be merged into
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Find the scenarios that changed
+        id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          pick="$(node tests/changed-scenarios.mjs HEAD^1)"
+          echo "pick=$pick" >> "$GITHUB_OUTPUT"
+          if [ -z "$pick" ]; then echo "No scenario changed, so there is nothing to record."; fi
+      - name: Install Chromium and ffmpeg
+        if: github.event_name != 'pull_request' || steps.changed.outputs.pick
+        run: | # Ubuntu's download server sometimes stalls, so it gets a second try
+          npx playwright install chromium
+          more() { sudo env "PATH=$PATH" timeout "$1" sh -c "npx playwright install-deps chromium && apt-get install -y ffmpeg"; }
+          more 300 || more 900
+      - name: Record
+        if: github.event_name != 'pull_request' || steps.changed.outputs.pick
+        env:
+          PICK: ${{ steps.changed.outputs.pick }}
+        run: |
+          if [ -n "$PICK" ]; then npm run evidence -- --pass-with-no-tests -g "$PICK"; else npm run evidence; fi
+      - name: Keep the video
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: video
+          path: evidence/
+          if-no-files-found: ignore
+          retention-days: 30
+  lint:
+    name: Mistakes in the code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
   # Fails when a page scores too low. The limits are in lighthouserc.json.
   lighthouse:
     name: Lighthouse
@@ -64,3 +115,22 @@ jobs:
         with:
           node-version: lts/*
       - run: npx --yes @lhci/cli@0.18.0 autorun
+  # A merge to main waits for checks by these two names, so they stand for the parts above. Each is green only when all of its parts are.
+  iphone:
+    name: iPhone (WebKit)
+    needs: [test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.test.result }}" = success
+  everything:
+    name: Every feature, on video (Chromium)
+    needs: [test, video, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.test.result }}" = success
+      - run: test "${{ needs.lint.result }}" = success
+      - run: test "${{ needs.video.result }}" = success || test "${{ github.event_name }}" = push # main isn't recorded after each merge
