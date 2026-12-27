@@ -74,12 +74,18 @@
     navigator.clipboard.writeText(text).then(function () { say(words); }, sorry);
   }
 
-  // A code has room for less than a link. The biggest games wait behind if they have to, and it says which.
+  // A code has room for less than a link. Puzzles left from other days wait behind first, then the biggest games, and it says which.
   function showCode(mine) {
     var copy = JSON.parse(JSON.stringify(mine)), left = [];
     (function attempt() {
       saves.pack(copy).then(function (text) {
         var rows = window.qr(linkFor(text)), biggest = Object.keys(copy.games).sort(function (a, b) { return JSON.stringify(copy.games[b]).length - JSON.stringify(copy.games[a]).length; })[0];
+        var waiting = Object.keys(copy.games).filter(function (key) { return copy.games[key].older; });
+        if (!rows && waiting.length) {
+          left.push("puzzles from other days");
+          waiting.forEach(function (key) { delete copy.games[key].older; });
+          return attempt();
+        }
         if (!rows && biggest) {
           left.push(saves.nameOf(biggest, copy.games[biggest]));
           delete copy.games[biggest];
@@ -87,7 +93,7 @@
         }
         if (!rows) return say("There’s too much here for a code. Send a copy instead.");
         show("Scan this", "Open the camera on the other device, and point it at this screen.", [
-          box("", [draw(rows), el("p", "note", "Tap the link that comes up." + (left.length ? " There wasn’t room for " + listed(left) + ". Send a copy to take " + (left.length > 1 ? "those" : "that") + " too." : "")),
+          box("", [draw(rows), el("p", "note", "Tap the link that comes up." + (left.length ? " There wasn’t room for " + listed(left) + ". Send a copy to take " + (left.length > 1 || /^puzzles/.test(left[0]) ? "those" : "that") + " too." : "")),
             button("quiet", "Back", function () { start(); })])
         ]);
       });
