@@ -64,12 +64,12 @@ Then("Options fits, and the switch is clear of its words", async ({ page }) => {
   await page.getByRole("button", { name: "Options" }).click();
   await settled(page);
   expect(await sticksOut(page)).toEqual([]);
-  expect(await page.locator(".toggle").evaluate((toggle) => {
+  expect(await page.locator(".toggle").evaluateAll((all) => all.every((toggle) => {
     const words = document.createRange(), knob = toggle.querySelector("i").getBoundingClientRect();
     words.selectNodeContents(toggle.querySelector("span"));
     const box = words.getBoundingClientRect();
     return box.right <= knob.left || box.bottom <= knob.top;
-  })).toBe(true);
+  }))).toBe(true);
   await done(page);
 });
 

@@ -53,6 +53,48 @@
     ["pointerdown", "keydown", "scroll", "resize", "pageshow"].forEach(function (what) { addEventListener(what, look, { passive: true }); });
   }
 
+  // ---- How long someone has played today ----
+  // Kept in "time" on this device, and nowhere else. Only time with the page in front counts, and not when nobody has touched it
+  // for three minutes. The home page shows it, under the greeting, from five minutes on.
+  var MINUTE = 60000, IDLE = 3 * MINUTE, touched = Date.now(), counted = touched, away = document.hidden;
+  function count() { // how long today, so far
+    var was = saved("time") || {}, now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    var all = was.day === day && was.today > 0 && Number(was.today) || 0, to = Math.min(+now, touched + IDLE);
+    if (now < counted) touched = counted = +now; // the phone's clock went back
+    if (away || to <= counted) return all;
+    all += to - counted;
+    counted = to;
+    try { localStorage.setItem("time", JSON.stringify({ day: day, today: all })); } catch (e) {}
+    return all;
+  }
+  function spell(time) {
+    var all = Math.floor(time / MINUTE), hours = Math.floor(all / 60), left = all % 60;
+    return [hours && hours + (hours > 1 ? " hours" : " hour"), left && left + (left > 1 ? " minutes" : " minute")].filter(Boolean).join(" ");
+  }
+  // The little clock fills up over the first hour.
+  function showTime() {
+    var spot = document.getElementById("time"), all = count(), words = "You’ve played for " + spell(all) + " today";
+    if (!spot) return;
+    spot.hidden = saved("timeShown") === false || all < 5 * MINUTE;
+    if (spot.hidden || spot.textContent === words) return;
+    spot.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.500" pathLength="60" fill="none" stroke="var(--ochre)" stroke-width="9" stroke-dasharray="' + Math.min(60, Math.floor(all / MINUTE)) +
+      ' 60" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="10.500" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span>';
+    spot.lastChild.textContent = words;
+  }
+  function active() {
+    if (Date.now() - touched > IDLE) { count(); counted = Date.now(); }
+    touched = Date.now();
+  }
+  function goAway() { if (!away) count(); away = true; }
+  function comeBack() { away = false; touched = counted = Date.now(); showTime(); }
+  ["pointerdown", "pointerup", "keydown", "scroll"].forEach(function (what) { addEventListener(what, active, { passive: true, capture: true }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) goAway(); else comeBack(); });
+  addEventListener("pagehide", goAway);
+  addEventListener("pageshow", function (e) { if (e.persisted) comeBack(); });
+  setInterval(showTime, 10000);
+  showTime();
+  window.playtime = { show: showTime };
+
   // What's in use from the shop, such as "with-daisies" for the backs of the cards. The patterns are in styles.css.
   var shop = saved("shop");
   (shop && Array.isArray(shop.use) ? shop.use : []).forEach(function (id) { if (/^[a-z]+$/.test(id)) page.classList.add("with-" + id); });
