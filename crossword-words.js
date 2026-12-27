@@ -1,5 +1,6 @@
 // The words and clues for the Little Crossword, one to a line. Words have 3, 4 or 5 letters.
 // Add, change or remove any of them, and the crosswords from then on will change. A new word needs a clue that doesn't give it away.
+// Christmas and each holiday have their own. The _MORE lists join in from December 26, 2026, so nothing changed on Christmas Eve.
 window.CROSSWORD = `
 ACE|Highest card in the deck
 ACT|Part of a play

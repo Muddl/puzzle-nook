@@ -1,4 +1,5 @@
 // Hidden Pictures: the numbers say how many squares to fill, and a small picture comes out.
+// The pictures are drawn in letters below, and a test checks that each can be worked out from its numbers.
 (function open() {
   "use strict";
   // A page saved before an update doesn't bring play.js along.

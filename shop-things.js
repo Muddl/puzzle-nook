@@ -2,6 +2,17 @@
 // Petals come from finishing puzzles (daily.js), and only from that. Nothing here is ever sold for money, runs out or goes away.
 //   petals  { 20811: 6 }: how many were earned on each day        shop  { own: { birdbath: 8 }, use: ["birdbath"] }: what was given for each, and what's out
 // To add something, put it at the end of its kind with a new id. An id can't change afterward, since that's how it's saved.
+// What's left is what was earned less what was given (balance), so there's no total that could go wrong. petals never goes down for a day.
+// The day's first three and the pick earn two, everything else one, up to eight a day (earn in daily.js). An extra puzzle in the same game earns
+// nothing. Days from before the shop count one for each puzzle in the garden. A new price only counts for people who don't have the thing yet.
+// What someone chose shows all year, over the season's look. With nothing chosen, things follow the season as before.
+// Seven things fit in the garden at once (SPOTS). An eighth puts away the one that's been out longest, and says so. On the hill, everything
+// stands by the width of the page (margin-bottom in styles.css), clear of the cottage and behind the flowers. In the shop's window the middle
+// stays free for the season's drawing. A drawing moves if part of it has the class spins, hovers, floats, glows, breathes or blinks. Keep it to
+// a few, since the phone redraws them all the time.
+// The card backs are drawn in card-backs.css, and the confetti in daily.js. A card back with a pattern leaves out the picture in the middle
+// of Picture Pairs (--own in card-backs.css).
+// The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
 // season: something that's only in the shop for part of the year, by its name in SEASONS. Whoever got it keeps it, and it comes back every year.
 window.SHOP = (function () {
   "use strict";

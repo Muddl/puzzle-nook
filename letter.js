@@ -1,5 +1,7 @@
 // A word search in someone's own words, with a note inside. The whole puzzle is in the link, after the #, which browsers never send
 // to a website. word-search.js draws the grid.
+// A maker trying their own is known by "tried" on their device, never by anything in the link. Links already sent have to keep opening, with
+// and without the dashes (there's one every hundred letters, since an iPhone's Messages cuts a link without them), so keep reading version 1.
 (function () {
   "use strict";
   var FEWEST = 4, MOST = 8, SHORTEST = 3, LONGEST = 8, KEPT = 12; // how many puzzles that arrived keep their place

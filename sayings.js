@@ -1,5 +1,6 @@
 // The sayings for Secret Saying. Each line is a saying, then what it means or where it's from, shown once it's solved.
 // All are old proverbs, or lines from carols and stories old enough to belong to everyone.
+// Check the wording of a new one at a source. Each holiday has its own, in SAYINGS_HOLIDAYS.
 window.SAYINGS = `
 A friend in need is a friend indeed.|The ones who help in hard times are the real ones.
 A problem shared is a problem halved.|Talking it over makes it lighter.

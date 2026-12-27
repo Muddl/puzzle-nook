@@ -1,3 +1,7 @@
+// The card games. The rules and solvers are in card-rules.js, apart from the drawing here. ?game= says which one, and ?turn=3 is Solitaire
+// turning three cards at a time, with its own deal each day.
+// A covered card shows only a strip in a long column, and fitCorner sizes its number and suit to fit that strip whole. Another font, or a
+// tighter column, changes the sums there. J and Q hang below the line in this font, so they have their own places in cards.css.
 (function begin() {
   "use strict";
   // Right after an update, a saved copy of the page may not ask for daily.js yet.

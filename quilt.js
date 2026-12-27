@@ -1,4 +1,5 @@
 // Word Quilt: a 5 by 5 quilt with three words across and three down, its letters mixed up. Swap two at a time to put it right.
+// It's made from the word list each day. On holidays the first word is one of that holiday's crossword words.
 (function () {
   "use strict";
   // Five letters each. The five-letter words from the crossword are used as well.

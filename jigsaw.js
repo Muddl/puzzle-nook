@@ -1,3 +1,4 @@
+// The jigsaw. Its pictures are in jigsaw/, and a test checks that no two pieces of a picture look alike.
 (function begin() {
   "use strict";
   // Right after an update, a saved copy of the page may not ask for daily.js yet.

@@ -1,6 +1,7 @@
 // The places and the two maps for Pin the Place. Each place is its name, its state or country, its latitude and its longitude.
 // The maps are drawn from us-atlas and world-atlas, which use public domain outlines from the US Census Bureau and Natural Earth.
 // The places come from GeoNames (geonames.org, CC BY 4.0) and Wikipedia.
+// The sums that turn latitude and longitude into a spot are here too. The _MORE lists join in from December 26, 2026, so nothing changed on Christmas Eve.
 window.PLACES = `
 Seattle|Washington|47.61|-122.33
 Portland|Oregon|45.52|-122.68

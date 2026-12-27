@@ -14,6 +14,9 @@ GitHub, even from a phone.
 
 ## Putting a release online
 
+First, write what's new: one pull request that adds a day to the top of `news.js`, from the "What's new" part of each pull request merged since the last
+release. If there's nothing people can see or play, skip it. Then:
+
 1. On GitHub, open **Actions**, then **Release**, tap **Run workflow**, leave `main` as it is, and tap the green button.
 2. It runs every test on exactly what will go online, which takes about 20 minutes. If one fails, nothing changes.
 3. The site updates by itself. Phones fetch the release in the background and show it from the next page they open.
@@ -30,7 +33,7 @@ with `release-fix-`, fix it there, and pick that branch under **Use workflow fro
 | --- | --- |
 | The puzzles, the Christmas dates, a greeting for a day of your own, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The holidays: their dates, greetings, colors, drawings and words | `holidays.js`, and their colors in `styles.css` |
-| The "What's new" list | `news.js` |
+| The "What's new" list | `news.js`, once for each release |
 | Trivia questions, sayings, places and word sets | `trivia-questions.js`, `sayings.js`, `places-map.js`, `wreath-words.js` |
 | The "How to play" words | the bottom of `guides.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |

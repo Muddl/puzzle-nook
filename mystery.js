@@ -1,5 +1,6 @@
 // Cozy Mystery: who did it? Four neighbors, four places and four things, and clues that leave only one way it can have been.
 // A mystery is only used if it can be worked out one clue at a time, and the same steps give the hints.
+// A new neighbor, place or thing needs a picture in mystery-art.js.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, board = $("board");

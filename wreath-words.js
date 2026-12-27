@@ -1,4 +1,5 @@
 // The words for Word Wreath. Each line is six letters, then the words to find in them, shortest first.
+// Each holiday has a set of its own.
 // WREATH_EXTRA has other real words the letters make, so nobody is told that a word they know is wrong.
 // Chosen by hand from SCOWL, whose terms ask for this notice:
 //   Copyright 2000-2016 by Kevin Atkinson. Permission to use, copy, modify, distribute and sell these word lists, the
