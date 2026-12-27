@@ -2,6 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-27", changes: [
+    { picture: "envelope", title: "Play the one they sent", words: "When someone shares how a game went, their link opens the same puzzle, even days later. Finish it to see how they did." },
     { picture: "calendar", title: "Puzzles that wait", words: "Leave one half done and it’s still there the next day, even past midnight. Today’s is one tap away, and yesterday’s flower still grows." },
     { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s in the Words menu." },
     { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" },

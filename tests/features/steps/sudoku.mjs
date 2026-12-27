@@ -102,7 +102,7 @@ Then("the last number finishes it", async ({ page, kept }) => {
   for (const i of kept.empty.filter((j) => !now[j])) { await kept.square(i).click(); await kept.key(kept.answer[i]).click(); }
   await expect(page.locator(".note-done strong")).toHaveText("Every number’s in place! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Sudoku, Dec 26\n🔢 Solved with 1 hint\nhttps?:.+sudoku\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Sudoku, Dec 26\n🔢 Solved with 1 hint\nhttps?:.+sudoku\.html\?day=2026-12-26&with=1$/u);
 });
 
 Then("the other levels have puzzles of their own, still to do", async ({ page, kept }) => {

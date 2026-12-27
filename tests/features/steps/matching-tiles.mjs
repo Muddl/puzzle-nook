@@ -83,7 +83,7 @@ Then("clearing the rest finishes it", async ({ page, kept }) => {
   for (let n = kept.pairs - 3; n > 0; n--) for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
   await expect(page.locator("#say strong")).toHaveText("You cleared every tile! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${kept.pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html$`, "u"));
+  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${kept.pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html\\?day=2026-12-28&with=1$`, "u"));
 });
 
 Then("the note about the tiles is still there when they come back", async ({ page }) => {

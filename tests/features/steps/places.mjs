@@ -72,7 +72,7 @@ Then("four more places finish it", async ({ page, kept }) => {
   }
   await expect(page.locator(".note-done strong")).toHaveText("You know your way around! 5 of 6 spot on. Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Pin the Place, Dec 26\n📍▫️📍📍📍📍\n5 of 6 spot on, the best within .+\nhttps?:.+places\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Pin the Place, Dec 26\n📍▫️📍📍📍📍\n5 of 6 spot on, the best within .+\nhttps?:.+places\.html\?day=2026-12-26&with=5$/u);
 });
 
 Then("a double tap on the button shows the answer, and stops there", async ({ page }) => {

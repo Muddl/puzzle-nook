@@ -67,7 +67,7 @@ Then("the last flower finishes it", async ({ page, kept }) => {
   for (const i of kept.answer.slice(1, 7)) for (let n = 0; n < 2; n++) await square(page, i).click();
   await expect(page.locator("#say strong")).toHaveText("Your garden is planted! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Flower Beds, Dec 28\n(🌺){8}\nAll 8 flowers, 1 hint\nhttps?:.+flower-beds\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Flower Beds, Dec 28\n(🌺){8}\nAll 8 flowers, 1 hint\nhttps?:.+flower-beds\.html\?day=2026-12-28&with=1$/u);
 });
 
 Then("there is always another garden", async ({ page, kept }) => {

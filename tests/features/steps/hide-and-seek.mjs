@@ -51,7 +51,7 @@ Then("finding all eight things finishes it", async ({ page }) => {
   while (await page.locator("#board button:not(.found)").count()) await page.locator("#board button:not(.found)").first().click();
   await expect(page.locator(".note-done strong")).toHaveText("You found them all! Well done, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hide and Seek, Apr 7\n🔍 Found all 8, 2 hints\nhttps?:.+\/seek\.html$/);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hide and Seek, Apr 7\n🔍 Found all 8, 2 hints\nhttps?:.+\/seek\.html\?day=2027-04-07&with=2$/);
 });
 
 Then("finding another thing keeps the circle, and the words say what it's for", async ({ page, kept }) => {

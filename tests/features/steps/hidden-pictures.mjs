@@ -92,7 +92,7 @@ Then("the picture and its name are on the screen together", async ({ page }) => 
 
 Then("sharing doesn't give the picture away", async ({ page }) => {
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hidden Pictures, Dec 26\n🖼️ Found with 2 hints\nhttps?:.+hidden-pictures\.html$/u);
+  expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hidden Pictures, Dec 26\n🖼️ Found with 2 hints\nhttps?:.+hidden-pictures\.html\?day=2026-12-26&with=2$/u);
 });
 
 Then("there is always another picture", async ({ page, kept }) => {

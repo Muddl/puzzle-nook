@@ -80,8 +80,11 @@ a server. Never charge for anything. The one place money comes up is a line at t
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
 - **A puzzle someone has started waits.** Left half done, it opens first the next day, with today's one tap away and a way back (`older`, `idle`, `done`, `kept` and `asked` in
-  `play.js`). Up to three wait. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
+  `play.js`). Up to three wait, and an extra one of today's (`aside`) while a shared one is open. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
   `new Date()`, or yesterday's puzzle comes out as today's. A page plays one day only: going to another day saves and loads the page again.
+- **A shared link opens the sharer's puzzle.** It ends in the day and a number for how it went, such as `crossword.html?day=2026-12-27&with=2` (`shared` in `play.js`). Links already sent have to
+  keep opening. Only a date and a number are read from it, never words, so nobody can put their own on the page. A day in the past that wasn't half done already is played for fun: no flower,
+  no petal, since anyone can type a date. The cards and the jigsaw don't have a day in their links yet.
 - Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
   it" button once the puzzle has been opened.
 - **A game someone has finished before has a quieter page.** The line about how to play goes, since "How to play" has it, and the line about the day stops

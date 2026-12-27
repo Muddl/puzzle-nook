@@ -81,7 +81,7 @@ Then("typing on a keyboard finishes it", async ({ page, kept }) => {
   }
   await expect(page.locator("#say strong")).toHaveText("You solved it! Merry Christmas, Amy.");
   await button(page, "Share how it went").click();
-  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Little Crossword, Dec 28\\n(🎄){${kept.all.length}}\\nAll ${kept.all.length} words, 2 hints\\nhttps?:.+crossword\\.html$`, "u"));
+  expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Little Crossword, Dec 28\\n(🎄){${kept.all.length}}\\nAll ${kept.all.length} words, 2 hints\\nhttps?:.+crossword\\.html\\?day=2026-12-28&with=2$`, "u"));
 });
 
 Then("the note about the crossword is still there when they come back", async ({ page }) => {
