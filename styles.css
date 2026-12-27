@@ -169,8 +169,26 @@ button.finish.got{border-color:transparent}
 .sheet-body button.play{width:100%}
 .ask .note{margin-top:.8rem;color:var(--soft);font-size:1.05rem;text-align:center}
 
-.install-top{display:flex;align-items:center;gap:1rem;margin:.3rem 0 1rem}
-.install-top img{width:4.2rem;height:4.2rem;border-radius:1rem;box-shadow:0 2px 8px var(--shade)}
+.install-top{display:flex;align-items:center;gap:.8rem;margin:.1rem 0 .8rem}
+.install-top img{width:3.4rem;height:3.4rem;border-radius:.8rem;box-shadow:0 2px 8px var(--shade)}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1rem}
+.added{display:grid;justify-items:center;gap:.4rem;margin:.6rem 0 1rem;font-weight:500}
+.added img{width:5rem;height:5rem;border-radius:1.2rem;box-shadow:0 2px 8px var(--shade)}
+/* Points at the browser's own button, just outside the page. Only on a phone held upright, where it's sure to be there. */
+.pointer{display:none;flex:none;align-items:center;justify-content:center;gap:.6rem;padding:.5rem 1.3rem;background:var(--good);color:#fff;font-weight:700;line-height:1.2}
+.pointer svg{flex:none;width:1.8rem;height:1.8rem;animation:nudge .7s ease-in-out 6 alternate}
+.pointer.top,.pointer.right{justify-content:flex-end}
+.pointer.top svg{rotate:180deg}
+.pointer.look span{animation:pop .4s}
+.pointer.look svg{animation:nudge .3s ease-in-out 6 alternate}
+@keyframes nudge{to{transform:translateY(.35rem)}}
+@media (max-width:43.99rem) and (orientation:portrait){
+  dialog.tall{height:94vh;height:94dvh;max-height:none}
+  .tall .sheet-bar::before{display:none}
+  .tall .sheet-bar{padding-top:.9rem}
+  .tall .sheet-body{flex:1}
+  .pointer{display:flex}
+}
 /* The welcome and the options */
 .ask .note+button.play{margin-top:1rem}
 .how li{display:flex;align-items:center;gap:1rem;padding:.8rem 0}
@@ -522,8 +540,8 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
   .word-search .choices{align-content:flex-start}
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
-/* Someone who has finished a game knows how it goes (daily.js). */
-.knows header p:not(.day){display:none}
+/* Someone who has finished a game knows how it goes (daily.js). A line with something new in it each day stays. */
+.knows header p:not(.day):not(.keeps){display:none}
 /* On a small phone the line about how to play steps aside, so the buttons fit. How to play still has it. */
 @media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){
   .flower-beds header p:not(.day),.hidden-pictures header p:not(.day),.untangle header p:not(.day),.word-quilt header p:not(.day),.word-search header p:not(.day),.matching header p:not(.day){display:none}
