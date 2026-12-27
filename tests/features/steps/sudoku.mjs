@@ -1,4 +1,4 @@
-import { Then, expect } from "./setup.mjs";
+import { When, Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
 import { done, sheet, button, at, tile } from "./tools.mjs";
 
@@ -171,4 +171,27 @@ Then("the small notes are easy to read, and bigger when the phone's text is", as
   expect(kept.usual).toBeGreaterThanOrEqual(10);
   await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:23px}" }); });
   expect(await kept.size()).toBeGreaterThan(kept.usual);
+});
+
+When("they write one small note in each empty square, a different one each time", async ({ page }) => {
+  const cells = await numbersIn(page);
+  await button(page, "Notes").click();
+  for (const [i, v] of cells.entries()) if (!v) {
+    await page.locator("#board button").nth(i).click();
+    await page.locator("#keys button").nth(i % 9).click();
+  }
+});
+
+// Safari let the notes make their squares taller, which pushed the lines out of place.
+Then("every square is as tall and as wide as the rest, in straight rows and columns", async ({ page }) => {
+  await expect(page.locator("#board small").filter({ hasText: /\d/ }).first()).toBeVisible();
+  const uneven = await page.locator("#board").evaluate((board) => {
+    const edge = parseFloat(getComputedStyle(board).borderLeftWidth), all = board.getBoundingClientRect(), side = (all.width - 2 * edge) / 9;
+    return [...board.children].flatMap((square, i) => {
+      const { left, top, width, height } = square.getBoundingClientRect();
+      const off = [left - all.left - edge - i % 9 * side, top - all.top - edge - Math.floor(i / 9) * side, width - side, height - side];
+      return off.some((o) => Math.abs(o) > 1) ? [`square ${i + 1} is off by ${off.map((o) => o.toFixed(1))}`] : [];
+    });
+  });
+  expect(uneven).toEqual([]);
 });
