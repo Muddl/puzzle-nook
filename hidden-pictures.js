@@ -149,11 +149,20 @@
     $("say").classList.toggle("hinting", !!words);
   }
 
+  function nearHoliday(name) {
+    for (var n = -7; n <= 7; n++) {
+      var date = new Date((state.day + n) * 86400000), found = window.holidayOn && window.holidayOn(new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
+      if (found && found.today && found.picture === name) return true;
+    }
+    return false;
+  }
   function draw() {
     settled = false;
     var list = christmas ? CHRISTMAS : PICTURES;
     // The extra ones start halfway round the list, so they don't give away the next few days.
     picture = list[(state.day + (state.round ? Math.floor(list.length / 2) + state.round : 0)) % list.length];
+    // A holiday's picture stays out of the week on either side of it, or the same one could come two days running.
+    if (!state.round && !christmas && nearHoliday(picture[0])) picture = list[(state.day + Math.floor(list.length / 2)) % list.length];
     var holiday = !state.round && !christmas && window.holiday; // on the day itself, a picture that suits it
     if (holiday && holiday.today && holiday.picture) picture = list.filter(function (p) { return p[0] === holiday.picture; })[0] || picture;
     picture = { name: picture[0], colors: picture[1].replace(/ /g, "").split("") };
