@@ -138,9 +138,10 @@ Given("they have a full garden, in the dark look", async ({ page }) => {
   await put(page, { garden: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [DAY - i, 3])), colors: "dark" });
   await page.reload();
 });
-const parts = { "the smoke": ".smoke circle", "the flowers": "#garden .row-0", "a butterfly": ".wings", "the stars": ".village > g > g", "the sun": ".everyday > g" };
+const parts = { "the smoke": ".smoke circle", "the flowers": "#garden .sways", "a butterfly": ".wings", "the stars": ".village > g > g", "the sun": ".everyday > g" };
 const animations = (page) => page.evaluate((parts) => Object.values(parts).map((p) => getComputedStyle(document.querySelector(p)).animationName), parts);
 Then("there is smoke, a breeze, wings, stars and the sun", async ({ page }) => expect(await animations(page)).toEqual(["puff", "breeze", "flap", "twinkle", "beam"]));
+Then("only one flower in three sways, so the phone has little to do", async ({ page }) => expect(await page.locator("#garden i").evaluateAll((all) => [all.length, all.filter((i) => getComputedStyle(i).animationName === "breeze").length])).toEqual([24, 8]));
 Then("nothing leans off the side of the page", async ({ page }) => {
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   for (let n = 0; n < 6; n++) {
