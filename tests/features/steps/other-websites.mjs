@@ -21,6 +21,17 @@ Then("every outside game names its website, and our own don't", async ({ page })
   }
 });
 
+Then("every game that ends in a subscription says so in its menu", async ({ page }) => {
+  const paid = await page.evaluate(() => window.APP.puzzles.filter((p) => /subscription/.test(JSON.stringify(p))).map((p) => ({ name: p.name, group: p.group })));
+  for (const { name, group } of paid) {
+    await tile(page, group).click();
+    const row = sheet(page).getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+    await expect(row.getByText(/free.*subscription/), name).toBeVisible();
+    await done(page);
+    await expect(sheet(page)).toBeHidden();
+  }
+});
+
 Then("today's three are all our own", async ({ page }) => {
   for (const row of await page.locator("#today .one").all()) await expect(row).not.toHaveAttribute("href", /^http/);
 });

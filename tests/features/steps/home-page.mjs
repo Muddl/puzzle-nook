@@ -218,9 +218,9 @@ Then("the list starts with the newest few, and a button shows them all", async (
   await expect(sheet(page).getByRole("button", { name: "Show all of it" })).toHaveCount(0);
   expect(await items.count()).toBe(await page.evaluate(() => window.NEWS.reduce((sum, day) => sum + day.changes.length, 0)));
   expect((await items.allTextContents()).slice(0, 8)).toEqual(newest);
-  // So reading carries on from there: at the ninth, or at its day when it's the first of one.
-  const first = await items.nth(8).evaluate((li) => !li.previousElementSibling);
-  await expect(first ? items.nth(8).locator("xpath=../preceding-sibling::h3[1]") : items.nth(8)).toBeFocused();
+  // Reading carries on from the first thing that was hidden: the ninth line, or its date when it's the first of its day.
+  const startsDay = await items.nth(8).evaluate((li) => !li.previousElementSibling);
+  await expect(startsDay ? items.nth(8).locator("xpath=../preceding-sibling::h3[1]") : items.nth(8)).toBeFocused();
 });
 
 Then("the list says what, newest first, with a way to try it", async ({ page }) => {
