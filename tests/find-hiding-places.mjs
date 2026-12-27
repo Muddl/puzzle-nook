@@ -4,6 +4,7 @@
 import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import { serveFolder } from "./helpers.mjs";
+import { stamp } from "../publish/stamp.mjs";
 
 // What each picture already shows, so nobody taps a painted butterfly while looking for the hidden one.
 const EVERYDAY = {
@@ -24,6 +25,7 @@ const NOT_THERE = { heart: ["teatime", "bakery", "rain"], bouquet: ["flowershop"
 // Hunts at Christmas and New Year's: candy canes and clocks, in the pictures that don't already show one.
 const CHRISTMAS_HUNTS = { cane: ["gingerbread", "fireside"], clock: ["fireside"] };
 
+stamp("site");
 const site = await serveFolder(), browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage();
 await page.goto(site.address + "pieces.html");

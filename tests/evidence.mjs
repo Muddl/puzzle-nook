@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:f
 rmSync("evidence", { recursive: true, force: true });
 mkdirSync("evidence");
 const env = { ...process.env, EVIDENCE: "1" };
+if (spawnSync("node", ["publish/stamp.mjs", "site"], { stdio: "inherit" }).status) process.exit(1);
 if (spawnSync("npx", ["bddgen"], { stdio: "inherit", env }).status) process.exit(1); // it has to know that this run is recorded
 // Recorded tests mostly wait for their captions to be read, so six can run at once.
 const run = spawnSync("npx", ["playwright", "test", "--project=phone", "--workers=6", ...process.argv.slice(2)], { stdio: "inherit", env });

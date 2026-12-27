@@ -33,7 +33,7 @@ export default defineConfig({
     { name: "android-sideways", use: { ...sideways, launchOptions }, grep: /@tablet/ },
   ],
   webServer: site ? undefined : {
-    command: "python3 tests/server.py 4173",
+    command: "node publish/stamp.mjs site && python3 tests/server.py 4173",
     stderr: "ignore",
     port: 4173,
     reuseExistingServer: true,

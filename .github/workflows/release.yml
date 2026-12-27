@@ -1,0 +1,76 @@
+# Puts a release online. Started by hand: Actions, Release, Run workflow, and what to publish under "Use workflow from".
+# From main, or from the branch of an urgent fix (named release-fix-...), every test runs first, and nothing goes online unless all of them pass.
+# From the tag of an earlier release, such as release-2027-01-10, it goes straight back to that one, since it was tested then.
+# Settings, Environments, github-pages says which branches and tags may go online: main and release-*.
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release # one at a time
+jobs:
+  ready:
+    name: Check that GitHub Pages waits for this
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" != workflow ]; then
+            echo "::error::In Settings, Pages, set Source to GitHub Actions first."; exit 1
+          fi
+  tests:
+    name: Tests
+    needs: ready
+    if: github.ref_type != 'tag'
+    uses: ./.github/workflows/tests.yml
+  publish:
+    name: Publish
+    needs: [ready, tests]
+    if: always() && needs.ready.result == 'success' && (needs.tests.result == 'success' || github.ref_type == 'tag')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: node publish/stamp.mjs site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: See that it's online
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for go in $(seq 20); do
+            if curl -fsSL "${SITE%/}/sw.js?$RANDOM" | cmp -s - site/sw.js; then echo "It's online."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::It was sent, but the site still shows another release."; exit 1
+  name:
+    name: Name the release
+    needs: publish
+    if: always() && needs.publish.result == 'success' && github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          day="release-$(TZ=America/New_York date +%F)"; name="$day"; n=2
+          while gh api "repos/$GH_REPO/git/ref/tags/$name" >/dev/null 2>&1; do name="$day-$n"; n=$((n + 1)); done
+          gh release create "$name" --target "$GITHUB_SHA" --title "$name" --generate-notes

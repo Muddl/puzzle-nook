@@ -72,9 +72,9 @@ export async function follow(page, link) {
   await page.waitForURL(address);
 }
 
-// This folder on a server of its own, which can be stopped.
-export async function serveFolder() {
-  const server = spawn("python3", ["tests/server.py", "0"], { stdio: ["ignore", "pipe", "ignore"] });
+// The site, or another folder, on a server of its own, which can be stopped.
+export async function serveFolder(folder = "site") {
+  const server = spawn("python3", ["tests/server.py", "0", folder], { stdio: ["ignore", "pipe", "ignore"] });
   const port = await new Promise((resolve) => {
     let said = ""; // it can arrive in pieces
     server.stdout.on("data", (words) => {
@@ -84,7 +84,7 @@ export async function serveFolder() {
   });
   return {
     address: `http://localhost:${port}/`,
-    stop: () => new Promise((resolve) => { server.on("exit", resolve); server.kill(); }),
+    stop: () => new Promise((resolve) => { if (server.killed) return resolve(); server.on("exit", resolve); server.kill(); }),
   };
 }
 

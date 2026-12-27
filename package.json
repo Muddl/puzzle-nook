@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bddgen && playwright test",
+    "test": "node publish/stamp.mjs site && bddgen && playwright test",
     "accessibility": "npm test -- --project=accessibility",
     "evidence": "node tests/evidence.mjs",
     "lint": "oxlint ."
