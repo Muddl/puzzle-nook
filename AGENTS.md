@@ -165,6 +165,8 @@ a server. Never charge for anything. The one place money comes up is a line at t
   The arrow that points at the browser's own button (`installSteps` in `app.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app. It's also why a moved copy that opens in Safari has to be copied and pasted into the app.
+- **A covered card shows only a strip in a long column.** `fitCorner` in `cards.js` sizes its number and suit to fit that strip whole. Another font, or a tighter
+  column, changes the sums there. J and Q hang below the line in this font, so they have their own places in `cards.css`.
 
 ## Testing
 
