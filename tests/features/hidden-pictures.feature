@@ -22,6 +22,9 @@ Feature: Hidden Pictures
     And they look at the "Pictures and places" games
     Then the menu remembers they finished today's picture
 
+  Scenario: No picture comes back within two weeks
+    Then all year, the picture is one they haven't seen for two weeks
+
   Scenario: Every hidden picture is fair
     Then every picture can be worked out from its numbers, all year
     When they haven't finished today's picture
