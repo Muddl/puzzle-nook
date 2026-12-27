@@ -4,6 +4,7 @@ window.NEWS = [
   { day: "2026-12-27", changes: [
     { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s in the Words menu." },
     { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" },
+    { picture: "question", title: "Quieter games", words: "Once you’ve finished a game, its page leaves out how it goes, so there’s more room to play. How to play still has it." },
     { picture: "cards", title: "Tall stacks are easier to read", words: "In the card games, every number and suit now shows whole, however long a column gets." }
   ] },
   { day: "2026-12-25", changes: [
