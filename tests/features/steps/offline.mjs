@@ -12,7 +12,7 @@ Then("the phone is full, and the crossword was never saved", async ({ page, cont
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   // Nothing new can be saved, and the crossword was never saved.
   await page.evaluate(async () => {
-        const cache = await caches.open("mom-puzzles");
+        const cache = await caches.open((await caches.keys())[0]);
         for (const file of ["crossword.html", "crossword.css", "crossword.js", "crossword-words.js"]) await cache.delete(file);
       });
   await context.serviceWorkers()[0].evaluate(() => { Cache.prototype.put = () => Promise.reject(new DOMException("Full", "QuotaExceededError")); });

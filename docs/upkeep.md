@@ -10,8 +10,21 @@ GitHub, even from a phone.
 1. Open `puzzles.js` on GitHub and tap the pencil.
 2. Edit the text between the quote marks, or copy, change or delete a whole `{ ... },` block.
 3. Tap **Commit changes**, choose to start a pull request, and wait about ten minutes for the checks.
-4. When they're green, tap **Merge**. The site updates in a minute or two, and the app picks it up the next time it
-   opens online.
+4. When they're green, tap **Merge**. It waits on `main` with the other changes until the next release.
+
+## Putting a release online
+
+1. On GitHub, open **Actions**, then **Release**, tap **Run workflow**, leave `main` as it is, and tap the green button.
+2. It runs every test on exactly what will go online, which takes about 20 minutes. If one fails, nothing changes.
+3. The site updates by itself. Phones fetch the release in the background and show it from the next page they open.
+
+**To go back,** run it again with the name of an earlier release instead of `main`, such as `release-2027-01-10`. The names
+are under **Releases** on the repo's front page. It takes a few minutes, and nobody loses a saved game.
+
+**For an urgent fix** while `main` has something unfinished, make a branch from the last release, fix it there, and run it
+with that branch's name. Then make the same fix on `main`.
+
+## Where to find things
 
 | To change | Look in |
 | --- | --- |
@@ -26,7 +39,7 @@ GitHub, even from a phone.
 | The words and clues in the Little Crossword | `crossword-words.js` |
 | The small pictures in Hidden Pictures | the top of `hidden-pictures.js` |
 | The drawings and table shapes in Matching Tiles | the top of `tiles.js` |
-| The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
+| The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` |
 | The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
 
 ## When something breaks
@@ -37,13 +50,13 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | If this happens | Do this |
 | --- | --- |
 | An outside game disappears, or starts asking for money | Delete its block in `puzzles.js`. Nothing else needs changing |
-| The page says the puzzles are "taking a little rest" | `puzzles.js` has a typo, usually a missing comma or quote. Fix it, or open the last merged pull request and tap **Revert** |
-| An update breaks something | Open its pull request and tap **Revert**, then merge that. The site goes back in a minute or two |
+| The page says the puzzles are "taking a little rest" | `puzzles.js` has a typo, usually a missing comma or quote. Fix it, or go back to the release before |
+| An update breaks something | Go back to the release before, as above. Then open the pull request that did it, tap **Revert**, and merge that |
 | A check takes far longer than usual, or stops while installing a browser | GitHub's downloads are slow. Give it up to an hour, then open the check and choose **Re-run failed jobs** |
 | Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest @axe-core/playwright@latest`, and use the newest versions of the actions named in `.github/workflows/` |
 | `Mistakes in the code` fails | It names the file and line, such as a word that means nothing or a setting written twice. `npm run lint` shows the same on a computer |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
-| Any other check fails | Open it to see which test failed, and what it expected. Nothing is live until you merge |
+| Any other check fails | Open it to see which test failed, and what it expected. Nothing goes online until a release passes them all |
 
 ## Checking a move between devices
 

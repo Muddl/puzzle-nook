@@ -1,0 +1,100 @@
+# Puts a release online. Started by hand: Actions, Release, Run workflow.
+# From main, or from the branch of an urgent fix, every test runs first, and nothing goes online unless all of them pass.
+# From an earlier release, such as release-2027-01-10, it goes straight back to that one, since it was tested then.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "What to publish: main, the branch of an urgent fix, or an earlier release to go back to"
+        default: main
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release # one at a time
+jobs:
+  find:
+    name: Find what to publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      commit: ${{ steps.find.outputs.commit }}
+      earlier: ${{ steps.find.outputs.earlier }}
+    steps:
+      - name: Check that GitHub Pages waits for this
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" != workflow ]; then
+            echo "::error::In Settings, Pages, set Source to GitHub Actions first."; exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.from }}
+      - id: find
+        env:
+          FROM: ${{ inputs.from }}
+        run: |
+          if [ ! -f publish/stamp.mjs ]; then echo "::error::$FROM is from before there were releases."; exit 1; fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$FROM" == release-* ]] && git ls-remote --exit-code --tags origin "refs/tags/$FROM"; then echo "earlier=true" >> "$GITHUB_OUTPUT"; fi
+  tests:
+    name: Tests
+    needs: find
+    if: needs.find.outputs.earlier != 'true'
+    uses: ./.github/workflows/tests.yml
+    with:
+      ref: ${{ needs.find.outputs.commit }}
+  publish:
+    name: Publish
+    needs: [find, tests]
+    if: always() && needs.find.result == 'success' && (needs.tests.result == 'success' || needs.find.outputs.earlier == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.find.outputs.commit }}
+      - run: node publish/stamp.mjs site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: See that it's online
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for go in $(seq 20); do
+            if curl -fsSL "${SITE%/}/sw.js?$RANDOM" | cmp -s - site/sw.js; then echo "It's online."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::It was sent, but the site still shows another release."; exit 1
+  name:
+    name: Name the release
+    needs: [find, publish]
+    if: always() && needs.publish.result == 'success' && needs.find.outputs.earlier != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+        run: |
+          day="release-$(TZ=America/New_York date +%F)"; name="$day"; n=2
+          while gh api "repos/$GH_REPO/git/ref/tags/$name" >/dev/null 2>&1; do name="$day-$n"; n=$((n + 1)); done
+          gh release create "$name" --target "$COMMIT" --title "$name" --generate-notes

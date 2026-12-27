@@ -7,7 +7,7 @@
     missing.onload = begin;
     return document.head.appendChild(missing);
   }
-  // Each picture is jigsaw/<name>.svg, four wide by three tall. To add one, also list it in sw.js.
+  // Each picture is jigsaw/<name>.svg, four wide by three tall.
   // The day's picture goes round in this order.
   var PICTURES = [
     { name: "gingerbread", about: "A gingerbread house for Christmas", christmas: true },

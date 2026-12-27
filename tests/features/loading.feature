@@ -25,10 +25,8 @@ Feature: A weak signal
     And on every page, a plain script after the styles makes the others wait for them
 
   @can-go-offline
-  Scenario: A weak signal is only waited for once
+  Scenario: A weak signal isn't waited for
     Given the browser lets a test reach its saved copies
     And they open the home page
-    Then the first page still opens, from the saved copy
-    And the next pages don't wait at all
-    And a page whose files each take a second doesn't wait for them all
-    And with a good signal again, a change shows once more
+    And the signal turns very weak
+    Then every page opens straight away, from the saved copy

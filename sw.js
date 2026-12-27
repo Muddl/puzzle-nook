@@ -1,57 +1,58 @@
-// Tries the internet first so edits show up the next time she opens the app,
-// and falls back to the saved copy when she is offline or the signal is slow.
-var CACHE = "mom-puzzles";
-var FILES = ["./", "styles.css", "app.js", "news.js", "pick.js", "puzzles.js", "pictures.js", "holidays.js", "look.js", "dark.js", "daily.js", "guides.js", "garden.js", "shop.html", "shop.css", "card-backs.css", "shop-things.js", "shop.js",
-  "word-search.html", "word-search.js", "letter.html", "letter.css", "letter.js", "flower-beds.html", "flower-beds.css", "flower-beds.js", "tiles.html", "tiles.css", "tiles.js", "play.js", "decorate.html", "decorate.css", "decorate-scenes.js", "decorate.js", "seek.html", "seek.css", "seek-things.js", "seek-places.js", "seek.js", "pairs.html", "pairs.css", "pairs.js", "calendar.html", "calendar.css", "calendar.js", "untangle.html", "untangle.css", "untangle-pictures.js", "untangle.js", "mystery.html", "mystery.css", "mystery-art.js", "mystery.js", "sudoku.html", "sudoku.css", "sudoku.js", "quilt.html", "quilt.css", "quilt.js", "wreath.html", "wreath.css", "wreath-words.js", "wreath.js", "saying.html", "saying.css", "sayings.js", "saying.js", "places.html", "places.css", "places-map.js", "places.js", "trivia.html", "trivia.css", "trivia-questions.js", "trivia.js", "crossword.html", "crossword.css", "crossword-words.js", "crossword.js", "hidden-pictures.html", "hidden-pictures.css", "hidden-pictures.js", "cards.html", "cards.css", "card-rules.js", "cards.js", "jigsaw.html", "jigsaw.css", "jigsaw.js",
-  "jigsaw/gingerbread.svg", "jigsaw/penguins.svg", "jigsaw/reindeer.svg",
-  "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
-  "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg", "jigsaw/cottage.svg", "jigsaw/owls.svg", "jigsaw/farm.svg",
-  "jigsaw/beach.svg", "jigsaw/knitting.svg", "jigsaw/train.svg", "jigsaw/pond.svg", "jigsaw/bakery.svg", "jigsaw/flowershop.svg", "jigsaw/cabin.svg", "jigsaw/rain.svg", "jigsaw/carousel.svg", "jigsaw/orchard.svg",
-  "jigsaw/newyear.svg", "jigsaw/shamrock.svg", "jigsaw/mother.svg", "jigsaw/valentine.svg", "jigsaw/easter.svg", "jigsaw/fireworks.svg", "jigsaw/halloween.svg", "jigsaw/thanksgiving.svg",
-  "move.html", "move.css", "move.js", "saves.js", "qr.js",
-  "pieces.html", "pieces.css", "pieces.js", "manifest.webmanifest",
-  "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
-  "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/tab-christmas.png", "icons/tab-everyday.png", "icons/apple-touch-icon.png"];
+// Offline use. A phone keeps one whole release, and pages always open from it, with or without a signal.
+// A newer release is fetched in the background. Only when every file is here and right does it take over, so
+// old and new files don't mix, and the next page opened is the new one.
+// publish/stamp.mjs fills in these two lines when the site is published. As they are here, pages come from the internet.
+var RELEASE = "";
+var FILES = {};
 
-self.addEventListener("install", function (event) {
-  self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then(function (cache) {
-    return cache.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); }));
-  }));
-});
+async function right(response, file) {
+  if (!response || !response.ok) return false;
+  var sum = new Uint8Array(await crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer()));
+  return Array.from(sum, function (n) { return (n + 256).toString(16).slice(1); }).join("") === FILES[file];
+}
 
-self.addEventListener("activate", function (event) { event.waitUntil(self.clients.claim()); });
+// Most files are the same as in the release before, so those are copied over instead of being fetched again.
+// What's here already, from a try that the signal cut short, stays.
+async function bring(file, cache, older) {
+  if (await right(await cache.match(file), file)) return;
+  for (var i = 0; i < older.length; i++) {
+    var had = await older[i].match(file);
+    if (await right(had, file)) return cache.put(file, had);
+  }
+  var response = await fetch(file, { cache: "no-cache" });
+  // Just after publishing, GitHub can still hand out an old copy. Under another address it has none.
+  if (!(await right(response, file))) response = await fetch(file + "?" + FILES[file].slice(0, 12), { cache: "reload" });
+  if (!(await right(response, file))) throw new Error(file + " isn't the one in this release");
+  return cache.put(file, response);
+}
 
-// A page is made of a dozen files, one after another, so a weak signal is only waited for once. After that the saved
-// copies come straight away, until a file arrives quickly again or a minute has gone by.
-var WAIT = 1500, QUICK = 700, weakUntil = 0; // in thousandths of a second
+async function install() {
+  var names = (await caches.keys()).filter(function (name) { return name !== RELEASE; });
+  var cache = await caches.open(RELEASE), older = await Promise.all(names.map(function (name) { return caches.open(name); }));
+  var waiting = Object.keys(FILES);
+  async function next() { while (waiting.length) await bring(waiting.shift(), cache, older); }
+  await Promise.all([next(), next(), next(), next(), next(), next()]);
+  await self.skipWaiting();
+}
 
+async function takeOver() {
+  await Promise.all((await caches.keys()).map(function (name) { return name === RELEASE || caches.delete(name); }));
+  await self.clients.claim();
+}
+
+async function answer(request, file) {
+  try {
+    var saved = await (await caches.open(RELEASE)).match(file);
+    if (saved) return saved;
+  } catch (e) {} // the saved copies can't be reached
+  return fetch(request);
+}
+
+self.addEventListener("install", function (event) { if (RELEASE) event.waitUntil(install()); });
+self.addEventListener("activate", function (event) { if (RELEASE) event.waitUntil(takeOver()); });
 self.addEventListener("fetch", function (event) {
-  var request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
-
-  event.respondWith(caches.open(CACHE).then(function (cache) {
-    var key = request.url.split(/[?#]/)[0].replace(/index\.html$/, "");
-    return cache.match(key).then(function (saved) {
-      var asked = Date.now();
-      var fresh = fetch(request.url, { cache: "no-cache" }).then(function (response) {
-        weakUntil = Date.now() - asked < QUICK ? 0 : Date.now() + 60000;
-        if (!response.ok) return saved || response;
-        function show() { return response; } // even when the phone has no room to save it
-        return cache.put(key, response.clone()).then(show, show);
-      });
-      if (!saved) return fresh;
-      var arrived = false;
-      function over() { arrived = true; }
-      event.waitUntil(fresh.then(over, over));
-      var weak = Date.now() < weakUntil;
-      var slow = new Promise(function (resolve) {
-        setTimeout(function () {
-          if (!arrived && !weak) weakUntil = Date.now() + 60000;
-          resolve(saved);
-        }, weak ? 0 : WAIT);
-      });
-      return Promise.race([fresh.catch(function () { return saved; }), slow]);
-    });
-  }).catch(function () { return fetch(request); })); // the saved copies can't be reached
+  var here = new URL("./", location.href).href, address = event.request.url.split(/[?#]/)[0];
+  if (event.request.method !== "GET" || address.indexOf(here) !== 0) return;
+  var file = address.slice(here.length).replace(/^index\.html$/, "") || "./";
+  if (Object.prototype.hasOwnProperty.call(FILES, file)) event.respondWith(answer(event.request, file));
 });

@@ -13,12 +13,14 @@ a server. Never charge for anything. The one place money comes up is a line at t
 
 ## Before you change anything
 
-- **Merging to `main` publishes the site.** `main` only takes pull requests. Leave the merge to the owner unless they
-  have said to do it.
+- **Merging to `main` doesn't publish.** A release does: `release.yml`, started by hand, runs every test on the exact commit and only then
+  puts it online. `main` only takes pull requests. Leave merges and releases to the owner unless they have said to do it.
+- **There is one branch, `main`.** An urgent fix can branch off the last release's tag and be released from there, so nothing unfinished goes with
+  it. Then bring the same fix into `main`, or the next release would lose it.
 - **The address can't change.** It's printed in a QR code on a card.
 - **The repo is public.** No phone numbers, email addresses or family details in code, tests, pictures or pull requests.
-- **No build step and no libraries in the app.** It's plain HTML, CSS and JavaScript, so it keeps working untouched. The
-  packages in `package.json` are only for tests.
+- **No libraries in the app, and nothing to build.** It's plain HTML, CSS and JavaScript, so it keeps working untouched. Publishing only copies the
+  files and lists them in `sw.js` (`publish/stamp.mjs`). The packages in `package.json` are only for tests.
 - **The security policy blocks inline scripts and `<style>`.** It's a tag at the top of each page, and only allows files
   from this site. Links to other websites are fine.
 
@@ -61,7 +63,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by every game of ours but the cards, the jigsaw and Trim the Tree: saving, today's and extra puzzles, ones left from other days, and the letter keys. Start a new game with it |
-| `sw.js` | Offline use |
+| `sw.js`, `publish/stamp.mjs` | Offline use, and changing from one release to the next. The second fills in the list of files in the first when the site is published, and for the tests, which run on that copy in `site/` |
 | `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
 | `tests/features/steps/` | The code each line runs. `setup.mjs` has the lines many scenarios share and the `@tags` for kinds of device, `person.mjs` the browsers people use, and `tools.mjs` what several files need |
 | `tests/moving/` | Moving, on Apple's iPhone simulator and an Android emulator, and the code as a camera sees it. Only GitHub can run most of it, in `devices.yml`. It isn't needed for a merge |
@@ -143,17 +145,16 @@ a server. Never charge for anything. The one place money comes up is a line at t
 
 ## Things that will catch you out
 
-- **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
-- **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
-  files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
+- **A phone keeps one whole release.** Pages always open from it, so a signal is never waited for. `sw.js` fetches a new release in the
+  background, checks each file's fingerprint, and changes over only when all of it is there. So someone sees a new release on the page after the one they opened.
+  A new file is picked up by itself. One that's only for whoever works on the app goes in `OURS_ONLY` in `publish/stamp.mjs`.
+- **Never publish the folder as it is.** Without its list, `sw.js` does nothing, and new visitors would have no offline copy.
 - **`dark.js` goes after the styles, and stays without `defer`.** Safari waits for the styles before a plain script, but not before a `defer` one, so
   without it the games could lay themselves out before their styles arrive.
 - **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
   doubles the wait on a weak signal.
-- **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
-  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. So `play.js` leaves other days' puzzles alone beside an old
-  `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
-  they used it.
+- **Old and new files should no longer mix,** but the first visit, before anything is saved, comes straight from the website, and could meet a release halfway.
+  Scripts cope with an older neighbor from the time before releases, and there are tests for it. New code doesn't have to add more of that.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
