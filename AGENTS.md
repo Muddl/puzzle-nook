@@ -15,7 +15,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 
 - **Merging to `main` doesn't publish.** A release does: `release.yml`, started by hand, runs every test on the exact commit and only then
   puts it online. `main` only takes pull requests. Leave merges and releases to the owner unless they have said to do it.
-- **There is one branch, `main`.** An urgent fix can branch off the last release's tag and be released from there, so nothing unfinished goes with
+- **There is one branch, `main`.** An urgent fix can branch off the last release's tag, as `release-fix-...`, and be released from there, so nothing unfinished goes with
   it. Then bring the same fix into `main`, or the next release would lose it.
 - **The address can't change.** It's printed in a QR code on a card.
 - **The repo is public.** No phone numbers, email addresses or family details in code, tests, pictures or pull requests.

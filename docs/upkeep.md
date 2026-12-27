@@ -18,11 +18,11 @@ GitHub, even from a phone.
 2. It runs every test on exactly what will go online, which takes about 20 minutes. If one fails, nothing changes.
 3. The site updates by itself. Phones fetch the release in the background and show it from the next page they open.
 
-**To go back,** run it again with the name of an earlier release instead of `main`, such as `release-2027-01-10`. The names
-are under **Releases** on the repo's front page. It takes a few minutes, and nobody loses a saved game.
+**To go back,** do the same, but under **Use workflow from** pick **Tags** and an earlier release, such as
+`release-2027-01-10`. It takes a few minutes, and nobody loses a saved game.
 
-**For an urgent fix** while `main` has something unfinished, make a branch from the last release, fix it there, and run it
-with that branch's name. Then make the same fix on `main`.
+**For an urgent fix** while `main` has something unfinished, make a branch from the last release with a name that starts
+with `release-fix-`, fix it there, and pick that branch under **Use workflow from**. Then make the same fix on `main`.
 
 ## Where to find things
 

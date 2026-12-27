@@ -7,10 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  workflow_call: # from release.yml, which also says which commit
-    inputs:
-      ref:
-        type: string
+  workflow_call: # from release.yml
 permissions:
   contents: read
 # A newer commit on a pull request stops the checks still running for the older one.
@@ -37,8 +34,6 @@ jobs:
           - { name: "Accessibility", browser: chromium, run: "npm run accessibility" }
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -65,7 +60,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 2 # a pull request is checked out as a merge, and the commit before it is what it would be merged into
       - uses: actions/setup-node@v7
         with:
@@ -105,8 +99,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -120,8 +112,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
