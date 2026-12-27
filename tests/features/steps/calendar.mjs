@@ -5,10 +5,10 @@ const ROW = 7;
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("calendar")));
 const slot = (page, name) => page.locator("#blocks").getByRole("button", { name: new RegExp(`^The ${name},`) });
 const square = (page, name) => page.locator("#board").getByRole("button", { name: new RegExp(`^${name}(,|$)`) });
-const onBoard = (page) => page.locator("#board .squares svg");
+const onBoard = (page) => page.locator("#board svg[data-down]");
 // The squares that still show, by eye: the ones with no wood over their middle.
 const showing = (page) => page.evaluate(() => {
-  const wood = [...document.querySelectorAll("#board .squares svg .face")];
+  const wood = [...document.querySelectorAll("#board svg[data-down] .face")];
   return [...document.querySelectorAll("#board button")].filter((b) => {
     const box = b.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
     return !wood.some((path) => path.isPointInFill(new DOMPoint(x, y).matrixTransform(path.getScreenCTM().inverse())));

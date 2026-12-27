@@ -13,6 +13,11 @@ Feature: Games on other websites
       | everyday look  |
 
   @tablet
+  Scenario: A game that's only partly free says so before it's opened
+    Given they open the home page
+    Then every game that ends in a subscription says so in its menu
+
+  @tablet
   Scenario: Going to an outside game and back
     Given they open the home page
     Then the game opens on its own page, and the menu is still there afterwards

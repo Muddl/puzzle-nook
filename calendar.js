@@ -135,6 +135,28 @@
     return svg;
   }
 
+  // The two bare corners of the board have drawings burned into the wood: a sprig, and one for the time of year. They get their colors when the calendar's done.
+  function burn(area, wide, tall, art) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 " + wide + " " + tall);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "burned");
+    svg.style.gridArea = area;
+    svg.innerHTML = art;
+    return svg;
+  }
+  function round(times, each) { var out = ""; for (var i = 0; i < times; i++) out += '<g transform="rotate(' + i * 360 / times + ')">' + each + "</g>"; return out; }
+  function leaf(x, y, turn, size) { return '<g transform="translate(' + x + " " + y + ") rotate(" + turn + ") scale(" + size + ')"><path class="tint" fill="#6F8A5B" d="M0 0C6-14 26-18 40-6 30 10 12 12 0 0z"/><path d="M4-1 28-5"/></g>'; }
+  function flower(x, y, size, color) { return '<g transform="translate(' + x + " " + y + ") scale(" + size + ')">' + round(5, '<path class="tint" fill="' + color + '" d="M0-5C-13-13-9-29 0-29S13-13 0-5z"/>') + '<circle class="tint" fill="#F3D27A" r="6.500"/></g>'; }
+  var SPRIG = '<path d="M14 60C80 26 140 84 205 54S318 28 384 58"/>' + leaf(38, 50, -62, .8) + leaf(66, 47, 40, .85) + leaf(140, 61, -58, .85) + leaf(168, 63, 34, .8) + leaf(238, 44, -66, .8) + leaf(262, 40, 46, .85) + leaf(336, 41, -40, .75) + leaf(366, 50, 28, .7) +
+    flower(104, 50, .95, "#C9625A") + flower(204, 52, 1.1, "#E3A94B") + flower(303, 40, .95, "#8F6C9A");
+  var SEASONS = [
+    round(6, '<path d="M0 0V-38M-9-32 0-23 9-32M-8-18 0-10 8-18"/><circle class="tint" fill="#F4F8FA" cy="-38" r="4"/>'),
+    '<path d="M0-4V44"/><path class="tint" fill="#6F8A5B" d="M0 42C-22 38-26 20-25 8-10 12-1 24 0 42zM0 42C22 38 26 20 25 8 10 12 1 24 0 42z"/><path class="tint" fill="#D9707A" d="M-20-38C-10-34-8-30-7-26-5-34-3-40 0-44 3-40 5-34 7-26 8-30 10-34 20-38 24-16 16-3 0-3S-24-16-20-38z"/>',
+    round(8, '<path d="M0-26V-40"/>') + '<circle class="tint" fill="#F2BE4A" r="18"/>',
+    '<g transform="rotate(18)"><path class="tint" fill="#C8693A" d="M0-42C5-34 11-32 17-34 15-26 18-21 27-19 21-13 21-8 28-1 18 0 14 4 15 13 8 10 3 12 0 20-3 12-8 10-15 13-14 4-18 0-28-1-21-8-21-13-27-19-18-21-15-26-17-34-11-32-5-34 0-42z"/><path d="M0-26V42M0 4 13-9M0 4-13-9M0-10 9-20M0-10-9-20"/></g>'
+  ];
+
   // ---- The page ----
   // at is where each block's top left is, or -1 while it's in the tray, and turns is how many quarters it's turned.
   var game = window.play({
@@ -185,6 +207,8 @@
       top.appendChild(b);
       cells[i] = b;
     }
+    top.appendChild(burn("1/7/3/8", 100, 200, '<g transform="translate(50 100)">' + SEASONS[Math.floor((when[0] + 1) % 12 / 3)] + "</g>"));
+    top.appendChild(burn("7/4/8/8", 400, 100, SPRIG));
     tray.textContent = "";
     slots = BLOCKS.map(function (_, n) {
       var slot = document.createElement("button");
@@ -251,13 +275,14 @@
     tray.hidden = $("hint").hidden = $("again").hidden = finished();
   }
   function picture(b) { return down[b] || slots[b].firstChild; }
-  // A block goes from where it was to where it is now.
-  function glide(b, from) {
+  // A block goes from where it was to where it is now. One that lands on the board settles into its place.
+  function glide(b, from, lands) {
     var svg = picture(b), to = svg.getBoundingClientRect();
     if (!svg.animate || !to.width || document.documentElement.classList.contains("still")) return;
     svg.style.zIndex = 2;
-    svg.animate([{ transformOrigin: "0 0", transform: "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) scale(" + from.width / to.width + ")" }, { transformOrigin: "0 0", transform: "none" }],
-      { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { svg.style.zIndex = ""; };
+    svg.animate([{ transformOrigin: "0 0", transform: "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) scale(" + from.width / to.width + ")" }, { transformOrigin: "0 0", transform: "none" }].slice(0, lands ? 1 : 2).concat(lands ? [
+      { offset: .6, transformOrigin: "0 0", transform: "translate(-2%,-2%) scale(1.04)" }, { transformOrigin: "0 0", transform: "none" }] : []),
+      { duration: lands ? 340 : 240, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { svg.style.zIndex = ""; };
   }
 
   function put(b, turn, place, from) {
@@ -267,7 +292,7 @@
     chosen = -1;
     show();
     game.save();
-    glide(b, from);
+    glide(b, from, true);
     if (finished()) end(true, b); else tell();
   }
   function takeBack(b, from) {
