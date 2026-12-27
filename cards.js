@@ -34,7 +34,7 @@
       b.type = "button";
       b.className = "card" + (rules.isRed(c) ? " red" : "");
       b.setAttribute("data-card", c);
-      b.innerHTML = '<span class="corner"><b>' + RANKS[rules.rank(c)] + "</b>" + suitPicture(rules.suit(c), "small") + "</span>" + suitPicture(rules.suit(c), "big");
+      b.innerHTML = '<span class="corner"><b class="is-' + RANKS[rules.rank(c)] + '">' + RANKS[rules.rank(c)] + "</b>" + suitPicture(rules.suit(c), "small") + "</span>" + suitPicture(rules.suit(c), "big");
       table.appendChild(b);
       cards.push(b);
     }
@@ -52,6 +52,13 @@
     b.classList.toggle("down", !faceUp);
     b.disabled = !usable;
     b.setAttribute("aria-label", label || (faceUp ? name(card) : "Face-down card"));
+  }
+  // In a long column, only a strip of each covered card shows. Its number and suit are made to fit in that strip, whole.
+  // The whole column gets the same size. In a roomy one, they're as large as on any other card.
+  function fitCorner(card, w, strip) {
+    var css = cards[card].style, tight = strip - 1 < w * .6; // 1 is the edge of the card on top
+    css.setProperty("--corner", tight ? Math.min(w * .5, (strip - 3.5) / .75) + "px" : ""); // the tallest letter is .75 of its size
+    css.setProperty("--strip", tight ? strip - 1 + "px" : "");
   }
   function space(x, y, inside, label) {
     var d = document.createElement("div");
@@ -77,7 +84,12 @@
   function clear() {
     hinted = null;
     [].slice.call(table.querySelectorAll(".space")).forEach(function (n) { n.remove(); });
-    cards.forEach(function (b) { b.hidden = true; b.classList.remove("nudge"); });
+    cards.forEach(function (b) {
+      b.hidden = true;
+      b.classList.remove("nudge");
+      b.style.removeProperty("--corner");
+      b.style.removeProperty("--strip");
+    });
   }
 
   // The four homes at the top right, in the games with seven columns.
@@ -101,6 +113,7 @@
       var down = state.down[c], fan = Math.min(h * most, (room - h - down * tuck) / Math.max(1, col.length - 1 - down));
       col.forEach(function (card, at) {
         put(card, c * shape.step, top + Math.min(at, down) * tuck + Math.max(0, at - down) * fan, at + 1, at >= down, at >= down);
+        if (at >= down && col.length - down > 1) fitCorner(card, shape.w, fan);
       });
     });
   }
@@ -121,7 +134,7 @@
       var top = h + 14, step = w + gap, normal = h * .5;
       size(w, h);
       var longest = Math.max.apply(null, state.cols.map(function (col) { return col.length; }));
-      var room = roomFor(h + normal * 9, top, h + h * .33 * (longest - 1));
+      var room = roomFor(h + Math.max(normal * 9, h * .31 * (longest - 1)), top, h + h * .33 * (longest - 1));
       table.style.height = top + room + "px";
       this.shape = { w: w, h: h, step: step, top: top };
       for (var i = 0; i < 4; i++) {
@@ -133,7 +146,10 @@
       state.cols.forEach(function (col, c) {
         space(c * step, top);
         var fan = Math.min(normal, (room - h) / Math.max(1, col.length - 1));
-        col.forEach(function (card, at) { put(card, c * step, top + at * fan, at + 1, true, true); });
+        col.forEach(function (card, at) {
+          put(card, c * step, top + at * fan, at + 1, true, true);
+          if (col.length > 1) fitCorner(card, w, fan);
+        });
       });
     },
     find: function (card) {
