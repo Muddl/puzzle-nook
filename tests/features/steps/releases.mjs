@@ -28,14 +28,11 @@ function publish(kept, name, files = null) {
 }
 const saysHome = (page) => page.evaluate(() => document.documentElement.dataset.release);
 const saysQuilt = (page) => page.evaluate(() => [document.documentElement.dataset.release, window.fromRelease]);
-// With Playwright attached, Chromium sometimes never finishes a page that's loading just as a new worker takes over: 25 of 150
-// changes, and none of 223 in the same browser without Playwright. So a page gets ten seconds, and becomes() opens it again.
-const PATIENCE = { timeout: 10_000 };
 async function look(page, address) {
-  await page.goto(address + "quilt.html", PATIENCE);
+  await page.goto(address + "quilt.html");
   await expect(page.locator("#board button").first()).toBeVisible();
   const quilt = await saysQuilt(page);
-  await page.goto(address, PATIENCE);
+  await page.goto(address);
   await expect(page.locator("#today a").first()).toBeVisible();
   return [...quilt, await saysHome(page)];
 }
@@ -91,12 +88,19 @@ When("they go to Word Quilt and back a few times", async ({ page, kept }) => {
 });
 Then("every page is still the old one", async ({ kept }) => expect(kept.looks.flat()).toEqual(Array(9).fill("old")));
 
+// They open a page, and while it's on the screen the phone changes over. The next page is the first from the other release.
+// No page may load during the change: with Playwright attached, Chromium then sometimes never finishes it, whatever the worker does.
+// That was 25 of 150 changes, and none of 223 in the same browser without Playwright.
 async function becomes(page, kept, name) {
+  const [, wanted] = /^var RELEASE = "(\w+)"/m.exec(readFileSync(join(kept.folder, name, "sw.js"), "utf8"));
   await expect(async () => {
-    const seen = await look(page, kept.own.address);
-    expect(seen[0]).toBe(seen[1]); // a page and its script never come from different releases
-    expect(seen).toEqual([name, name, name]);
+    await page.goto(kept.own.address);
+    await expect.poll(() => page.evaluate(async () => {
+      const worker = (await navigator.serviceWorker.getRegistration()).active;
+      return worker.state === "activated" && worker === navigator.serviceWorker.controller && (await caches.keys()).join();
+    }), { timeout: 15_000 }).toBe(wanted);
   }).toPass();
+  expect(await look(page, kept.own.address)).toEqual([name, name, name]);
 }
 Then("the next pages they open are the new ones", ({ page, kept }) => becomes(page, kept, "new"));
 Then("the next pages they open are the old ones", ({ page, kept }) => becomes(page, kept, "old"));
