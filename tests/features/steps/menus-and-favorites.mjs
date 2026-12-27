@@ -344,7 +344,7 @@ Then("the other websites are together at the end, with a word about ads, and onl
 Then("the list stays still as favorites come and go", async ({ page }) => {
   await openKind(page, "Cards");
   await settled(page);
-  const hearts = await listed(page).locator(".heart").all(), top = () => hearts[0].evaluate((b) => Math.round(b.getBoundingClientRect().top)), before = await top();
+  const hearts = await listed(page).locator(".heart").all(), top = () => hearts[0].evaluate((b) => Math.round(b.getBoundingClientRect().top + scrollY)), before = await top(); // on the page, since reaching the last one can scroll
   for (const on of ["true", "false", "true"]) {
     for (const heart of hearts) { await heart.click(); await expect(heart).toHaveAttribute("aria-pressed", on); }
     expect(await top()).toBe(before);
