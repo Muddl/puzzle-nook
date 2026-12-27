@@ -45,11 +45,16 @@
   function hunt(p) { return p.url === "seek.html" && window.huntOn && window.huntOn(new Date()); }
   // What there is to decorate goes with the day too: a pumpkin at Halloween, an egg at Easter.
   function craft(p) { return p.url === "decorate.html" && window.craftOn && window.craftOn(new Date()); }
-  // A puzzle's picture. A hunt shows what's hiding.
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.8"/><rect x="4" y="10.5" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
+  // A puzzle's picture, with a lock on one that needs a subscription. A hunt shows what's hiding.
   function pictureOf(p) {
     var out = window.drawPicture(craft(p) ? craft(p).picture : p.picture), art = hunt(p) && window.holidayArt(hunt(p)[1]);
     if (art) out.innerHTML = '<svg viewBox="-4 -4 56 56">' + art + "</svg>";
     out.setAttribute("aria-hidden", "true"); // some have letters in them
+    if (p.subscription) {
+      out.classList.add("paid");
+      out.insertAdjacentHTML("beforeend", '<span class="lock">' + LOCK + "</span>");
+    }
     return out;
   }
   function called(p) { var day = special(p); return craft(p) ? craft(p).name : hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
@@ -81,7 +86,11 @@
       sign.insertAdjacentHTML("afterbegin", LEAVES);
       parts.rest.push(sign);
     }
-    if (p.tip) parts.rest.push(el(tag, "tip", p.tip));
+    if (p.tip) {
+      var tip = el(tag, "tip" + (p.subscription ? " locked" : ""), p.tip);
+      if (p.subscription) tip.insertAdjacentHTML("afterbegin", LOCK);
+      parts.rest.push(tip);
+    }
     parts.rest.push(finishLine(p));
     return parts;
   }
@@ -442,7 +451,7 @@
       away.className = "elsewhere";
       away.removeAttribute("aria-hidden");
       away.setAttribute("role", "img");
-      away.setAttribute("aria-label", "on another website");
+      away.setAttribute("aria-label", "on another website" + (p.subscription ? ", needs a subscription" : ""));
       a.appendChild(away);
     }
     if (got) {
