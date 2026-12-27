@@ -1,52 +1,48 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { Then, expect } from "./setup.mjs";
 import { step, OURS, PAGES, nameOf } from "../../helpers.mjs";
-import { done, sheet, button, today, at, corner, goTo } from "./tools.mjs";
+import { sheet, button, today, at, corner, goTo } from "./tools.mjs";
 
-const options = async (page) => {
-  await goTo(page, page.locator("#options"));
-  await page.locator("#options").click();
-};
-const toggle = (page) => sheet(page).getByRole("switch", { name: "Little animations" });
+const settings = (page) => page.locator("#settings");
+const options = (page) => goTo(page, settings(page));
+const toggle = (page) => settings(page).getByRole("switch", { name: "Little animations" });
 const moving = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
-const colors = (page, name) => sheet(page).getByRole("radio", { name, exact: true });
+const colors = (page, name) => settings(page).getByRole("radio", { name, exact: true });
 
-Then("the name can be changed in Options", async ({ page }) => {
+Then("the name can be changed in the settings", async ({ page }) => {
   await options(page);
-  await sheet(page).getByLabel("Your name").fill("Rosie");
-  await done(page);
+  await settings(page).getByLabel("Your name").fill("Rosie");
   await expect(page.locator("h1")).toHaveText(/, Rosie$/);
 });
 
 Then("“How it works” is there to read again", async ({ page }) => {
   await options(page);
-  await sheet(page).getByRole("button", { name: "How it works" }).click();
+  await button(page, "How it works").click();
   await expect(sheet(page).getByRole("listitem")).toHaveCount(3);
 });
 
-const coffee = (page) => sheet(page).getByRole("link", { name: "buy Wade a coffee" });
+const coffee = (page) => page.locator("footer").getByRole("link", { name: "buy Wade a coffee" });
 
-Then("the last line in Options offers to buy Wade a coffee", async ({ page }) => {
+Then("the last line under More offers to buy Wade a coffee", async ({ page }) => {
   await options(page);
-  const last = page.locator("#sheet-body > :last-child");
+  const last = page.locator("footer > :last-child");
   await expect(last).toHaveText("Enjoying Puzzle Nook? You can buy Wade a coffee on Ko-fi.");
   await last.scrollIntoViewIfNeeded();
   await expect(coffee(page)).toHaveAttribute("href", "https://ko-fi.com/muddl");
 });
 
-Then("the coffee page opens on its own, with Options still there afterwards", async ({ page, context }) => {
+Then("the coffee page opens on its own, with the app still there afterwards", async ({ page, context }) => {
   await context.route("https://ko-fi.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>Ko-fi</title>" })); // the real one isn't ours to visit on every run
   const opening = context.waitForEvent("page");
   await coffee(page).click();
   const outside = await opening;
   await expect(outside).toHaveURL("https://ko-fi.com/muddl");
   await outside.close();
-  await expect(sheet(page).getByRole("heading", { name: "Options" })).toBeVisible();
-  await done(page);
+  await expect(coffee(page)).toBeVisible();
 });
 
 Then("no other page mentions it", async ({ page }) => {
-  for (const address of ["./", "shop.html", "move.html", "letter.html", ...PAGES]) {
+  for (const address of ["shop.html", "move.html", "letter.html", ...PAGES]) {
     await page.goto(address);
     await expect(page.locator("body")).not.toContainText(/ko-fi|a coffee/i);
     await expect(page.locator('a[href*="ko-fi"]')).toHaveCount(0);
@@ -71,13 +67,11 @@ Then("they never get in the way of a tap", async ({ page }) => {
   await expect(page.locator(".drift")).toHaveCSS("pointer-events", "none");
 });
 
-Then("one switch in Options stops everything", async ({ page }) => {
+Then("one switch in the settings stops everything", async ({ page }) => {
   await options(page);
   await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
-  await done(page);
-  await expect(sheet(page)).toBeHidden();
   await expect(page.locator(".drift")).toBeHidden();
   expect(await moving(page)).toBe(0);
 });
@@ -92,8 +86,6 @@ Then("it stays off next time", async ({ page }) => {
 Then("the animations can be turned back on", async ({ page, kept }) => {
   await options(page);
   await toggle(page).click();
-  await done(page);
-  await expect(sheet(page)).toBeHidden();
   await expect(page.locator(".drift " + kept.drifting).first()).toBeVisible();
 });
 
@@ -102,12 +94,10 @@ Then("animations start off", async ({ page }) => {
   expect(await moving(page)).toBe(0);
 });
 
-Then("they can still be switched on in Options", async ({ page }) => {
+Then("they can still be switched on in the settings", async ({ page }) => {
   await options(page);
   await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
   await toggle(page).click();
-  await done(page);
-  await expect(sheet(page)).toBeHidden();
   expect(await moving(page)).toBeGreaterThan(0);
 });
 
@@ -183,14 +173,13 @@ Then("the app is light until someone picks otherwise", async ({ page }) => {
   await expect(colors(page, "Light")).toBeChecked();
 });
 
-Then("picking Dark in Options changes the page at once", async ({ page }) => {
+Then("picking Dark in the settings changes the page at once", async ({ page }) => {
   await colors(page, "Dark").check();
   await expect.poll(() => corner(page)).toBeLessThan(150);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#231813");
 });
 
 Then("every game is dark too", async ({ page }) => {
-  await done(page);
   for (const address of PAGES) await step(page, `${nameOf(address)} is dark too`, async () => {
     await page.goto(address);
     await expect(page.locator(OURS[address]).first()).toBeVisible();

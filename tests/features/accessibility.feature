@@ -57,7 +57,7 @@ Feature: Everyone can use it
 
   Scenario: A sheet keeps the keyboard inside, and gives its place back
     Given it is an ordinary day in March, with light colors
-    When they open Options from the keyboard
+    When they open “How it works” from the keyboard
     Then the Tab key stays in the sheet
     And the Escape key closes it, and goes back to the button
 

@@ -539,13 +539,11 @@ Then("today's three stay in view on the way down", async ({ page }) => {
   await expect(page.locator("#today .one").first()).toBeInViewport();
 });
 
-Then("at the bottom, nothing covers Options", async ({ page }) => {
-  await goTo(page, page.locator("#options"));
+Then("at the bottom, nothing is covered", async ({ page }) => {
+  await goTo(page, page.locator("footer"));
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  const tabs = await page.locator("#tabs").boundingBox(), foot = await page.locator("footer").boundingBox();
+  const tabs = await page.locator("#places").boundingBox(), foot = await page.locator("footer").boundingBox();
   expect(foot.y + foot.height).toBeLessThanOrEqual(tabs.y);
-  await button(page, "Options").click();
-  await expect(sheet(page)).toBeVisible();
 });
 
 Then("they use the cards with tulips on the back", async ({ page }) => {

@@ -3,8 +3,7 @@ Feature: Updates and damaged saves
 
   Scenario: A new home page beside files saved before it
     Then the home page works with an older list of puzzles, that doesn't say which are warm-ups
-    And it works in an older page, without the places for the new parts
-    And it works with an older garden
+    And beside an older page, it asks for the new one
 
   @first-visit
   Scenario: Caught halfway through an update

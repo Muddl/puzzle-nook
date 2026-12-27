@@ -56,22 +56,6 @@
   }
   function flowers(n) { return n === 1 ? "1 flower" : n + " flowers"; }
 
-  // The last seven flowers, however long ago, for the home page. Nothing until the first one.
-  function fillTile(button) {
-    var all = planted(), bed = el("span", "bed"), words = el("span");
-    var days = Object.keys(all);
-    button.hidden = !days.length;
-    days.map(Number).sort(function (a, b) { return a - b; }).slice(-7).forEach(function (day) {
-      bed.appendChild(el("i")).innerHTML = flower(day, all[day]);
-    });
-    words.appendChild(el("b", "", "Your garden"));
-    words.appendChild(document.createTextNode(" "));
-    words.appendChild(el("span", "count", flowers(days.length)));
-    button.textContent = "";
-    button.appendChild(bed);
-    button.appendChild(words);
-  }
-
   // The whole hillside at the bottom of the home page: the last couple of dozen flowers, each staying where it grew.
   var SPOTS = 24;
   var seen = false, watch = null, fresh = null;
@@ -170,5 +154,5 @@
     return Object.keys(all).map(Number).sort(function (a, b) { return a - b; }).slice(-n).map(function (day) { return flower(day, all[day]); });
   }
 
-  window.garden = { last: last, fillTile: fillTile, fillMeadow: fillMeadow, months: months };
+  window.garden = { last: last, fillMeadow: fillMeadow, months: months };
 })();

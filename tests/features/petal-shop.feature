@@ -97,7 +97,7 @@ Feature: The Petal Shop
   Scenario: On a wide screen, today's three stops above the list at the bottom
     Given the screen is 1280 by 800
     Then today's three stay in view on the way down
-    And at the bottom, nothing covers Options
+    And at the bottom, nothing is covered
 
   Scenario: A card turns over, and is plain to see afterward
     Given they use the cards with tulips on the back

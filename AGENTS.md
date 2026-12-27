@@ -9,7 +9,7 @@ from the code.
 
 People who aren't technical, on their own phones and tablets. iPhones come first, then Android tablets. Keep it calm,
 with big buttons, short plain sentences and little scrolling. Don't add accounts, tracking, ads, or anything that needs
-a server. Never charge for anything. The one place money comes up is a line at the bottom of Options with a link to Wade's Ko-fi page.
+a server. Never charge for anything. The one place money comes up is a line at the bottom of More with a link to Wade's Ko-fi page.
 
 ## Before you change anything
 
@@ -28,10 +28,11 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
 | `holidays.js` | The other American holidays: dates, greetings, drawings, and what each game does for them |
-| `index.html`, `app.js` | The home page and its tabs, welcome, options and install steps |
+| `index.html`, `app.js` | The home page and its tabs, welcome, settings and install steps |
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
-| `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
+| `little.js` | The small card under today's three: a riddle, a fact or a "would you rather", in turn. It goes by the date, so everyone gets the same one, and a year of them is in the file. Facts are by month. Check a new one at a source. It earns nothing, on purpose |
+| `news.js` | The "What’s new" list under More. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also counts the time played (`time`), for the line on the home page. That line is all there is, on purpose: nothing about time comes up inside a game. It rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
@@ -59,7 +60,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
-| `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
+| `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from More. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by every game of ours but the cards, the jigsaw and Trim the Tree: saving, today's and extra puzzles, ones left from other days, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
@@ -73,9 +74,10 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
   its own list by the day's number, so adding or removing a puzzle changes every day, today too. Give a new one a `since` a few days ahead, and nobody’s three change partway through a day. `specialDays`, or a holiday, puts its puzzle in
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
-- **The home page has three tabs along the bottom.** Today has the three, a few of someone's own games and the garden. Games has all of their own, then every game of ours, or one kind
-  at a time with a line about each and a heart. More has the rest. Where there's room, on a tablet on its side or a computer, the games are beside today's three and there are two tabs.
-  Games on other websites are a kind of their own, which is where the word about ads is. Beside an older page or older styles (`--tabs` in `styles.css`), it's all one long page. The home page also
+- **The home page has four tabs along the bottom, and each thing is in one place.** Today has the three, the small card from `little.js` and the hill. Games has someone's own games first, then every other game, or one kind
+  at a time with a line about each and a heart. Games on other websites come last, after a word about ads. Garden has the hill again, with the Petal Shop under it, and the month's flowers. More has the settings, open on the page, and the rest.
+  There's only one hill in the page (`ground`), and `showTab` moves it. Where there's room, on a tablet on its side or a computer, the games are beside today's three and there are three tabs.
+  A page from before the four tabs starts again once. An older script beside the new page leaves it all one long page, since it looks for the tabs under another name. The home page also
   leaves today's three in `three`, so the note in a finished game can offer the next one.
 - **Your games** are the favorites in the order they were picked, then the ones played on the most days in the last month, eight in all. `daily.js` notes the day in `played` as a game opens, by
   `gameName`. Only the days before today put them in order, so nothing moves while someone is playing: a game that's new today joins the end.
@@ -139,7 +141,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 
 ## How the dark look works
 
-- Light, Dark or Same as phone, picked in Options and saved as `colors`. It starts light, even on a dark phone.
+- Light, Dark or Same as phone, picked under More and saved as `colors`. It starts light, even on a dark phone.
 - `dark.js` puts the class `dark` on the page, and `styles.css` gives each color name another value. So use the names, such as
   `var(--paper)`, and never a plain color. White words go on `--button` and `--good`, which stay deep in both looks.
 - Things a game is played with, such as cards and tiles, keep their light faces.
@@ -158,13 +160,13 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
   they used it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `little`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three`, `results`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
+  `letter`, `three`, `results`, `little`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
@@ -208,7 +210,7 @@ pull request. The commands are in the README.
   `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
 - **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
   dropped it or built our own.
-- **One optional tip link, and no more.** It's the last line in Options, for anyone who goes looking. Nothing depends on it: no pop-ups, no thank-you
+- **One optional tip link, and no more.** It's the last line under More, for anyone who goes looking. Nothing depends on it: no pop-ups, no thank-you
   for tapping it, nothing in the games, and never a tie to petals or the shop. A test checks that no other page mentions it.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.

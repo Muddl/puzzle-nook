@@ -1,16 +1,16 @@
-Feature: Options
+Feature: Settings
   The name, the little animations, and light or dark colors.
 
   Scenario: Changing the name
     Given they open the home page
-    Then the name can be changed in Options
+    Then the name can be changed in the settings
     And “How it works” is there to read again
 
   @tablet
   Scenario: A thank-you for whoever made it, only for those who look
     Given they open the home page
-    Then the last line in Options offers to buy Wade a coffee
-    And the coffee page opens on its own, with Options still there afterwards
+    Then the last line under More offers to buy Wade a coffee
+    And the coffee page opens on its own, with the app still there afterwards
     And no other page mentions it
 
   Scenario Outline: Animations in the <look>
@@ -18,7 +18,7 @@ Feature: Options
     And they open the home page
     Then snowflakes or petals drift by
     And they never get in the way of a tap
-    And one switch in Options stops everything
+    And one switch in the settings stops everything
     And it stays off next time
     And the animations can be turned back on
 
@@ -31,7 +31,7 @@ Feature: Options
     Given the phone asks for less motion
     And they open the home page
     Then animations start off
-    And they can still be switched on in Options
+    And they can still be switched on in the settings
 
   # Playwright's own switch for this darkens every page, so this starts a browser with Chrome's real setting, on a device in dark mode.
   @android
@@ -50,7 +50,7 @@ Feature: Options
     Given it is 7 PM on February 2, 2027
     And they open the home page
     Then the app is light until someone picks otherwise
-    And picking Dark in Options changes the page at once
+    And picking Dark in the settings changes the page at once
     And every game is dark too
     And Christmas has dark colors of its own
     And picking Light changes it back

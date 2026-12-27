@@ -9,7 +9,7 @@ Feature: Moving to another device
     Then every game is started on this one
     When they remember everything that's saved
     And they open the home page
-    Then Options has a way to move
+    Then More has a way to move
     And it says what will go along
     When they tap "Send a copy"
     Then Messages can keep the link whole

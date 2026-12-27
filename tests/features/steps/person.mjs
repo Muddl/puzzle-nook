@@ -157,9 +157,8 @@ When("they fly to California", async ({ person }) => {
 });
 When("they switch to dark colors", async ({ person }) => {
   await person.page.goto("./");
-  await goTo(person.page, person.page.locator("#options"));
-  await person.page.locator("#options").click();
-  await person.page.getByRole("dialog").getByRole("radio", { name: "Dark" }).check();
+  await goTo(person.page, person.page.locator("#settings"));
+  await person.page.getByRole("radio", { name: "Dark" }).check();
   await sit(person, person.game);
   await expect(person.page.locator("html")).toHaveClass(/\bdark\b/);
 });

@@ -19,7 +19,7 @@ Feature: Small phones, tablets and large text
     And they open the home page
     Then the words really are bigger
     And the home page fits
-    And Options fits, and the switch is clear of its words
+    And the settings fit, and the switch is clear of its words
     And a menu of puzzles fits
     And every game fits
     And the jigsaw pictures to choose from fit, two across

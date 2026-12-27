@@ -323,7 +323,7 @@ Then("the day after, that game is gone from the top but still in its menu", asyn
   await at(page, "2026-12-26T08:00:00-05:00");
   await page.goto("./");
   await expect(kept.pick).toBeHidden();
-  await openKind(page, "Other websites");
+  await openKind(page, "Christmas");
   await expect(listed(page).getByRole("link", { name: "Play Krillion Christmas" })).toBeVisible();
 });
 

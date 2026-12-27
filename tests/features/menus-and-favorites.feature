@@ -15,26 +15,26 @@ Feature: Finding a game, favorites and asking for a puzzle
     Given they open the home page
     When they look at the "Pictures and places" games
     Then only those are listed, each with a line about it and a heart
-    When they look at the "Other websites" games
+    When they look at the "Just for fun" games
     Then the name of the kind they picked is in sight
     When they look at the "All" games
-    Then every game of ours is back
+    Then every game is back
 
   @tablet
   Scenario: Putting a sheet away
     Given they open the home page
-    When they tap "Options"
+    When they tap "What’s new"
     Then “Done” puts it away
-    When they tap "Options"
+    When they tap "What’s new"
     Then pulling the menu down puts it away
-    When they tap "Options"
+    When they tap "What’s new"
     Then tapping outside the menu puts it away
 
   Scenario: The tabs along the bottom
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then it opens on Today, with nothing but today's three, the way to the games, and the garden
-    And Games and More are one tap away, and each says where they are
+    Then it opens on Today, with nothing but today's three, a little something and the hill
+    And the other tabs are one tap away, and each says where they are
     And a tab they come back to is where they left it, and a second tap goes to its top
 
   @tablet @android
@@ -42,7 +42,7 @@ Feature: Finding a game, favorites and asking for a puzzle
     Given it is 10 AM on February 2, 2027
     And the screen is 1280 by 800
     And they open the home page
-    Then today's three and the games are both in sight, and there are only two tabs
+    Then today's three and the games are both in sight, and the Games tab is not needed
 
   Scenario: The games they play most come first
     Given it is 10 AM on February 2, 2027
@@ -65,7 +65,7 @@ Feature: Finding a game, favorites and asking for a puzzle
   Scenario: Nobody's games yet
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then there's no row of their own, only the way to every game
+    Then there's no row of their own, only every game
 
   Scenario: Every game notes the days it's played
     Given it is 10 AM on February 2, 2027
@@ -91,7 +91,7 @@ Feature: Finding a game, favorites and asking for a puzzle
     And they open the home page
     Then tapping a heart saves the puzzle
     When they open the page again
-    Then the puzzle is the first of their games, and under Favorites
+    Then the puzzle is the first of their games, and only there
     And tapping the heart again removes it
 
   Scenario: Asking for a puzzle
@@ -107,26 +107,26 @@ Feature: Finding a game, favorites and asking for a puzzle
     Given it's an iPhone, in Chrome
     And they open the home page
     And the text message is kept instead of sent
-    And they tap "Options"
+    And they tap "Something not working?"
     Then the text says it's an iPhone in Chrome, and asks what happened
 
   Scenario: Something not working? on an Android tablet lets them pick how to send it
     Given it's an Android tablet, in Chrome, that can share
     And they open the home page
-    And they tap "Options"
+    And they tap "Something not working?"
     Then the words say it's Android in Chrome, and go wherever they pick
 
   @tablet
   Scenario: Favorites come first
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then the list stays under their finger as favorites come and go
+    Then the list stays still as favorites come and go
     And favorites are in the order they were picked
 
   Scenario: Other websites are listed once
     Given it is 10 AM on February 2, 2027
     And they open the home page
-    Then the other websites are together, kind by kind, with a word about ads first
+    Then the other websites are together at the end, with a word about ads, and only theirs are on top
 
   @tablet @android @first-visit @android-tablet
   Scenario: Asking for a puzzle without Messages

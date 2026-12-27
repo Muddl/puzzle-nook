@@ -1,4 +1,4 @@
-// Light or dark colors, as picked in Options. It runs before anything is drawn, so a dark page never flashes light first.
+// Light or dark colors, as picked under More. It runs before anything is drawn, so a dark page never flashes light first.
 window.wearColors = function () {
   "use strict";
   var page = document.documentElement, choice = null;

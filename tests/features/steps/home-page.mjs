@@ -69,7 +69,7 @@ Then("each of our games is there once, and no other website is", async ({ page, 
   kept.icon = (name) => kept.shelf.getByRole("link", { name, exact: true });
   await goTo(page, kept.shelf);
   const wanted = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url).sort());
-  expect((await kept.shelf.getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href").replace("./", "")))).sort()).toEqual(wanted);
+  expect((await kept.shelf.locator(".icon:not(:has(.elsewhere))").evaluateAll((all) => all.map((a) => a.getAttribute("href").replace("./", "")))).sort()).toEqual(wanted);
 });
 
 Then("one tap opens a game", async ({ page, kept }) => {
@@ -94,10 +94,11 @@ Then("the check mark is gone the next day", async ({ page, kept }) => {
   await expect(kept.shelf.locator(".got")).toHaveCount(0);
 });
 
-Then("the games on other websites are together in a menu of their own", async ({ page }) => {
-  await openKind(page, "Other websites");
+Then("the games on other websites are together, after ours", async ({ page }) => {
+  await openKind(page, "All");
   const count = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && /^http/.test(p.url)).length);
-  await expect(listed(page).locator(".site")).toHaveCount(count);
+  await expect(listed(page).locator(":scope > ul").last().locator(".elsewhere")).toHaveCount(count);
+  await expect(listed(page).locator(":scope > ul").first().locator(".elsewhere")).toHaveCount(0);
 });
 
 Then("there are three each day for three weeks", async ({ page, kept }) => {
@@ -136,8 +137,8 @@ Then("today's three stay in view while the list goes by", async ({ page }) => {
 });
 
 Then("menus open in the middle of the screen", async ({ page }) => {
-  await goTo(page, page.locator("#options"));
-  await page.locator("#options").click();
+  await goTo(page, page.locator("#news"));
+  await page.locator("#news").click();
   await page.waitForTimeout(450);
   const box = await sheet(page).boundingBox();
   expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(10);
@@ -157,15 +158,15 @@ Then("the same games are in sight after playing one", async ({ page, kept }) => 
   await kept.link.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 150));
   kept.place = () => page.evaluate(() => Math.round(scrollY));
-  // Where the game is on the screen, not how far down the page. Our letters are shorter than the ones shown until they arrive,
-  // so the page above gets shorter, and the browser changes the number to keep the same games in sight.
-  kept.seen = () => page.locator('a[href*="sudoku.html"]').last().evaluate((a) => Math.round(a.getBoundingClientRect().top));
+  // Where the rest of the games are on the screen, not how far down the page. The one that was played has joined their own, at the top,
+  // and our letters are shorter than the ones shown until they arrive, so the page above changes.
+  kept.seen = () => page.locator('#every a[href$="/trivia.html"]').evaluate((a) => Math.round(a.getBoundingClientRect().top));
   expect(await kept.place()).toBeGreaterThan(100);
   kept.before = await kept.seen();
   await follow(page, kept.link);
   await follow(page, page.getByRole("link", { name: "All puzzles" }));
   await expect.poll(async () => Math.abs(await kept.seen() - kept.before)).toBeLessThan(110);
-  await expect(page.locator('a[href*="sudoku.html"]').last()).toBeInViewport();
+  await expect(page.locator('#every a[href$="/trivia.html"]')).toBeInViewport();
 });
 
 Then("a new day starts at the top", async ({ page, kept }) => {
@@ -211,7 +212,7 @@ Then("it shows a friendly message, not a blank page", async ({ page }) => {
 
 Then("a dot shows that something was added", async ({ page, kept }) => {
   kept.open = page.locator("#news");
-  await expect(page.locator("#tabs")).toHaveClass(/news/);
+  await expect(page.locator("#places")).toHaveClass(/news/);
   kept.dotted = () => kept.open.evaluate((b) => b.classList.contains("unseen"));
   await expect(await kept.dotted()).toBe(true);
 });
@@ -242,7 +243,7 @@ Then("the list says what, newest first, with a way to try it", async ({ page }) 
 
 Then("the dot goes away once it's been read, and stays away", async ({ page, kept }) => {
   await done(page);
-  await expect(page.locator("#tabs")).not.toHaveClass(/news/);
+  await expect(page.locator("#places")).not.toHaveClass(/news/);
   expect(await kept.dotted()).toBe(false);
   await page.reload();
   expect(await kept.dotted()).toBe(false);

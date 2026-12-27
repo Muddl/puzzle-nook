@@ -60,9 +60,8 @@ Then("the home page fits", async ({ page }) => {
   await expect(await sticksOut(page)).toEqual([]);
 });
 
-Then("Options fits, and the switch is clear of its words", async ({ page }) => {
-  await goTo(page, page.locator("#options"));
-  await page.locator("#options").click();
+Then("the settings fit, and the switch is clear of its words", async ({ page }) => {
+  await goTo(page, page.locator("#settings"));
   await settled(page);
   expect(await sticksOut(page)).toEqual([]);
   expect(await page.locator(".toggle").evaluateAll((all) => all.every((toggle) => {
@@ -71,7 +70,8 @@ Then("Options fits, and the switch is clear of its words", async ({ page }) => {
     const box = words.getBoundingClientRect();
     return box.right <= knob.left || box.bottom <= knob.top;
   }))).toBe(true);
-  await done(page);
+  await goTo(page, page.locator("#months"));
+  expect(await sticksOut(page)).toEqual([]);
 });
 
 Then("a menu of puzzles fits", async ({ page }) => {

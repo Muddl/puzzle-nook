@@ -1,10 +1,15 @@
 // What's new, newest day first, as the footer's "What's new" shows it. Only things people can see or play, in plain words.
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
+  { day: "2027-01-02", changes: [
+    { picture: "question", title: "A little something", words: "Under today’s three there’s a small card now. One day it’s a riddle, the next something to know, then a “would you rather” to ask someone." },
+    { picture: "petal", title: "The garden has its own page", words: "Garden is along the bottom now, with your flowers, the month and the Petal Shop all together." },
+    { picture: "heart", title: "Everything in one place", words: "Games starts with the ones you play most, then all the rest. Your settings are open under More, with nothing to look for." }
+  ] },
   { day: "2026-12-27", changes: [
     { picture: "envelope", title: "Play the one they sent", words: "When someone shares how a game went, their link opens the same puzzle, even days later. Finish it to see how they did." },
-    { picture: "heart", title: "Your games come first", words: "Today, Games and More are along the bottom now. The games you play most are at the top of Games, and a few wait under today’s three." },
-    { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today. You can turn it off in Options." },
+    { picture: "heart", title: "Your games come first", words: "Today, Games and More are along the bottom now. The games you play most are at the top of Games." },
+    { picture: "calendar", title: "Time flies", words: "The home page shows how long you’ve played today. You can turn it off under More." },
     { picture: "calendar", title: "Share your three", words: "Finish today’s three and send how all of them went in one message. Everyone gets the same three, so you can compare." },
     { picture: "calendar", title: "Puzzles that wait", words: "Leave one half done and it’s still there the next day, even past midnight. Today’s is one tap away, and yesterday’s flower still grows." },
     { picture: "bee", title: "Spelling Bee", words: "Asked for by one of you. Make words from seven letters, on the New York Times website. The first few are free, then it asks for a subscription. It’s under Games, with the other websites." },
@@ -16,7 +21,7 @@ window.NEWS = [
   { day: "2026-12-25", changes: [
     { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." },
     { picture: "moon", title: "A livelier garden", words: "Pinwheels turn, bees hover and lamps glow. In dark colors, a moon comes up over the hill." },
-    { picture: "beds", title: "Small celebrations", words: "Petals open out when you find a word, a pair or a hiding place, and your garden grows as you reach it. The switch for animations is in Options." },
+    { picture: "beds", title: "Small celebrations", words: "Petals open out when you find a word, a pair or a hiding place, and your garden grows as you reach it. The switch for animations is under More." },
     { picture: "mystery", title: "Meet the neighbors", words: "Everyone in Cozy Mystery has a face now. An owl listens in on Trivia, and the crossword, word search, sayings and map have more color too.", url: "mystery.html" },
     { picture: "wreath", title: "Prettier endings", words: "A butterfly visits a finished flower bed, a needle hems the quilt, and the wreath flowers as you find its words.", url: "wreath.html" }
   ] },
@@ -28,7 +33,7 @@ window.NEWS = [
     { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s with the other websites until January 6." },
     { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },
-    { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s in Options." },
+    { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s under More." },
     { picture: "twins", title: "Picture Pairs", words: "Turn over two cards at a time and find the ones that match.", url: "pairs.html" },
     { picture: "gingerbread", title: "Gingerbread House", words: "Cover it in candy and icing, light the windows, and send the picture.", url: "decorate.html?scene=house" },
     { picture: "tree", title: "Trim the Tree", words: "Hang what you like, light it up, and send the picture. In January it’s a snowman, then a cake, with an egg at Easter and a pumpkin at Halloween.", url: "decorate.html" },
@@ -40,7 +45,7 @@ window.NEWS = [
     { picture: "beds", title: "Flowers you can move", words: "In Flower Beds, slide a flower to another square, and your dots come back when it leaves.", url: "flower-beds.html" },
     { picture: "calendar", title: "One after another", words: "When you finish a puzzle, there’s another kind to try, one tap away." },
     { picture: "door", title: "No surprises", words: "Today’s puzzle is always one of our own now. Games on other websites have their own place in the menus." },
-    { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
+    { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark under More, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings, jigsaws, word games, trivia and confetti." },
     { picture: "jigsaw", title: "Ten new jigsaws", words: "A snowy cabin, a carousel, umbrellas in the rain, an apple orchard, a steam train, the beach, frogs on a pond and more.", url: "jigsaw.html" },
     { picture: "question", title: "More of everything", words: "Hundreds of new trivia questions, places to pin and crossword words join in the day after Christmas." },
