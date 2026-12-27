@@ -76,13 +76,10 @@
   var SPOTS = 24;
   var seen = false, watch = null, fresh = null;
   function fillMeadow(button) {
-    var all = planted(), days = Object.keys(all).map(Number).sort(function (a, b) { return a - b; }), taken = {}, sign = el("span", "sign");
+    var all = planted(), days = Object.keys(all).map(Number).sort(function (a, b) { return a - b; }), taken = {};
     button.hidden = false;
     button.textContent = "";
-    sign.appendChild(el("b", "", "Your garden"));
-    sign.appendChild(document.createTextNode(" "));
-    sign.appendChild(el("span", "count", days.length ? flowers(days.length) : "Finish a puzzle, and a flower grows"));
-    button.appendChild(sign);
+    button.setAttribute("aria-label", "Your garden, " + (days.length ? flowers(days.length) : "ready for its first flower"));
     fresh = null;
     // What's out from the shop stands behind the flowers.
     (window.SHOP ? window.SHOP.places(window.SHOP.out("garden")) : []).forEach(function (one) {

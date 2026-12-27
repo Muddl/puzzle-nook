@@ -111,14 +111,12 @@
     showPetals();
   }
   function showGarden() {
-    var spot = $("garden");
-    if (!spot || !window.garden) return;
-    // The page or garden.js can be a copy saved before the garden moved to the hillside.
-    (spot.className === "meadow" && window.garden.fillMeadow || window.garden.fillTile)(spot);
+    if (!window.garden) return;
+    window.garden.fillMeadow($("garden"));
+    $("months").textContent = "";
+    $("months").appendChild(window.garden.months(dayNumber(new Date())));
   }
-  if ($("garden")) $("garden").addEventListener("click", function () {
-    openSheet("Your garden", [window.garden.months(dayNumber(new Date()))]);
-  });
+  $("garden").addEventListener("click", function () { if (tab === "today") goTab("garden"); }); // the tab does the same
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
@@ -218,6 +216,7 @@
     if (wish) part = wish.length > 16 ? wish : wish.replace(" ", "\u00a0");
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
     $("greeting").textContent = part + (app.name ? ", " + app.name : "");
+    $("date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     if ($("occasion")) {
       $("occasion").hidden = !holiday || !holiday.today || !!wish;
       $("occasion").textContent = holiday ? "Today is " + holiday.name : "";
@@ -413,7 +412,7 @@
       if (at < 0) favorites.push(p.name); else favorites.splice(at, 1);
       save("favorites", favorites);
       heart.setAttribute("aria-pressed", String(at < 0));
-      showYours(true);
+      showYours();
     });
     [pictureOf(p), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
@@ -423,15 +422,6 @@
     var list = el("ul");
     items.forEach(function (p) { list.appendChild(row(p)); });
     return list;
-  }
-  // The ones on other websites, in a menu of their own, kind by kind.
-  function websites(items) {
-    var out = [el("p", "hint", "These open on other websites, which may show ads. If one ever asks you to pay or sign up, just come back and pick another.")];
-    groups.forEach(function (g) {
-      var some = items.filter(function (p) { return p.group === g; });
-      if (some.length) out.push(el("h3", "away", g), rows(some));
-    });
-    return out;
   }
   // Other websites can't open without a signal, but everything of ours can.
   function showOffline() {
@@ -483,42 +473,16 @@
     most.sort(function (a, b) { return b.many - a.many || b.last - a.last || a.at - b.at; });
     return hearts.concat(most.slice(0, Math.max(0, ROOM - hearts.length)).map(function (one) { return one.puzzle; }));
   }
-  // They're in two places: a few under today's three, and all of them at the top of Games.
-  function showYours(tapped) {
-    var items = yours(), all = $("yours"), few = $("mine"), list = $("every"), was = list && list.getBoundingClientRect().top, page = document.documentElement;
-    if (all) {
-      all.hidden = !items.length;
-      icons(all.querySelector(".icons"), items);
-      $("every-label").hidden = !items.length; // on its own it would only say "Games" twice
-      // What's below stays where it was, under the finger that tapped a heart. Chrome would see to it too, a moment later, and Safari wouldn't.
-      if (tapped) {
-        var along = $("kinds").scrollLeft;
-        showKinds(); // "Favorites" comes with the first heart, and goes with the last
-        $("kinds").scrollLeft = along;
-        page.style.overflowAnchor = "none";
-        scrollBy(0, list.getBoundingClientRect().top - was);
-        // A short list on a tall screen leaves the page nowhere to go, so it gets the room.
-        if (list.getBoundingClientRect().top - was > 1) {
-          list.style.minHeight = innerHeight + "px";
-          scrollBy(0, list.getBoundingClientRect().top - was);
-        }
-        requestAnimationFrame(function () { requestAnimationFrame(function () { page.style.overflowAnchor = ""; }); });
-      }
-    }
-    if (few) {
-      few.querySelector("section").hidden = !items.length;
-      icons(few.querySelector(".icons"), items.slice(0, 4));
-    }
+  function showYours() {
+    var items = yours();
+    $("mine").hidden = !items.length;
+    icons($("mine").querySelector(".icons"), items);
   }
 
-  // ---- Every game: all of ours to begin with, or one kind at a time, with a line about each and a heart. ----
-  var LIKED = "Favorites", AWAY = "Other websites", SHORT = { "Pictures and places": "Pictures", "Just for fun": "Fun" };
+  // ---- Every game: all of them to begin with, or one kind at a time, with a line about each and a heart. ----
+  var SHORT = { "Pictures and places": "Pictures", "Just for fun": "Fun" };
   var kind = ""; // the kind that's showing, or "" for all of them
-  function kinds() {
-    var out = favorites().length || kind === LIKED ? [LIKED] : [];
-    groups.forEach(function (g) { if (puzzles.some(function (p) { return p.group === g && !website(p); })) out.push(g); });
-    return out.concat(puzzles.some(website) ? AWAY : []);
-  }
+  function kinds() { return groups.filter(function (g) { return puzzles.some(function (p) { return p.group === g; }); }); }
   function showKinds() {
     var box = $("kinds"), all = kinds();
     if (all.indexOf(kind) < 0) kind = "";
@@ -545,47 +509,46 @@
     if (box.scrollTo) box.scrollTo({ left: to, behavior: still() ? "auto" : "smooth" }); else box.scrollLeft = to;
   }
   function showEvery(fresh) {
-    var box = $("every"), ours = puzzles.filter(function (p) { return !website(p); });
-    if (!box) return;
-    box.textContent = box.style.minHeight = "";
-    if (!kind) {
-      box.appendChild(el("ul", "icons"));
-      icons(box.lastChild, ours);
-    } else (kind === LIKED ? [rows(favorites())] : kind === AWAY ? websites(puzzles.filter(website)) : [rows(ours.filter(function (p) { return p.group === kind; }))])
-      .forEach(function (part) { box.appendChild(part); });
+    var box = $("every"), some = puzzles.filter(function (p) { return !kind || p.group === kind; }), away = some.filter(website);
+    function list(items) {
+      if (kind) return rows(items);
+      var ul = el("ul", "icons");
+      icons(ul, items);
+      return ul;
+    }
+    box.textContent = "";
+    box.appendChild(list(some.filter(function (p) { return !website(p); })));
+    if (away.length) {
+      box.appendChild(el("h3", "", "On other websites"));
+      box.appendChild(el("p", "away-about", "These may show ads. If one asks you to pay or sign up, just come back and pick another."));
+      box.appendChild(list(away));
+    }
     box.classList.toggle("sheet-body", !!kind); // its rows look like the ones in a sheet
     box.classList.remove("fresh");
     if (fresh) { void box.offsetWidth; box.classList.add("fresh"); }
   }
   function showGames() {
-    var shelf = $("shelf");
-    if (!shelf) { // a copy of the page saved before an update
-      if (!$("tiles")) return;
-      shelf = el("div", "shelf");
-      shelf.id = "shelf";
-      $("tiles").parentNode.insertBefore(shelf, $("tiles"));
-    }
-    if (!$("every")) shelf.innerHTML = '<section id="yours" hidden><h3>Your games</h3><ul class="icons"></ul></section><h3 id="every-label">Every game</h3>' +
-      '<div id="kinds" class="kinds" role="group" aria-label="Kinds of games"></div><div id="every" class="every"></div>';
     showKinds();
     showEvery();
     showYours();
   }
 
-  // ---- The tabs along the bottom: Today, Games and More. ----
-  // Beside an older page or older styles there are none, and everything is on one long page.
-  var tabs = $("tabs"), tab = "today", places = {};
+  // ---- The tabs along the bottom: Today, Games, Garden and More. ----
+  var TABS = { today: "", games: ".pick", garden: ".garden-page", more: ".more-things" };
+  var tabs = $("tabs"), tab = "today", places = {}, foot = $("ground").parentNode, after = $("ground").nextSibling;
   function showTab(which) {
-    tab = which === "games" || which === "more" ? which : "today";
-    ["today", "games", "more"].forEach(function (t) {
+    tab = which in TABS ? which : "today";
+    Object.keys(TABS).forEach(function (t) {
       document.documentElement.classList.toggle("tab-" + t, t === tab);
       var b = tabs.querySelector('[data-tab="' + t + '"]');
       if (t === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       // To a screen reader, its name is the title of the page while the greeting is out of sight, and what's under it moves up too.
-      if (t !== "today") document.querySelectorAll(t === "games" ? ".pick h2, .pick h3" : ".more-things h2, .more-things h3").forEach(function (h) {
+      if (TABS[t]) document.querySelectorAll(TABS[t] + " h2, " + TABS[t] + " h3").forEach(function (h) {
         if (t === tab) h.setAttribute("aria-level", h.tagName === "H2" ? "1" : "2"); else h.removeAttribute("aria-level");
       });
     });
+    // There's one hill. It's the foot of Today, and the view in the garden.
+    if (tab === "garden") $("view").appendChild($("ground")); else if ($("ground").parentNode !== foot) foot.insertBefore($("ground"), after);
   }
   function goTab(name) {
     var again = name === tab;
@@ -602,11 +565,6 @@
       var b = e.target.closest("button");
       if (b) goTab(b.getAttribute("data-tab"));
     });
-    $("all-games").addEventListener("click", function () {
-      goTab("games");
-      scrollTo(0, 0);
-      tabs.querySelector("[aria-current]").focus({ preventScroll: true }); // this button has gone from sight
-    });
   }
 
   function showTiles() {
@@ -615,25 +573,14 @@
     box.textContent = "";
     box.appendChild(letterTile());
     box.appendChild(askTile());
-    if (window.SHOP) box.appendChild(shopTile());
-    showPetals();
   }
 
-  // To the shop, with how many petals there are to spend. What's out from it goes on the page.
-  function shopTile() {
-    var a = el("a", "tile"), words = el("span");
-    a.id = "shop";
-    a.href = "shop.html";
-    words.appendChild(el("b", "", "Petal Shop"));
-    words.appendChild(el("span", "count"));
-    a.appendChild(window.drawPicture("petal"));
-    a.appendChild(words);
-    return a;
-  }
+  $("shop").insertBefore(window.drawPicture("petal"), $("shop").firstChild);
   function showPetals() {
     var spot = $("shop"), many = window.SHOP && window.SHOP.balance();
     if (window.SHOP) window.SHOP.paint(document.querySelector(".arch"), window.SHOP.out("rainbow")[0]);
-    if (spot) spot.querySelector(".count").textContent = many ? window.SHOP.count(many) + " to spend" : "Finish a puzzle to earn petals";
+    spot.hidden = !window.SHOP;
+    if (window.SHOP) spot.querySelector(".meta").textContent = many ? window.SHOP.count(many) + " to spend" : "Finish a puzzle to earn petals";
   }
 
   // ---- Someone's pick for the whole family, from pick.js. Nothing shows when there's none for today. ----
@@ -805,9 +752,8 @@
     b.type = "button";
     b.addEventListener("click", function () {
       closeSheet();
-      if (document.documentElement.classList.contains("tabbed")) goTab("games");
-      pickKind(LIKED);
-      $("kinds").scrollIntoView();
+      goTab("today");
+      $("mine").scrollIntoView();
     });
     return b;
   }
@@ -864,6 +810,7 @@
   // ---- The welcome: a name for this device, then how it works ----
   function setName(name) {
     app.name = name.trim();
+    if (document.activeElement !== $("your-name")) $("your-name").value = app.name;
     save("name", app.name);
     showToday();
   }
@@ -905,7 +852,7 @@
   function showHowTo(ending) {
     var list = el("ul", "how");
     [[threeFor(new Date())[0].puzzle.picture, "Three for today", "A warm-up, a thinker and a wind-down wait at the top, with new ones every day."],
-     [(app.groupPictures || {})[groups[0]], "Or choose your own", (tabs && tabs.children[1].offsetWidth ? "Tap “Games” at the bottom to see them all." : "They’re all on the same page.") + " The ones you play most come first, and so do any you give a heart."],
+     [(app.groupPictures || {})[groups[0]], "Or choose your own", (tabs && tabs.children[1].offsetWidth ? "Tap “Games” at the bottom to see them all." : "They’re all on the same page.") + " The ones you play most wait under today’s three, and so do any you give a heart."],
      ["door", "Coming back", "Some puzzles say “Opens” and the name of another website. Just close it, and you’re back here."]
     ].forEach(function (note) {
       var li = el("li"), words = el("span");
@@ -966,38 +913,26 @@
       setTimeout(function () { page.classList.remove("changing"); }, 500);
     });
   }
-  function showOptions() {
-    var form = el("form", "ask"), field = nameField("Your name"), box = field.querySelector("input");
-    box.addEventListener("input", function () { setName(box.value); });
-    form.addEventListener("submit", function (e) { e.preventDefault(); box.blur(); });
+  function showSettings() {
+    var box = $("settings"), form = el("form", "ask"), field = nameField("Your name"), name = field.querySelector("input");
+    name.id = field.querySelector("label").htmlFor = "your-name"; // the welcome has one too
+    name.addEventListener("input", function () { setName(name.value); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); name.blur(); });
     form.appendChild(field);
-
-    var toggle = onOff("Little animations", !still(), function (on) {
+    box.appendChild(form);
+    box.appendChild(colorChoice());
+    box.appendChild(onOff("Little animations", !still(), function (on) {
       document.documentElement.classList.toggle("still", !on);
       save("animations", on);
-    });
-    var time = window.playtime ? [onOff("Time played today", load("timeShown", true), function (on) { // from look.js
+    }));
+    if (window.playtime) box.appendChild(onOff("Time played today", load("timeShown", true), function (on) { // from look.js
       save("timeShown", on);
       window.playtime.show();
-    })] : [];
-
-    var how = el("button", "quiet", "How it works");
-    how.type = "button";
-    how.addEventListener("click", function () { showHowTo("Got it"); });
-    var move = el("a", "quiet", "Move to another device");
-    move.href = "move.html";
-    var broken = el("button", "quiet", "Something not working?");
-    broken.type = "button";
-    broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
-    // A thank-you for anyone who wants to. It stays the last line here, and nothing else in the app mentions it.
-    var thanks = el("p", "thanks", "Enjoying Puzzle Nook? You can "), coffee = el("a", "", "buy Wade a coffee");
-    coffee.href = "https://ko-fi.com/muddl";
-    coffee.target = "_blank";
-    coffee.rel = "noopener";
-    thanks.append(coffee, " on Ko-fi.");
-    openSheet("Options", [form, colorChoice(), toggle].concat(time, [how, move, broken, thanks]));
+    }));
   }
-  if ($("options")) $("options").addEventListener("click", showOptions);
+  showSettings();
+  $("how").addEventListener("click", function () { showHowTo("Got it"); });
+  $("broken").addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", this.parentNode); });
 
   // ---- What's new ----
   // A dot shows when something was added since this person last looked. Someone brand new hasn't missed anything.
@@ -1201,9 +1136,8 @@
 
   // Coming back from a puzzle opens the page where it was left. A new day, or opening the app afresh, starts at the top.
   // It's kept for this visit only, and some browsers don't allow even that.
-  function kindsTop() { return $("kinds") ? $("kinds").getBoundingClientRect().top : 0; }
   addEventListener("pagehide", function () {
-    try { sessionStorage.setItem("place", JSON.stringify([new Date().toDateString(), scrollY, tab, kind, kindsTop()])); } catch (e) {}
+    try { sessionStorage.setItem("place", JSON.stringify([new Date().toDateString(), scrollY, tab, kind])); } catch (e) {}
   });
   try {
     var place = JSON.parse(sessionStorage.getItem("place"));
@@ -1212,12 +1146,10 @@
       var top = Number(place[1]) || 0, moved = false;
       if (document.documentElement.classList.contains("tabbed")) showTab(place[2]);
       if (place[3] && kinds().indexOf(place[3]) >= 0) pickKind(place[3]);
-      // The game that was played may have joined their own at the top, with a row more. The list below goes back where it was on the screen.
-      var spot = function () { return top && place[4] < innerHeight / 2 && $("kinds").offsetParent ? kindsTop() + scrollY - place[4] : top; };
-      scrollTo(0, spot());
+      scrollTo(0, top);
       // The page changes height a little as its letters arrive, so go there once more, unless they've moved it since.
       ["touchstart", "wheel", "keydown"].forEach(function (how) { addEventListener(how, function () { moved = true; }, { passive: true, once: true }); });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!moved) scrollTo(0, spot()); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!moved) scrollTo(0, top); });
     }
   } catch (e) {}
 })();
