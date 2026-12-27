@@ -46,7 +46,7 @@ final class InstallTests: Phone {
       waitForExpectations(timeout: 120)
       share.tap()
       if add(from: browser, name: name, picture: name) { return }
-      print("STEP the iPhone's own sheet came up empty, try \(go)") // the simulator does this now and then
+      print("STEP the iPhone's own sheet came up empty or not at all, try \(go)") // the simulator does this now and then
     }
     lost(browser, "No Add button in five tries")
   }
@@ -61,6 +61,7 @@ final class InstallTests: Phone {
     }
     for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
     sleep(2)
+    guard find(app, ["Add to Home Screen"], wait: 10) != nil else { return false } // now and then the list doesn't open at all, so ask for it again
     tap(app, "Add to Home Screen")
     let until = Date().addingTimeInterval(30)
     while find(app, ["Add"], wait: 2, enabled: true) == nil { // it stays gray on an empty sheet, which may then close by itself
