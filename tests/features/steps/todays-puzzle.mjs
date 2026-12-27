@@ -295,7 +295,7 @@ Then("they are playing the {}", async ({ page, kept }, value) => {
         await page.locator("#board button").first().focus();
         for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
       }, "#board button[style*='left: 7%']"],
-      ["calendar.html", "New date", "Today’s date", (page) => button(page, "Hint").click(), "#board .squares svg"],
+      ["calendar.html", "New date", "Today’s date", (page) => button(page, "Hint").click(), "#board svg[data-down]"],
       ["mystery.html", "New mystery", "Today’s mystery", (page) => page.locator("#board button").first().click(), "#board .no"],
       ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
       ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],

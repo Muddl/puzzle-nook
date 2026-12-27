@@ -183,3 +183,10 @@ Feature: Small movements
     Given it is 12 PM on February 3, 2027
     And they open Untangle
     Then a string hums when it comes free, and no other string does
+
+  Scenario: Drawings burned into Calendar Blocks get their colors at the end
+    Given they open Calendar Blocks
+    Then a sprig and a tulip are burned into the wood, with no color yet
+    When hints fit every block
+    Then the sprig and the tulip are in color
+    And the season's drawing goes by the month of the date
