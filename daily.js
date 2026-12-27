@@ -227,14 +227,6 @@
       words.appendChild(got);
       words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
     }
-    var pause = window.playtime && window.playtime.pause(); // from look.js, after a long sitting
-    if (pause) {
-      var rest = document.createElement("span");
-      rest.className = "earned";
-      rest.textContent = pause;
-      words.appendChild(rest);
-      words.classList.add("earning");
-    }
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";

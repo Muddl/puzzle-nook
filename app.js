@@ -825,8 +825,8 @@
       document.documentElement.classList.toggle("still", !on);
       save("animations", on);
     });
-    var time = window.playtime ? [onOff("Time played and breaks", load("breaks", true), function (on) { // from look.js
-      save("breaks", on);
+    var time = window.playtime ? [onOff("Time played today", load("timeShown", true), function (on) { // from look.js
+      save("timeShown", on);
       window.playtime.show();
     })] : [];
 
