@@ -103,6 +103,15 @@ Then("every page is still the old one", async ({ kept }) => expect(kept.looks.fl
 // They open a page, and while it's on the screen the phone changes over. The next page is the first from the other release.
 // No page may load during the change: with Playwright attached, Chromium then sometimes never finishes it, whatever the worker does.
 // That was 25 of 150 changes, and none of 223 in the same browser without Playwright.
+// Now and then the old worker doesn't step aside until it has had nothing to do for 30 seconds, when Chromium stops it (8 of 549 changes).
+// With Playwright attached it's never stopped, so the new one would wait for good. rest() stops it, as a phone would.
+async function rest(page) {
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  const tools = await page.context().newCDPSession(page);
+  await tools.send("ServiceWorker.enable");
+  await tools.send("ServiceWorker.stopAllWorkers");
+  await tools.detach();
+}
 async function becomes(page, kept, name) {
   const [, wanted] = /^var RELEASE = "(\w+)"/m.exec(readFileSync(join(kept.folder, name, "sw.js"), "utf8"));
   await expect(async () => {
@@ -110,7 +119,7 @@ async function becomes(page, kept, name) {
     await expect.poll(() => page.evaluate(async () => {
       const worker = (await navigator.serviceWorker.getRegistration()).active;
       return worker.state === "activated" && worker === navigator.serviceWorker.controller && (await caches.keys()).join();
-    }), { timeout: 15_000 }).toBe(wanted);
+    }), { timeout: 15_000 }).toBe(wanted).catch(async (error) => { await rest(page); throw error; });
   }).toPass();
   expect(await look(page, kept.own.address)).toEqual([name, name, name]);
 }
