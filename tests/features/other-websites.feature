@@ -15,7 +15,7 @@ Feature: Games on other websites
   @tablet
   Scenario: A game that's only partly free says so before it's opened
     Given they open the home page
-    Then every game that ends in a subscription says so in its menu
+    Then every game that ends in a subscription says so in its menu, with a lock, and no other game has one
 
   @tablet
   Scenario: Going to an outside game and back
