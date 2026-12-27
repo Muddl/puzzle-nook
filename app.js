@@ -739,7 +739,7 @@
     if (old) arch.removeChild(old);
     document.documentElement.classList.toggle("holiday", !!window.holiday && !christmas);
     if (!window.holiday || christmas || !window.holidayArt) return;
-    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><circle cx="180" cy="150" r="88" fill="url(#hearth)"/><g transform="translate(137 98) scale(1.8)">' + window.holidayArt(window.holiday.art[0]) + "</g></g>");
+    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><circle cx="180" cy="150" r="88" fill="url(#hearth)"/><g transform="translate(137 98) scale(1.8)"><g class="a-' + window.holiday.art[0] + '">' + window.holidayArt(window.holiday.art[0]) + "</g></g></g>"); // how each one moves is in styles.css
   }
 
   // ---- The welcome: a name for this device, then how it works ----
@@ -860,7 +860,13 @@
     var broken = el("button", "quiet", "Something not working?");
     broken.type = "button";
     broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
-    openSheet("Options", [form, colorChoice(), toggle, how, move, broken]);
+    // A thank-you for anyone who wants to. It stays the last line here, and nothing else in the app mentions it.
+    var thanks = el("p", "thanks", "Enjoying Puzzle Nook? You can "), coffee = el("a", "", "buy Wade a coffee");
+    coffee.href = "https://ko-fi.com/muddl";
+    coffee.target = "_blank";
+    coffee.rel = "noopener";
+    thanks.append(coffee, " on Ko-fi.");
+    openSheet("Options", [form, colorChoice(), toggle, how, move, broken, thanks]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

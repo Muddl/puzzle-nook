@@ -5,7 +5,8 @@ window.NEWS = [
     { picture: "calendar", title: "Puzzles that wait", words: "Leave one half done and it’s still there the next day, even past midnight. Today’s is one tap away, and yesterday’s flower still grows." },
     { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" },
     { picture: "question", title: "Quieter games", words: "Once you’ve finished a game, its page leaves out how it goes, so there’s more room to play. How to play still has it." },
-    { picture: "heart", title: "Favorites first", words: "Tap the name of any kind of puzzle, then a heart, and that game waits in a row of its own at the top." }
+    { picture: "heart", title: "Favorites first", words: "Tap the name of any kind of puzzle, then a heart, and that game waits in a row of its own at the top." },
+    { picture: "cards", title: "Tall stacks are easier to read", words: "In the card games, every number and suit now shows whole, however long a column gets." }
   ] },
   { day: "2026-12-25", changes: [
     { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." },

@@ -102,7 +102,7 @@ jobs:
           path: phone/
           retention-days: 30
 
-  # Moving to another device. What these can't show is in the README.
+  # Moving to another device. What these can't show is in docs/upkeep.md.
   moving-iphone:
     name: Moving, on an iPhone simulator
     runs-on: macos-15 # GitHub seldom has a macos-26 free, and this one has the same Xcode

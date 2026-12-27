@@ -515,6 +515,70 @@ Then("in every card game, Undo and Hint are on the screen", async ({ page, kept 
   }
 });
 
+Then("in the longest columns of each card game, no number or suit is cut off", async ({ page }) => {
+  const run = [51, 46, 43, 38, 35, 30, 27, 22, 19, 14, 11, 6], rest = Array.from({ length: 52 }, (_, c) => c).filter((c) => !run.includes(c));
+  const deal = (cards, columns) => Array.from({ length: columns }, (_, i) => cards.filter((_, at) => at % columns === i));
+  const none = [0, 0, 0, 0];
+  const games = { // each with one column about as long as they get
+    solitaire: { homes: none, stock: rest.slice(6), waste: [], down: [6, 0, 0, 0, 0, 0, 0], cols: [[...rest.slice(0, 6), ...run], [], [], [], [], [], []] },
+    freecell: { homes: none, cells: [-1, -1, -1, -1], cols: [[...rest.slice(0, 6), ...run], ...deal(rest.slice(6), 7)] },
+    scorpion: { homes: none, stock: rest.slice(37), down: [0, 1, 1, 1, 1, 1, 1], cols: [[...run, ...rest.slice(0, 13)], ...deal(rest.slice(13, 37), 6)] }
+  };
+  for (const [game, state] of Object.entries(games)) await step(page, `In ${game}, every number and suit in a long column shows whole`, async () => {
+    await page.goto("cards.html?game=" + game);
+    await page.evaluate(([game, saved]) => addEventListener("pagehide", () => localStorage.setItem("cards-" + game, saved)), [game, JSON.stringify({ state, past: [state] })]);
+    await page.reload();
+    await settled(page);
+    await page.evaluate(() => document.fonts.ready);
+    const column = state.cols[0].slice(state.down ? state.down[0] : 0);
+    // Every other card is taken off, so the one under it shows what the card on top had covered. There should be nothing there.
+    for (const odd of [0, 1]) {
+      await page.evaluate(([column, odd]) => {
+        document.querySelectorAll(".card .big").forEach((big) => { big.style.visibility = "hidden"; });
+        column.forEach((c, at) => { document.querySelector(`[data-card="${c}"]`).style.visibility = at % 2 === odd ? "" : "hidden"; });
+      }, [column, odd]);
+      const picture = (await page.screenshot({ fullPage: true })).toString("base64");
+      const cut = await page.evaluate(async ([column, odd, picture]) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + picture;
+        await image.decode();
+        const canvas = document.createElement("canvas"), scale = image.width / document.documentElement.clientWidth;
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const draw = canvas.getContext("2d");
+        draw.drawImage(image, 0, 0);
+        const ink = (left, top, width, height) => {
+          const dots = draw.getImageData(Math.round(left * scale), Math.round(top * scale), Math.round(width * scale), Math.floor(height * scale)).data;
+          for (let i = 0; i < dots.length; i += 4) if (dots[i + 1] < 120) return true;
+          return false;
+        };
+        const box = (c) => document.querySelector(`[data-card="${c}"]`).getBoundingClientRect(), wrong = [];
+        column.slice(0, -1).forEach((c, at) => {
+          if (at % 2 !== odd) return;
+          const { left, top, width } = box(c), y = top + scrollY, strip = box(column[at + 1]).top - top;
+          if (!ink(left + 3, y + 1, width / 2 - 3, strip - 1) || !ink(left + width / 2, y + 1, width / 2 - 3, strip - 1)) wrong.push(`${c} doesn't show`);
+          if (ink(left + 3, y + strip, width - 6, strip - 2)) wrong.push(`${c} is cut off`);
+        });
+        return wrong;
+      }, [column, odd, picture]);
+      expect(cut).toEqual([]);
+    }
+    const letters = await card(page, column[0]).locator("b").evaluate((b) => parseFloat(getComputedStyle(b).fontSize));
+    expect(letters, "still large enough to read").toBeGreaterThan(18);
+  });
+});
+
+Then("they are as large as ever in a short column", async ({ page }) => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("cards.html?game=scorpion");
+  await page.evaluate(() => addEventListener("pagehide", () => localStorage.clear()));
+  await page.reload();
+  await settled(page);
+  const { cols, down } = await cardGame(page, "scorpion"), short = cols.findIndex((col, c) => col.length - down[c] < 5);
+  const [letters, width] = await card(page, cols[short].at(-1)).evaluate((c) => [parseFloat(getComputedStyle(c.querySelector(".corner")).fontSize), c.offsetWidth]);
+  expect(letters / width).toBeGreaterThan(.48);
+});
+
 Then("the Android tablet is a {} one", async ({ kept }, value) => {
   const [name, width, height] = [["small", 600, 960], ["medium", 800, 1280], ["large", 900, 1440]].find(([name, width, height]) => String(name) === value);
   Object.assign(kept, { name, width, height });
