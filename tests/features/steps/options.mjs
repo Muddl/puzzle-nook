@@ -21,6 +21,35 @@ Then("“How it works” is there to read again", async ({ page }) => {
   await expect(sheet(page).getByRole("listitem")).toHaveCount(3);
 });
 
+const coffee = (page) => sheet(page).getByRole("link", { name: "buy Wade a coffee" });
+
+Then("the last line in Options offers to buy Wade a coffee", async ({ page }) => {
+  await options(page);
+  const last = page.locator("#sheet-body > :last-child");
+  await expect(last).toHaveText("Enjoying Puzzle Nook? You can buy Wade a coffee on Ko-fi.");
+  await last.scrollIntoViewIfNeeded();
+  await expect(coffee(page)).toHaveAttribute("href", "https://ko-fi.com/muddl");
+});
+
+Then("the coffee page opens on its own, with Options still there afterwards", async ({ page, context }) => {
+  await context.route("https://ko-fi.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>Ko-fi</title>" })); // the real one isn't ours to visit on every run
+  const opening = context.waitForEvent("page");
+  await coffee(page).click();
+  const outside = await opening;
+  await expect(outside).toHaveURL("https://ko-fi.com/muddl");
+  await outside.close();
+  await expect(sheet(page).getByRole("heading", { name: "Options" })).toBeVisible();
+  await done(page);
+});
+
+Then("no other page mentions it", async ({ page }) => {
+  for (const address of ["./", "shop.html", "move.html", "letter.html", ...PAGES]) {
+    await page.goto(address);
+    await expect(page.locator("body")).not.toContainText(/ko-fi|a coffee/i);
+    await expect(page.locator('a[href*="ko-fi"]')).toHaveCount(0);
+  }
+});
+
 Then("the season has the {}", async ({ page, kept }, value) => {
   const [look, day, drifting] = [
       ["Christmas look", "2026-12-24T10:00:00-05:00", ".flake"],
