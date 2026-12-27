@@ -104,6 +104,20 @@ Feature: Card games
     Given it is 10 AM on December 24, 2026
     Then in every card game, Undo and Hint are on the screen
 
+  Scenario Outline: Every number and suit shows whole in a long column, on <screen>
+    Given the screen is <size>
+    And the phone asks for less motion
+    And it is 10 AM on December 29, 2026
+    Then in the longest columns of each card game, no number or suit is cut off
+    And they are as large as ever in a short column
+
+    Examples:
+      | screen                    | size       |
+      | an iPhone 13 in Safari    | 390 by 664 |
+      | an iPhone 13 as an app    | 390 by 763 |
+      | a small iPhone            | 375 by 553 |
+      | an iPhone 13 on its side  | 844 by 340 |
+
   @android @sharp-android-tablet
   Scenario Outline: Card games on a <size> Android tablet
     Given the Android tablet is a <size> one

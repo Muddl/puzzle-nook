@@ -1,14 +1,15 @@
 # Notes for anyone picking this up, person or agent
 
 A daily puzzle app that began as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
-how to change the puzzles and what to do when something breaks. This file has the rules and reasons that aren't obvious
+and [docs/upkeep.md](docs/upkeep.md) how to change the puzzles and what to do when something breaks. Keep the README short and plain:
+it's for people, so the details go in one of the other two. This file has the rules and reasons that aren't obvious
 from the code.
 
 ## Who it's for
 
 People who aren't technical, on their own phones and tablets. iPhones come first, then Android tablets. Keep it calm,
 with big buttons, short plain sentences and little scrolling. Don't add accounts, tracking, ads, or anything that needs
-a server.
+a server. Never charge for anything. The one place money comes up is a line at the bottom of Options with a link to Wade's Ko-fi page.
 
 ## Before you change anything
 
@@ -116,7 +117,7 @@ a server.
 
 - `holidays.js` lists each one with its date, how many days early the look begins, its colors, drawings and words. Dates that
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
-- Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
+- Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow that moves a little (`.a-dove` and so on), a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
   own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
   something of their own to grow in Flower Beds and Untangle, and each has a drawing a finished tangle turns into. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
@@ -165,6 +166,8 @@ a server.
   The arrow that points at the browser's own button (`installSteps` in `app.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app. It's also why a moved copy that opens in Safari has to be copied and pasted into the app.
+- **A covered card shows only a strip in a long column.** `fitCorner` in `cards.js` sizes its number and suit to fit that strip whole. Another font, or a tighter
+  column, changes the sums there. J and Q hang below the line in this font, so they have their own places in `cards.css`.
 
 ## Testing
 
@@ -191,6 +194,8 @@ pull request. The commands are in the README.
   `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
 - **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
   dropped it or built our own.
+- **One optional tip link, and no more.** It's the last line in Options, for anyone who goes looking. Nothing depends on it: no pop-ups, no thank-you
+  for tapping it, nothing in the games, and never a tie to petals or the shop. A test checks that no other page mentions it.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
 - **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.
