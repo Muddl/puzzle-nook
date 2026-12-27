@@ -114,6 +114,14 @@ window.APP = {
       short: "A word search with a theme",
       about: "A word search with a theme, where every letter gets used." },
 
+    // Only partly free, so the tip says so. Keep it honest if the New York Times changes how much is free.
+    { name: "Spelling Bee", group: "Words", picture: "bee",
+      url: "https://www.nytimes.com/puzzles/spelling-bee",
+      time: "5 minutes", level: "Medium",
+      short: "Make words from seven letters",
+      about: "Make words from seven letters, always using the one in the middle.",
+      tip: "The first few words are free. After that it asks for a New York Times subscription." },
+
     { name: "Word Quilt", group: "Words", picture: "quilt", url: "quilt.html",
       when: "thinker", time: "5 minutes", level: "Medium",
       short: "Swap letters until every word is right",
