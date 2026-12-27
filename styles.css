@@ -58,8 +58,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 #pick .picture{margin:0}
 .one .meta{display:block;margin-top:.1rem;font-size:1.02rem;line-height:1.2}
 .one .go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
-.one.got .go{padding:0 .5rem;background:none;color:var(--good)}
+.one.got .go{padding:0;background:none;color:var(--good)}
 .one .go svg{display:block;width:30px;height:30px}
+/* A string of beads joins the three, and turns green as they're finished */
+.one{position:relative}
+#today .one+.one::before{content:"";position:absolute;left:2.35rem;bottom:100%;height:1.85rem;margin-bottom:-.65rem;border-left:.3rem dotted var(--ochre);transform:translateX(-50%)}
+#today .one.got+.one::before{border-color:var(--sage-deep)}
+.three-about{margin-top:.1rem;font-size:1.02rem;line-height:1.2;color:var(--soft)}
 .landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* Every game in sight, laid out like apps */
@@ -69,7 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(4.6rem,22%),1fr));gap:.7rem .3rem;margin:0 0 .7rem;padding:0;list-style:none}
 .icon{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:48px;color:inherit;text-align:center;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.1;overflow-wrap:anywhere;transition:transform .15s}
 .icon .picture{position:relative;width:4rem;height:4rem;border-radius:1.15rem;background:var(--paper)}
-.icon.got .picture svg:last-child{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
+.icon.got .picture>svg:last-child{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
 .elsewhere{position:absolute;left:calc(50% + 1rem);top:2.75rem;display:block;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--paper)}
 .elsewhere svg{display:block;width:100%;height:100%}
 .shelf+.tiles{margin-top:1.6rem}
@@ -106,7 +111,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tile:active,.surprise:active,.one:active,.icon:active,.play:active,.pill:active,.quiet:active,.back:active{transform:scale(.96)}
 .picture{flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;font-size:2rem;line-height:1;border-radius:.9rem;background:var(--tile)}
 .picture svg{display:block;width:78%;height:78%}
-#another{width:100%;margin:.8rem 0 .5rem}
+#another,#share-three{width:100%;margin:.8rem 0 .5rem}
+#share-three+#another{margin-top:.1rem}
 #today .picture{margin:0}
 
 
@@ -142,6 +148,13 @@ button.finish.got{border-color:transparent}
 .puzzle .finish{width:fit-content;justify-content:flex-start;margin:.3rem 0 0}
 .puzzle button.finish.got{padding-left:0}
 .puzzle .site{justify-content:flex-start;line-height:1.25}
+/* A game that needs a subscription: a small lock on its picture, and the same one beside the words that say so. */
+.puzzle .tip.locked{display:flex;gap:.35rem}
+.tip.locked svg{flex:none;width:1.05rem;height:1.05rem;margin-top:.15rem}
+.picture.paid{position:relative}
+.picture .lock{position:absolute;right:-.3rem;bottom:-.3rem;display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--button);color:#fff;box-shadow:0 0 0 2px var(--paper)}
+.picture .lock svg{width:.85rem;height:.85rem}
+.icon .picture .lock{right:auto;left:-.3rem} /* the globe has the other corner */
 .pill{min-width:4.4rem;padding:.55rem .9rem;border-radius:2rem;background:var(--tile);color:var(--terracotta-deep);font-weight:700;text-align:center;text-decoration:none;transition:transform .15s}
 .pill::after{content:"";position:absolute;inset:0} /* the whole row opens the puzzle */
 .heart{position:relative;z-index:1;justify-self:center;width:52px;height:52px;padding:12px}
@@ -369,6 +382,8 @@ html{overflow-x:clip}
 
 /* ---- The other holidays. look.js adds "on-" and the look's name to <html>, on the dates in holidays.js. ---- */
 .occasion{margin-top:.35rem;color:var(--soft)}
+.time{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.35rem;color:var(--soft);font-size:1.05rem;line-height:1.2}
+.time svg{flex:none;width:1.1rem;height:1.1rem}
 .holiday .arch .everyday{display:none}
 html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(--glow),transparent) no-repeat,var(--cream)}
 .on-valentine,.dark.on-valentine .arch,.dark.on-valentine .picture{--terracotta:#D05A6C;--terracotta-deep:#A32A44;--berry:#7E1D35;--ochre:#EBA9A6;--sage:#A33A55;--glow:#FBD5D2}
@@ -416,6 +431,9 @@ html[class*="on-"] .days{--sage:#8FA07C}
 @keyframes hover{to{transform:translate(1px,-3px)}}
 .note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}
 .note-done .theirs{display:block;margin-top:.15rem}
+.note-done .beads{display:inline-flex;gap:.3rem;margin-right:.45rem}
+.beads i{width:.62rem;height:.62rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ochre)}
+.beads .on{background:var(--sage-deep);box-shadow:none}
 .note-done.earning{padding-top:.9rem}
 .note-done.earning svg{width:38px;height:38px;margin-bottom:.25rem}
 

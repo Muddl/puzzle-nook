@@ -53,6 +53,7 @@ window.APP = {
        about  one plain sentence
        short  the same in six words or so, for the menus
        tip    (optional) what to tap or know when it opens
+       subscription  (optional) true puts a small lock on its picture and its tip. Say in the tip what's free
        daily  (optional) false for one that isn't the same for everyone each day, or is hard. It stays out of "Today's three"
        since  (optional) the first day it can be one of "Today's three", such as "2027-03-01". It keeps a new puzzle from changing the days before then
        christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
@@ -114,13 +115,12 @@ window.APP = {
       short: "A word search with a theme",
       about: "A word search with a theme, where every letter gets used." },
 
-    // Only partly free, so the tip says so. Keep it honest if the New York Times changes how much is free.
     { name: "Spelling Bee", group: "Words", picture: "bee",
       url: "https://www.nytimes.com/puzzles/spelling-bee",
       time: "5 minutes", level: "Medium",
       short: "Make words from seven letters",
       about: "Make words from seven letters, always using the one in the middle.",
-      tip: "The first few words are free. After that it asks for a New York Times subscription." },
+      subscription: true, tip: "Needs a subscription after the first few words." },
 
     { name: "Word Quilt", group: "Words", picture: "quilt", url: "quilt.html",
       when: "thinker", time: "5 minutes", level: "Medium",

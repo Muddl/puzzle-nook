@@ -156,8 +156,8 @@ Then("a finished puzzle offers the next of the three", async ({ page, kept }) =>
 
 Then("the home page shows which is finished, and keeps the others ready", async ({ page, kept }) => {
   await follow(page, page.getByRole("link", { name: "All puzzles" }));
-  await expect(one(page, "Jigsaw Puzzle")).toContainText("Finished");
-  await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName(/^Jigsaw Puzzle\s*Finished$/);
+  await expect(one(page, "Jigsaw Puzzle")).toContainText("24 pieces, 24 placed for me");
+  await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName(/^Jigsaw Puzzle\s*24 pieces, 24 placed for me\s*Finished$/);
   await expect(page.locator("#today .got")).toHaveCount(1);
   await expect(kept.more).toBeHidden();
 });
