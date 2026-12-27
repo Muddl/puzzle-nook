@@ -135,3 +135,17 @@ Then("hints alone can finish a picture", async ({ page }) => {
     await expect(page.locator("#say strong")).toBeVisible({ timeout: 50 });
   }).toPass();
 });
+
+Then("all year, the picture is one they haven't seen for two weeks", async ({ page }) => {
+  // The weeks around the holidays with a picture of their own. In 2027 the everyday list has the same one beside two of them.
+  for (const [name, from, days] of [["Valentine’s Day", "2027-02-01", 21], ["The Fourth of July", "2027-06-24", 21], ["Halloween", "2027-10-20", 21], ["Thanksgiving", "2027-11-14", 17]]) await step(page, name, async () => {
+    const seen = [];
+    for (let n = 0; n < days; n++) {
+      await at(page, new Date(Date.parse(from + "T15:00:00Z") + n * 864e5).toISOString());
+      await page.goto("hidden-pictures.html");
+      const picture = (await numbersBeside(page)).join();
+      expect(seen.slice(-13), new Date(Date.parse(from) + n * 864e5).toDateString()).not.toContain(picture);
+      seen.push(picture);
+    }
+  });
+});
