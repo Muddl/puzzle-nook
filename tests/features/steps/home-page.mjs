@@ -218,7 +218,9 @@ Then("the list starts with the newest few, and a button shows them all", async (
   await expect(sheet(page).getByRole("button", { name: "Show all of it" })).toHaveCount(0);
   expect(await items.count()).toBe(await page.evaluate(() => window.NEWS.reduce((sum, day) => sum + day.changes.length, 0)));
   expect((await items.allTextContents()).slice(0, 8)).toEqual(newest);
-  await expect(items.nth(8)).toBeFocused(); // so reading carries on from there
+  // Reading carries on from what comes right after the eighth: the next line, or the next day's heading when a day ends there.
+  const next = await sheet(page).locator(".news h3, .news li").evaluateAll((all) => all.indexOf(all.filter((part) => part.matches("li"))[7]) + 1);
+  await expect(sheet(page).locator(".news h3, .news li").nth(next)).toBeFocused();
 });
 
 Then("the list says what, newest first, with a way to try it", async ({ page }) => {
