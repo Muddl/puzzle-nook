@@ -36,6 +36,7 @@
     calendar: box(6, 9, 36, 34, pale, 6) + box(6, 9, 36, 11, red, 5) + line("M15 5v8M33 5v8", green, 3.5) + heartAt(24, 32, 1.1),
     seek: box(4, 4, 40, 40, gold, 9) + dot(17, 21, 7.5, pale) + dot(31, 21, 7.5, pale) + dot(18.5, 22.5, 3.4, green) + dot(32.5, 22.5, 3.4, green) + shape("M4 35c0-6 4-9 8-7 2-5 9-5 11-1 3-4 9-3 11 1 5-2 10 1 10 7a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9z", mid),
     moon: shape("M30 6a18 18 0 1 0 13 26A16 16 0 0 1 30 6z", gold) + dot(37, 13, 2.6, red) + dot(43, 21, 1.8, green) + dot(33, 21, 1.8, green),
+    bee: shape("M22 20C8 16 8 2 17 3c7 1 8 10 7 17zM27 20c-2-9 3-18 10-16 8 3 2 15-10 16z", mid) + shape("M7 29c0-7 7-12 17-12s18 5 18 12-8 12-18 12S7 36 7 29z", gold) + line("M22 19v20M30 19v20", green, 4) + line("M9 21C7 18 5 17 3 18", green, 2.6) + dot(13, 27, 2, green),
     groups: box(5, 5, 17, 17, gold, 4) + box(26, 5, 17, 17, gold, 4) + box(5, 26, 17, 17, red, 4) + box(26, 26, 17, 17, green, 4),
     strands: line("M10 11 24 11 37 24 24 37 10 37", gold, 5) + dot(10, 11, 6, red) + dot(24, 11, 6, red) + dot(37, 24, 6, red) + dot(24, 37, 6, red) + dot(10, 37, 6, red) + dot(10, 24, 5, mid),
     quilt: box(4, 4, 40, 40, red, 8) + [gold, pale, green, pale, gold, pale, green, pale, gold].map(function (fill, i) { return box(8 + i % 3 * 11.3, 8 + Math.floor(i / 3) * 11.3, 9.6, 9.6, fill, 2.5); }).join(""),
