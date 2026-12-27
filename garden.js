@@ -91,11 +91,12 @@
       place.style.left = one.x - 5.5 + "%";
       button.appendChild(place);
     });
-    days.slice(-SPOTS).forEach(function (day, n) {
+    days.slice(-SPOTS).forEach(function (day, n, shown) {
       var spot = day * 7 % SPOTS; // days in a row land far apart
       while (taken[spot]) spot = (spot + 1) % SPOTS;
       taken[spot] = true;
-      var row = spot % 3, place = el("i", "row-" + row);
+      var row = spot % 3, sways = (shown.length - 1 - n) % 3 === 0; // the newest, and one in three. More would keep the phone too busy
+      var place = el("i", "row-" + row + (sways ? " sways" : ""));
       place.innerHTML = flower(day, all[day]);
       place.style.left = 1 + (Math.floor(spot / 3) + row / 3) * 11.2 + spot % 5 * .5 + "%";
       place.firstChild.style.animationDelay = Math.min(n * 40, 600) + "ms";
