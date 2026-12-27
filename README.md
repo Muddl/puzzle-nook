@@ -6,6 +6,7 @@
 
 A calm little place for daily puzzles. It suggests three each day, keeps about thirty more in sight, dresses up
 for the holidays, and installs on a phone or tablet like any other app. There are no accounts, no tracking and no ads of its own.
+It's free, and always will be. Anyone who wants to say thanks can [buy me a coffee](https://ko-fi.com/muddl).
 
 It began as a Christmas present for my mom, who wanted something new to play beyond her usual daily puzzles, and she
 opened it from a QR code in her card. I liked it too much to stop there.

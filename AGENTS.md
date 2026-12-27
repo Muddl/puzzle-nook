@@ -8,7 +8,7 @@ from the code.
 
 People who aren't technical, on their own phones and tablets. iPhones come first, then Android tablets. Keep it calm,
 with big buttons, short plain sentences and little scrolling. Don't add accounts, tracking, ads, or anything that needs
-a server.
+a server. Never charge for anything. The one place money comes up is a line at the bottom of Options with a link to Wade's Ko-fi page.
 
 ## Before you change anything
 
@@ -184,6 +184,8 @@ pull request. The commands are in the README.
   `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
 - **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
   dropped it or built our own.
+- **One optional tip link, and no more.** It's the last line in Options, for anyone who goes looking. Nothing depends on it: no pop-ups, no thank-you
+  for tapping it, nothing in the games, and never a tie to petals or the shop. A test checks that no other page mentions it.
 - **No default name.** Everyone in the family types their own.
 - **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
 - **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.

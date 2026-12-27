@@ -6,6 +6,13 @@ Feature: Options
     Then the name can be changed in Options
     And “How it works” is there to read again
 
+  @tablet
+  Scenario: A thank-you for whoever made it, only for those who look
+    Given they open the home page
+    Then the last line in Options offers to buy Wade a coffee
+    And the coffee page opens on its own, with Options still there afterwards
+    And no other page mentions it
+
   Scenario Outline: Animations in the <look>
     Given the season has the <look>
     And they open the home page
