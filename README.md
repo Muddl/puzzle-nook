@@ -28,7 +28,7 @@ It's free, with no accounts, no tracking and no ads of its own. If you'd like to
 | Cards and tiles | Solitaire, FreeCell, Tri Peaks, Scorpion, Matching Tiles, Picture Pairs |
 | Pictures and places | Jigsaw, Hide and Seek, Pin the Place, Untangle, and something to decorate each season |
 
-![The home page in spring, on the Fourth of July and on Halloween in dark colors, and the Petal Shop with a gnome and a birdbath in the garden](docs/looks.webp)
+![The Games tab in spring, the home page on the Fourth of July and on Halloween in dark colors, and the Petal Shop with a gnome and a birdbath in the garden](docs/looks.webp)
 
 To keep it on your phone, open the site, tap **More**, then **Add to your Home Screen**. Your name and games stay on your device.
 
