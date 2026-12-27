@@ -234,6 +234,8 @@
     document.querySelector(".today h2").textContent = "Today’s three";
     var box = $("today"), three = threeFor(new Date()), done = 0, now = [], fresh = [];
     box.textContent = "";
+    var minutes = three.reduce(function (sum, one) { return sum + parseInt(one.puzzle.time, 10); }, 0);
+    if (!skipped && minutes && !three.every(function (one) { return isMarked("urls", one.puzzle); })) box.appendChild(el("p", "three-about", "The same for everyone, about " + minutes + "\u00a0minutes"));
     three.forEach(function (one) {
       var p = one.puzzle, got = isMarked("urls", p), begun = !got && isMarked("opened", p), words = el("span", "words-of"), row = link(p, "one" + (got ? " got" : ""));
       if (got) done++;
@@ -241,12 +243,13 @@
       row.textContent = "";
       row.appendChild(pictureOf(p));
       words.appendChild(el("h3", "", called(p)));
-      words.appendChild(el("span", "meta", got ? "Finished" : one.part + ", " + p.time.replace(" minutes", "\u00a0min")));
+      words.appendChild(el("span", "meta", got ? went(p) : one.part + ", " + p.time.replace(" minutes", "\u00a0min")));
       row.appendChild(words);
       row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
-      if (got) row.lastChild.innerHTML = CHECK;
+      if (got) row.lastChild.innerHTML = CHECK; // hidden from a screen reader, so the name says it's finished
+      if (got && went(p) !== "Finished") row.setAttribute("aria-label", called(p) + " Finished: " + went(p));
       if (got && ticked && ticked.indexOf(p.url) < 0) fresh.push(row.lastChild);
-      row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
+      else row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
       box.appendChild(row);
     });
     if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
@@ -256,7 +259,6 @@
     try { sessionStorage.setItem("ticked", JSON.stringify(now)); } catch (e) {}
     clearTimeout(settling);
     settling = setTimeout(function () { ticked = now; }, 1500);
-    $("another").className = "play";
     $("another").textContent = "Three more";
     $("another").hidden = !done || done < three.length;
     // The games look here for the next one to offer.
@@ -269,6 +271,25 @@
     if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(address), first: first.map(address), pick: picked });
     if (window.daily && window.daily.plant) window.daily.plant();
     showPetals();
+    showShareThree(done === three.length && !skipped);
+  }
+  // How a finished one went, such as "All 8 words, no hints". A daily.js saved before an update, or a copy from another device, may not say.
+  function went(p) {
+    var how = window.daily && window.daily.how && window.daily.how(p.url);
+    return how && how[2] || "Finished";
+  }
+  // One thing to send once the day's own three are finished. "Three more" is anyone's own pick, so those have none.
+  function showShareThree(all) {
+    var set = all && window.daily && window.daily.three && window.daily.three(), b = $("share-three");
+    if (!b) {
+      b = el("button", "play", "Share my three");
+      b.id = "share-three";
+      b.type = "button";
+      b.addEventListener("click", function () { window.daily.share(window.daily.three().words, b); });
+      $("another").parentNode.insertBefore(b, $("another"));
+    }
+    b.hidden = !set || set.done < 3;
+    $("another").className = b.hidden ? "play" : "quiet";
   }
   function showNext() {
     skipped++;
@@ -1001,7 +1022,10 @@
   }
   // A Home Screen app doesn't share its memory with Safari, so on a phone or tablet the Home Screen steps
   // come first and the installed app does the welcoming. "Not now" goes on to the welcome right here.
-  var first = (isApple || isAndroid) && !installed && !load("installShown", false) ? showInstall :
+  // Someone who was sent a friend's three gets to play them first. The steps and the welcome wait for another visit.
+  var guest = location.hash === "#three";
+  try { if (guest) sessionStorage.setItem("guest", "true"); else guest = !!sessionStorage.getItem("guest"); } catch (e) {}
+  var first = guest ? null : (isApple || isAndroid) && !installed && !load("installShown", false) ? showInstall :
     !load("welcomed", false) ? showWelcome : null;
   if (first) setTimeout(function () { if (!sheet.open) first(); }, still() ? 900 : 1700);
   // The very first time, the page puts itself together: the rainbow, then today's puzzle, then the menus.

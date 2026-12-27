@@ -14,8 +14,8 @@ opened it from a QR code in her card. I liked it too much to stop there.
 
 ## What it does
 
-- **Three for today.** A warm-up, a thinker and a wind-down wait at the top each day, the same for everyone. Every other game
-  is in sight below them.
+- **Three for today.** A warm-up, a thinker and a wind-down wait at the top each day, the same for everyone. Finish them and
+  one message shares how all three went. Every other game is in sight below them.
 - **More than twenty games of its own.** They have no ads and work offline.
 - **How to play, in every one.** A button at the top opens a few plain steps with a small drawing.
 - **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
