@@ -60,7 +60,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
-| `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
+| `play.js` | Shared by every game of ours but the cards, the jigsaw and Trim the Tree: saving, today's and extra puzzles, ones left from other days, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
 | `tests/features/steps/` | The code each line runs. `setup.mjs` has the lines many scenarios share and the `@tags` for kinds of device, `person.mjs` the browsers people use, and `tools.mjs` what several files need |
@@ -79,6 +79,9 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
+- **A puzzle someone has started waits.** Left half done, it opens first the next day, with today's one tap away and a way back (`older`, `idle`, `done`, `kept` and `asked` in
+  `play.js`). Up to three wait. Finishing one grows the flower and earns the petal for its own day. So a game goes by `game.date` and `game.christmas`, and never by
+  `new Date()`, or yesterday's puzzle comes out as today's. A page plays one day only: going to another day saves and loads the page again.
 - Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
   it" button once the puzzle has been opened.
 - **A game someone has finished before has a quieter page.** The line about how to play goes, since "How to play" has it, and the line about the day stops
@@ -141,9 +144,9 @@ a server. Never charge for anything. The one place money comes up is a line at t
 - **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
   doubles the wait on a weak signal.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
-  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
-  word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
-  back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
+  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. So `play.js` leaves other days' puzzles alone beside an old
+  `daily.js` or `look.js`, and the word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword fetch `play.js` themselves on a page saved before
+  they used it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`

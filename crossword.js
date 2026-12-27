@@ -1,7 +1,14 @@
 // Little Crossword: eight or ten short words, with a new one every day. The words and clues are in crossword-words.js.
-(function () {
+(function open() {
   "use strict";
-  var SIZE = 7, URL_HERE = "crossword.html";
+  // A page saved before an update doesn't bring play.js along.
+  if (!window.play) {
+    var script = document.createElement("script");
+    script.src = "play.js";
+    script.onload = open;
+    return document.head.appendChild(script);
+  }
+  var SIZE = 7;
 
   // Where the letters go. Every word is 3 to 5 letters and crosses at least two others.
   var SHAPES = [
@@ -16,7 +23,9 @@
     "ooo.... o.o.... o.ooooo o.o.o.o ooooo.o ....o.o ....ooo"
   ];
 
-  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  var daily = window.daily, state = null; // game.state, once it's drawn
+  var play = window.play({ key: "crossword", url: "crossword.html", game: "Little Crossword", thing: "crossword",
+    fresh: function () { return { letters: {}, hints: 0 }; }, draw: draw, arrive: function () { move(grid, "drop"); } }), christmas = play.christmas;
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("grid");
 
@@ -29,7 +38,7 @@
     });
     return clues;
   }
-  var many = daily.today >= 20813 && window.CROSSWORD_MORE; // the day the newer words join in
+  var many = play.state.day >= 20813 && window.CROSSWORD_MORE; // the day the newer words join in
   var CLUES = read(window.CROSSWORD + (many || "")), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
   var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS + (many && window.CROSSWORD_CHRISTMAS_MORE || "")) : {};
   function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
@@ -118,22 +127,8 @@
 
   // ---- Playing ----
   // state.letters: what's been typed, by square. Everyone gets the same one each day, and round counts the extra ones.
-  function fresh(round) { return { day: daily.today, round: round, letters: {}, hints: 0 }; }
-  var state = null, puzzle, cells = {}, here = 0, word = null, asked = null, wrong = -1;
-  try { state = JSON.parse(localStorage.getItem("crossword")); } catch (e) {}
-  if (!state || state.day !== daily.today || !state.letters) state = fresh(daily.done(URL_HERE) ? 1 : 0);
-  function save() { try { localStorage.setItem("crossword", JSON.stringify(state)); } catch (e) {} }
-  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
-  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
-  function another() {
-    var before = state;
-    if (toTodays()) state = before.kept || fresh(0);
-    else {
-      state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) state.kept = before;
-    }
-    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
-  }
+  var puzzle, cells = {}, here = 0, word = null, asked = null, wrong = -1;
+  function save() { play.save(); }
 
   function squares() { return Object.keys(cells).map(Number); }
   function isEmpty(i) { return !state.letters[i]; }
@@ -169,8 +164,8 @@
   }
 
   function draw() {
-    puzzle = build(daily.from(state.day * 1000 + 900 + state.round), state.day + state.round);
-    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s crossword" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
+    state = play.state;
+    puzzle = build(play.random(900), state.day + state.round);
     grid.textContent = "";
     grid.classList.remove("solved", "blooming");
     asked = null;
@@ -215,14 +210,12 @@
 
     var won = finished();
     $("clues").hidden = $("keys").hidden = $("hint").hidden = won;
-    if (won && !state.round) daily.finish(URL_HERE);
-    $("next").textContent = toTodays() ? "Today’s crossword" : "New crossword";
     if (!won) return;
     squares().forEach(function (i) { cells[i].className = ""; });
     grid.classList.add("solved");
-    daily.note($("say"), { game: "Little Crossword", url: URL_HERE, title: "You solved it!", today: !state.round, result: [
+    play.finish("You solved it!", [
       puzzle.places.map(function () { return christmas ? "🎄" : "✏️"; }).join(""),
-      "All " + puzzle.places.length + " words, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+      "All " + puzzle.places.length + " words, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")]);
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
@@ -330,14 +323,6 @@
     put(puzzle.letters[here]);
     reveal(cells[filled]);
   });
-  $("next").addEventListener("click", function () {
-    another();
-    save();
-    draw();
-    move(grid, "drop");
-    scrollTo(0, 0);
-  });
 
-  draw();
-  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+  play.start();
 })();

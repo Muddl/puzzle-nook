@@ -46,7 +46,7 @@
   function guide() {
     var page = location.pathname.split("/").pop().replace(/\.html$/, ""), all = GUIDES[page];
     if (page === "letter") return location.hash.length > 1 ? GUIDES["word-search"] : null; // a puzzle someone sent is a word search
-    var hunt = page === "seek" && window.huntOn && window.huntOn(new Date());
+    var hunt = page === "seek" && window.huntOn && window.huntOn(window.playDay || new Date());
     if (hunt) return { steps: ["Ten " + hunt[2] + " are hiding in the picture. When you spot one, tap it."].concat(all.steps.slice(1)), draw: all.draw };
     if (page !== "cards") return all;
     var game = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
@@ -83,7 +83,8 @@
     }
     open.addEventListener("click", function () {
       if (sheet.open) return;
-      // Drawn as it opens, once the page has its look for the day.
+      // Drawn as it opens, once the page has its look for the day, and the day itself, which can be an earlier one.
+      own = guide();
       sheet.querySelector(".sheet-body").innerHTML = '<svg class="example" viewBox="0 0 240 88" aria-hidden="true">' + own.draw() + '</svg><ol class="steps">' +
         own.steps.map(function (words) { return "<li><span>" + words + "</span></li>"; }).join("") + "</ol>";
       sheet.showModal();

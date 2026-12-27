@@ -68,5 +68,6 @@
   .places .day{display:none}
   .places header{margin:0}
   .places .tell{min-height:2.7em;margin:.2rem 0}
+  .tells .places .tell{min-height:1.3em;margin:0} /* room for the line about the other day's */
   .map-buttons .play{padding:.5rem}
 }

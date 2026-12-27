@@ -1,8 +1,17 @@
 // Flower Beds: one flower in each row, column and bed, and no two flowers touching.
-(function () {
+(function open() {
   "use strict";
-  var SIZE = 8, ALL = SIZE * SIZE, URL_HERE = "flower-beds.html";
-  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  // A page saved before an update doesn't bring play.js along.
+  if (!window.play) {
+    var script = document.createElement("script");
+    script.src = "play.js";
+    script.onload = open;
+    return document.head.appendChild(script);
+  }
+  var SIZE = 8, ALL = SIZE * SIZE;
+  var daily = window.daily, state = null; // game.state, once it's drawn
+  var play = window.play({ key: "flowers", url: "flower-beds.html", game: "Flower Beds", thing: "garden",
+    fresh: function () { return { marks: {}, hints: 0 }; }, draw: draw, arrive: function () { move(garden, "drop"); } }), christmas = play.christmas;
   var $ = function (id) { return document.getElementById(id); };
   var garden = $("garden");
 
@@ -131,22 +140,8 @@
 
   // ---- Playing ----
   // state.marks: "dot" or "flower" by square. Everyone gets the same garden each day, and round counts the extra ones.
-  function fresh(round) { return { day: daily.today, round: round, marks: {}, hints: 0 }; }
-  var state = null, puzzle, all, buttons = [], slide = null;
-  try { state = JSON.parse(localStorage.getItem("flowers")); } catch (e) {}
-  if (!state || state.day !== daily.today || !state.marks) state = fresh(daily.done(URL_HERE) ? 1 : 0);
-  function save() { try { localStorage.setItem("flowers", JSON.stringify(state)); } catch (e) {} }
-  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
-  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
-  function another() {
-    var before = state;
-    if (toTodays()) state = before.kept || fresh(0);
-    else {
-      state = fresh(Math.max(before.round, before.last || 0) + 1);
-      if (!before.round) state.kept = before;
-    }
-    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
-  }
+  var puzzle, all, buttons = [], slide = null;
+  function save() { play.save(); }
 
   function planted() { return each(ALL).filter(function (i) { return state.marks[i] === "flower"; }); }
   // The flowers that rule a square out. One being moved doesn't count.
@@ -178,10 +173,10 @@
   if (crop) document.querySelector("header p").textContent = named(document.querySelector("header p").textContent);
 
   function draw() {
+    state = play.state;
     slide = null;
-    puzzle = build(daily.from(state.day * 1000 + 700 + state.round));
+    puzzle = build(play.random(700));
     all = groups(puzzle.beds);
-    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s garden" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
     garden.textContent = "";
     buttons = puzzle.beds.map(function (bed, i) {
       var b = document.createElement("button");
@@ -211,13 +206,11 @@
     });
     var won = finished();
     $("hint").hidden = won;
-    if (won && !state.round) daily.finish(URL_HERE);
-    $("next").textContent = toTodays() ? "Today’s garden" : "New garden";
     garden.classList.toggle("grown", won);
     if (!won) return;
-    daily.note($("say"), { game: "Flower Beds", url: URL_HERE, title: "Your garden is planted!", today: !state.round, result: [
+    play.finish("Your garden is planted!", [
       each(SIZE).map(function () { return crop ? crop[2] : christmas ? "🌺" : "🌼"; }).join(""),
-      named("All 8 flowers, ") + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+      named("All 8 flowers, ") + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")]);
   }
   // Small movements. A daily.js saved before an update may not have them yet.
   var move = window.daily.move || function () {};
@@ -380,14 +373,6 @@
     if (step.flower !== undefined) return point(step.flower, "There’s only one square left for a flower in this " + step.only.kind + ".", step.only);
     point(step.dot, "A flower here would leave no room for one in the marked " + step.room.kind + ". Give it a dot.", step.room);
   });
-  $("next").addEventListener("click", function () {
-    another();
-    save();
-    draw();
-    move(garden, "drop");
-    scrollTo(0, 0);
-  });
 
-  draw();
-  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+  play.start();
 })();

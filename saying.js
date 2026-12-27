@@ -21,7 +21,7 @@
 
   // On a holiday, the day's own.
   function special() {
-    var today = !game.state.round && window.holidayOn && window.holidayOn(new Date());
+    var today = !game.state.round && window.holidayOn && window.holidayOn(game.date || new Date());
     return today && today.today && window.SAYINGS_HOLIDAYS ? window.SAYINGS_HOLIDAYS[today.name] : "";
   }
   function draw() {
