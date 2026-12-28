@@ -77,6 +77,20 @@ Then("the home page knows it's finished", async ({ page }) => {
   await expect(listed(page).getByText("Finished today")).toHaveCount(1);
 });
 
+Then("every question stays inside its card", async ({ page }) => {
+  const every = ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).concat(Object.values(ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS")).flatMap((list) => list.trim().split("\n").map((line) => line.split("|")))).map(([question]) => question);
+  await page.evaluate(() => document.fonts.load("1rem Caprasimo"));
+  expect(await page.evaluate((every) => {
+    const heading = document.getElementById("question"), card = heading.closest(".question"), box = document.createRange();
+    return every.filter((question) => {
+      heading.textContent = question;
+      box.selectNodeContents(heading);
+      const words = box.getBoundingClientRect(), edge = card.getBoundingClientRect();
+      return words.left < edge.left || words.right > edge.right;
+    });
+  }, every)).toEqual([]);
+});
+
 Then("every question and its answers fit", async ({ page }) => {
   for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).concat(Object.values(ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS")).flatMap((set) => set.trim().split("\n").map((line) => line.split("|")))).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
     await page.evaluate(([question, answers]) => {

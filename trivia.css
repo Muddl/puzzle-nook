@@ -27,7 +27,7 @@
 .trivia .stars .hit{border:0;border-radius:0;clip-path:polygon(50% 0,64% 32%,98% 35%,72% 58%,80% 92%,50% 74%,20% 92%,28% 58%,2% 35%,36% 32%)}
 .trivia .stars i{width:22px;height:22px;margin:-3px;box-sizing:border-box;border:3px solid transparent;background-clip:padding-box}
 .question{max-width:34rem;margin:0 auto;padding:1.3rem 1.1rem 1.1rem;border-radius:1.6rem;background:var(--paper);text-align:center}
-.question h2{margin:0 auto 1rem;min-height:2.5em;display:grid;place-items:center;font-size:1.45rem;line-height:1.25;text-wrap:balance}
+.question h2{margin:0 auto 1rem;min-height:2.5em;display:grid;place-items:center;font-size:1.45rem;font-size:min(1.45rem,8.2vw);line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
 .answers{display:grid;gap:.55rem}
 .answers button{min-height:3.1rem;padding:.55rem 1rem;border-radius:1rem;background:var(--cream);color:var(--ink);font:700 1.2rem/1.2 "Alegreya Sans",sans-serif;touch-action:manipulation;transition:background .2s,color .2s,opacity .2s}
 .answers button:active{transform:scale(.98)}
@@ -43,7 +43,7 @@
   .trivia header p:not(.day){display:none}
   .stars{margin-bottom:.6rem}
   .question{padding:.9rem .9rem .9rem}
-  .question h2{margin-bottom:.7rem;font-size:1.35rem}
+  .question h2{margin-bottom:.7rem;font-size:1.35rem;font-size:min(1.35rem,8.2vw)}
   .answers{gap:.45rem}
   .answers button{min-height:2.9rem}
   .tell{margin:.6rem 0 .4rem}
