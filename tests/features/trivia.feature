@@ -28,6 +28,12 @@ Feature: Trivia
     And they open Trivia
     Then every question and its answers fit
 
+  Scenario: No trivia question is cut off with the largest text
+    Given the phone's text is set to the largest
+    And the bigger text reaches the app
+    And they open Trivia
+    Then every question stays inside its card
+
   @slow
   Scenario: Every trivia question is asked before one comes round again
     Then every line has a question and four different answers
