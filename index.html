@@ -40,6 +40,7 @@
 <main>
   <header>
     <h1 id="greeting">Hello</h1>
+    <p id="date" class="date"></p>
     <p id="occasion" class="occasion" hidden></p>
     <p id="time" class="time" hidden></p>
   </header>
@@ -90,34 +91,57 @@
     </div>
   </section>
 
-  <!-- Someone's own games, and the way to the rest. Beside a big enough screen's list of games there's no need for it. -->
-  <div id="mine" class="mine">
-    <section hidden><h2>Your games</h2><ul class="icons"></ul></section>
-    <button id="all-games" class="quiet" type="button">See every game</button>
-  </div>
+  <!-- A riddle, a fact or a "would you rather", from little.js. -->
+  <section id="little" class="little" aria-label="A little something for today" hidden></section>
 
   <section class="pick">
     <div class="choose-row">
       <h2 class="choose">Games</h2>
       <button id="surprise" class="surprise" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor"/><g fill="var(--paper)"><circle cx="8" cy="8" r="1.8"/><circle cx="16" cy="8" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/></g></svg>Surprise me</button>
     </div>
-    <div id="shelf" class="shelf"></div>
-  </section>
-
-  <section class="more-things">
-    <h2>More</h2>
+    <div id="kinds" class="kinds" role="group" aria-label="Kinds of games"></div>
+    <div id="every" class="every"></div>
     <div id="tiles" class="tiles"></div>
   </section>
 
-  <footer>
-    <div class="list">
-      <button id="options" type="button">Options</button>
-      <button id="news" type="button" hidden>What’s new</button>
-      <button id="share" type="button">Share with family</button>
-      <button id="install" type="button" hidden>Add to your Home Screen</button>
+  <!-- The hill at the foot of Today comes up into the first card here, from home-start.js. -->
+  <section class="garden-page">
+    <h2 class="choose">Garden</h2>
+    <div class="panels">
+      <div class="panel hillside">
+        <div id="view" class="hill-view"></div>
+        <a id="shop" class="one" href="shop.html"><span class="words-of"><b>Petal Shop</b> <span class="meta count"></span></span><span class="go">Visit</span></a>
+      </div>
+      <div id="months" class="panel"></div>
     </div>
+  </section>
+
+  <section class="more-things">
+    <h2 class="choose">More</h2>
+    <div class="panels">
+      <div id="settings" class="panel settings"></div>
+      <div>
+        <h3>On your devices</h3>
+        <div class="list">
+          <button id="install" type="button" hidden>Add to your Home Screen</button>
+          <a id="move" href="move.html">Move to another device</a>
+          <button id="share" type="button">Share with family</button>
+        </div>
+        <h3>Help</h3>
+        <div class="list">
+          <button id="how" type="button">How it works</button>
+          <button id="news" type="button" hidden>What’s new</button>
+          <button id="broken" type="button">Something not working?</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
     <p class="love">Made with love, just for you.</p>
     <p class="small">No accounts and no tracking. Your name and games stay on this device. <a href="https://github.com/Muddl/puzzle-nook" target="_blank" rel="noopener">See the code</a></p>
+    <!-- A thank-you for anyone who wants to. It stays the last line, and nothing else in the app mentions it. -->
+    <p class="thanks">Enjoying Puzzle Nook? You can <a href="https://ko-fi.com/muddl" target="_blank" rel="noopener">buy Wade a coffee</a> on Ko-fi.</p>
   </footer>
 </main>
 
@@ -131,7 +155,7 @@
 </dialog>
 
   <!-- The bottom of the page: a cottage in the hills, with a flower for each day something was finished. garden.js plants them. -->
-  <div class="ground">
+  <section id="ground" class="ground" aria-label="The hill">
   <svg class="village" viewBox="0 0 390 190" aria-hidden="true">
     <defs><radialGradient id="window-light"><stop offset="0" stop-color="#F5C46B" stop-opacity=".75"/><stop offset="1" stop-color="#F5C46B" stop-opacity="0"/></radialGradient></defs>
     <g fill="var(--night,none)"><path d="M142 12a14 14 0 1 0 11 22 12 12 0 0 1-11-22z"/><g opacity=".75"><circle cx="18" cy="14" r="1.5"/><circle cx="92" cy="8" r="1.200"/><circle cx="112" cy="36" r="1"/><circle cx="188" cy="16" r="1.200"/><circle cx="286" cy="12" r="1.500"/><circle cx="312" cy="38" r="1"/><circle cx="352" cy="16" r="1.200"/><circle cx="380" cy="30" r="1"/></g></g>
@@ -146,13 +170,14 @@
     <path d="M0 100C80 78 150 92 220 94S340 88 390 100V190H0z" fill="var(--sage)"/>
     <path d="M20 57.4l9.9 17.6h-4.4l9.9 16.5h-5.5l9.9 16.5h-39.6l9.9 -16.5h-5.5l9.9 -16.5h-4.4z" fill="var(--sage-deep)"/><path d="M112 62.6l8.1 14.4h-3.6l8.1 13.5h-4.5l8.1 13.5h-32.4l8.1 -13.5h-4.5l8.1 -13.5h-3.6z" fill="var(--sage-deep)"/><path d="M140 52.8l10.8 19.2h-4.8l10.8 18h-6l10.8 18h-43.2l10.8 -18h-6l10.8 -18h-4.8z" fill="var(--sage-deep)"/><path d="M296 53.1l10.3 18.4h-4.6l10.3 17.2h-5.8l10.3 17.2h-41.4l10.3 -17.2h-5.8l10.3 -17.2h-4.6z" fill="var(--sage-deep)"/><path d="M322 70.9l7.6 13.6h-3.4l7.6 12.8h-4.2l7.6 12.8h-30.6l7.6 -12.8h-4.2l7.6 -12.8h-3.4z" fill="var(--sage-deep)"/>
   </svg>
-    <button id="garden" class="meadow" type="button" aria-haspopup="dialog" hidden></button>
-  </div>
+    <div id="garden" class="meadow" role="img" hidden></div>
+  </section>
 <!-- home-start.js shows these, once it knows the styles have them too. -->
 <nav id="tabs" class="tabs" aria-label="Pages" hidden>
   <button type="button" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fills" cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4 13H2.5M21.5 13H20M6.300 7.300 5.200 6.200M17.700 7.300l1.100-1.100M3 20.5h18"/></svg>Today</button>
   <button type="button" data-tab="games"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="fills"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg>Games</button>
-  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fills" d="M12 11.5c-3-1-4.5-3.5-4-6.5 1.5 0 2.5.7 4 2 1.5-1.300 2.5-2 4-2 .5 3-1 5.5-4 6.5z"/><path d="M12 11.5V21M12 18c-2.5 0-4.5-1-5.5-3M12 18c2.5 0 4.5-1 5.5-3"/></svg>More</button>
+  <button type="button" data-tab="garden"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fills" d="M12 11.5c-3-1-4.5-3.5-4-6.5 1.5 0 2.5.7 4 2 1.5-1.300 2.5-2 4-2 .5 3-1 5.5-4 6.5z"/><path d="M12 11.5V21M12 18c-2.5 0-4.5-1-5.5-3M12 18c2.5 0 4.5-1 5.5-3"/></svg>Garden</button>
+  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="fills"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g></svg>More</button>
 </nav>
 <script defer src="puzzles.js"></script>
 <script defer src="pictures.js"></script>
@@ -160,6 +185,7 @@
 <script defer src="look.js"></script>
 <script defer src="daily.js"></script>
 <script defer src="shop-things.js"></script>
+<script defer src="little.js"></script>
 <script defer src="garden.js"></script>
 <script defer src="news.js"></script>
 <script defer src="pick.js"></script>

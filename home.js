@@ -113,7 +113,7 @@
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
-    if (list === "urls") { home.showYours(); if (!home.kind) home.showEvery(); } // a kind's own list sees to itself, and has the button that was just tapped
+    if (list === "urls" && !home.kind) home.showEvery(); // a kind's own list sees to itself, and has the button that was just tapped
   }
   // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
   var CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -158,7 +158,7 @@
     return monthDay(d).slice(0, 2) + " " + names[d.getDay()] + " " + Math.ceil(d.getDate() / 7);
   }
 
-  var tabs = $("tabs"); // Today, Games and More, or null beside an older page
+  var tabs = $("tabs"); // Today, Games, Garden and More, or null beside an older page
 
   // ---- The sheet that slides up ----
   var sheet = $("sheet"), bar = $("sheet-bar"), whenClosed = null;

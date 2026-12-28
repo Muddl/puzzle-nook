@@ -69,28 +69,50 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* The games, laid out like apps: someone's own, then every one, or a kind at a time */
-.shelf h3,.mine h2{margin:0 0 .6rem;font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.15}
-#yours .icons,.mine .icons{margin-bottom:1.5rem}
-.mine{margin-top:1.5rem;text-align:left}
-.mine>.quiet{display:block;width:100%;background-color:var(--paper)}
+.pick h3,.more-things h3{margin:0 0 .6rem;font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.15}
+/* A little something for today: a card that turns over */
+.little{margin-top:1.4rem;perspective:60rem}
+.little-card{display:grid;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.little-card.over{transform:rotateY(180deg)}
+.little-side{position:relative;grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-width:0;padding:1.5rem min(1.4rem,5vw) 1.4rem;border-radius:1.6rem;background:var(--paper);text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.little-side::before{content:"";position:absolute;inset:.5rem;border:2px dashed var(--ochre);border-radius:1.2rem;opacity:.55;pointer-events:none}
+.little-back{transform:rotateY(180deg)}
+.little .picture{border-radius:50%}
+.little h2{font-family:inherit;font-weight:700;font-size:1.1rem;color:var(--terracotta-deep);outline:0}
+.little-words{font-family:Caprasimo,Georgia,serif;font-size:min(1.45rem,7vw);line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.fact .little-words{font-family:inherit;font-size:1.25rem;line-height:1.35}
+.little-side .quiet{position:relative;margin-top:.2rem}
+.rather .little-side:first-child .quiet{width:100%;margin:0}
+.little-or{margin:-.2rem 0;color:var(--soft)}
+.little-again{position:relative;min-height:44px;padding:.2rem .8rem;color:var(--soft);text-decoration:underline;text-underline-offset:.2em}
+.still .little-card{transition:none}
 .kinds{position:relative;display:flex;gap:.5rem;margin:0 -1.1rem .9rem;padding:.2rem 1.1rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .kinds::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:.35rem 1rem;border-radius:2rem;background:var(--paper);font-weight:700;font-size:1.1rem;line-height:1.15;transition:background .2s,color .2s}
 .chip[aria-pressed=true]{background:var(--button);color:#fff}
-.every{min-height:70vh} /* so a short list doesn't pull the page out from under the finger */
+.every{margin-bottom:1.8rem}
+.every h3{margin-top:1.5rem}
+.every>h3:first-child{margin-top:.3rem}
+.away-about{margin:-.3rem 0 .9rem;color:var(--soft);font-size:1.05rem;line-height:1.3;text-wrap:pretty}
 .every.sheet-body{padding:0;overflow:visible}
 .every.fresh{animation:arrive .3s}
-.kind{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:.3rem .2rem;text-align:left;font-weight:700;font-size:1.2rem;line-height:1.15}
-.kind::after{content:"";flex:none;margin-left:auto;width:.55rem;height:.55rem;margin-right:.2rem;border:solid var(--terracotta-deep);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(4.6rem,22%),1fr));gap:.7rem .3rem;margin:0 0 .7rem;padding:0;list-style:none}
 .icon{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:48px;color:inherit;text-align:center;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.1;overflow-wrap:anywhere;transition:transform .15s}
 .icon .picture{position:relative;width:4rem;height:4rem;border-radius:1.15rem;background:var(--paper)}
 .icon.got .picture>svg:last-child{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
 .elsewhere{position:absolute;left:calc(50% + 1rem);top:2.75rem;display:block;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--paper)}
 .elsewhere svg{display:block;width:100%;height:100%}
-.shelf+.tiles{margin-top:1.6rem}
-.more-things>h2{margin:0 0 1rem;font-size:min(2.1rem,8.8vw);line-height:1.1}
-/* Today, Games and More, along the bottom. The part that's showing has its name on the page, from home-start.js. */
+/* What the Garden and More are laid out on: cards like today's */
+.panels{display:grid;gap:1.1rem}
+.panel{min-width:0;padding:1.1rem min(1.1rem,4vw) 1.2rem;border-radius:1.6rem;background:var(--paper)}
+.hillside{padding:.55rem;overflow:hidden}
+.hill-view{overflow:hidden;border-radius:1.2rem;background:linear-gradient(var(--glow),var(--cream))}
+.hill-view .ground{padding-top:.6rem}
+.hillside .one b{display:block;font-size:1.3rem;line-height:1.1}
+.growing .sum{margin-top:0}
+.settings .pick-one legend,.settings label{font-weight:700}
+.more-things h3{margin-top:.4rem}
+/* Today, Games, Garden and More, along the bottom. The part that's showing has its name on the page, from home-start.js. */
 .tabs{position:fixed;z-index:2;inset:auto 0 0;display:flex;justify-content:center;padding:.3rem max(.5rem,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + .3rem) max(.5rem,env(safe-area-inset-left));background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -.2rem 1rem #43291d1a}
 .tabs button{position:relative;flex:0 1 9rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:52px;font-weight:700;font-size:min(1rem,5.5vw);line-height:1.15;color:var(--soft);border-radius:1rem;transition:color .2s}
 .tabs svg{width:1.75rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -99,14 +121,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tabs [aria-current] .fills{fill:currentColor}
 .tabs.news button:last-child::after{content:"";position:absolute;top:.2rem;left:calc(50% + .8rem);width:.6rem;height:.6rem;border-radius:50%;background:var(--terracotta)}
 .tabbed body{padding-bottom:calc(env(safe-area-inset-bottom) + .6rem + max(52px,1.85rem + min(1.15rem,6.325vw)))} /* as tall as they are */
-.tabbed.tab-today .pick,.tabbed.tab-today .more-things,.tabbed.tab-today footer,
-.tabbed.tab-games header,.tabbed.tab-games .today,.tabbed.tab-games .mine,.tabbed.tab-games .more-things,.tabbed.tab-games footer,.tabbed.tab-games .ground,
-.tabbed.tab-more header,.tabbed.tab-more .today,.tabbed.tab-more .mine,.tabbed.tab-more .pick{display:none}
-.tabbed.tab-games .choose-row{margin-top:0}
+.tabbed .pick,.tabbed .garden-page,.tabbed .more-things,.tabbed footer,
+.tabbed:not(.tab-today) header,.tabbed:not(.tab-today) .today,.tabbed:not(.tab-today) .little,.tabbed.tab-games .ground,.tabbed.tab-more .ground{display:none}
+.tabbed.tab-games .pick,.tabbed.tab-garden .garden-page,.tabbed.tab-more .more-things,.tabbed.tab-more footer{display:block}
+.tabbed .choose-row{margin-top:0}
+.tabbed .garden-page .choose,.tabbed .more-things .choose{margin:0 0 1.1rem;text-align:left}
 .tabbed .choose{font-size:min(2.1rem,8.8vw);line-height:1.1}
-.tabbed.tab-games main,.tabbed.tab-more main{animation:tab-in .25s}
+.tabbed:not(.tab-today) main{animation:tab-in .25s}
 @keyframes tab-in{from{opacity:0}}
-html:not(.tabbed) .mine>.quiet{display:none}
 .choose{font-size:1.45rem;margin:1.7rem 0 .8rem;text-align:center}
 .choose-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin:1.7rem 0 .8rem}
 .choose-row .choose{margin:0;text-align:left}
@@ -119,10 +141,6 @@ html:not(.tabbed) .mine>.quiet{display:none}
 .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;text-align:left;gap:.9rem;padding:.7rem 1rem}
 .tile:last-child:nth-child(odd) .picture{width:3.4rem;height:3.4rem;margin:0}
 .tile b{display:block;font-size:1.25rem;line-height:1.15}
-.pick>.tile.garden-tile{width:100%;margin-top:.75rem;padding:.8rem 1rem .7rem;flex-direction:column;text-align:center}
-.garden-tile b{display:inline;margin-right:.4rem}
-.bed{display:flex;justify-content:center;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
-.bed i{flex:0 1 2.8rem;height:100%}
 .flower{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:sprout .6s cubic-bezier(.2,.9,.3,1.2) backwards}
 .flower .stem{fill:var(--sage);stroke:var(--sage);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes sprout{from{transform:scale(.2);opacity:0}}
@@ -162,7 +180,6 @@ dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 .sheet-body ul{list-style:none;padding:0}
 .sheet-body li.puzzle{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.25rem .2rem;padding:.8rem 0;border-top:1.5px solid var(--line)}
 .sheet-body li.puzzle:first-child{border-top:0}
-.away{margin:1rem 0 0;padding-top:.9rem;border-top:1.5px solid var(--line);font-size:1.1rem;color:var(--sage-deep)}
 .name{display:block;font-weight:700;font-size:1.3rem;line-height:1.15;overflow-wrap:anywhere}
 .puzzle .meta{display:block;margin:0;font-size:1.02rem;line-height:1.25}
 .puzzle .picture{margin-right:.6rem}
@@ -283,10 +300,10 @@ button.finish.got{border-color:transparent}
 footer{margin-top:2.4rem;padding-top:1.2rem;border-top:1.5px solid var(--line);text-align:center;color:var(--soft);font-size:1.05rem}
 footer .love{margin-top:.6rem;font-weight:700}
 .list{overflow:hidden;margin-bottom:1.2rem;border-radius:1.2rem;background:var(--paper)}
-.list button{display:flex;align-items:center;width:100%;min-height:3.2rem;padding:.6rem 1.1rem;text-align:left;font-weight:500;font-size:1.2rem;line-height:1.2;color:var(--ink)}
-.list button:not([hidden])~button{border-top:1.5px solid var(--line)}
-.list button::after{content:"";order:2;flex:none;width:.6rem;height:.6rem;margin-left:auto;border:solid var(--terracotta-deep);border-width:.16rem .16rem 0 0;transform:rotate(45deg)}
-.list button:active{background:var(--tile)}
+.list>*{display:flex;align-items:center;width:100%;min-height:3.2rem;padding:.6rem 1.1rem;text-align:left;font-weight:500;font-size:1.2rem;line-height:1.2;color:var(--ink);text-decoration:none}
+.list>:not([hidden])~*{border-top:1.5px solid var(--line)}
+.list>*::after{content:"";order:2;flex:none;width:.6rem;height:.6rem;margin-left:auto;border:solid var(--terracotta-deep);border-width:.16rem .16rem 0 0;transform:rotate(45deg)}
+.list>*:active{background:var(--tile)}
 footer .small{margin-top:.8rem;font-size:1rem}
 footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-offset:.2em}
 .lost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;min-height:80vh;text-align:center}
@@ -303,18 +320,20 @@ footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-
 }
 @keyframes grow{from{transform:translateY(1.5rem) scale(.97);opacity:0}}
 @media (min-width:46rem){
-  main:not(.search){max-width:62rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:min(3rem,3.5vw);align-items:start}
+  main:not(.search){max-width:62rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:min(3rem,3.5vw);align-items:start}
   main:not(.search)>header,main:not(.search)>footer{grid-column:1/-1}
   main:not(.search) h1{font-size:2.8rem}
   .choose-row{margin-top:.4rem}
   main:not(.search)>.today{grid-column:1}
-  main:not(.search)>.pick{grid-column:2;grid-row:2/span 3}
-  main:not(.search)>.more-things{grid-column:1/-1}
-  /* There's room for the games beside today's three, so two tabs are enough. */
-  .tabbed.tab-today .pick,.tabbed.tab-games header{display:block}
+  main:not(.search)>.pick{grid-column:2;grid-row:2/span 2}
+  /* There's room for the games beside today's three, so they need no tab. */
+  .tabbed.tab-today .pick,.tabbed.tab-games header,.tabbed.tab-games .little{display:block}
   .tabbed.tab-games .today,.tabbed.tab-games .ground{display:block}
+  main:not(.search)>.garden-page,main:not(.search)>.more-things{grid-column:1/-1}
+  main:not(.search)>.little{grid-column:1;grid-row:3}
+  .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:min(3rem,3.5vw);align-items:start}
   .kinds{flex-wrap:wrap;margin:0 0 .9rem;padding:0;overflow:visible}
-  .tabbed .mine,.tabbed .tabs [data-tab=games]{display:none}
+  .tabbed .tabs [data-tab=games]{display:none}
   .tabbed.tab-games .tabs [data-tab=today]{color:var(--terracotta-deep)}
   .tabbed.tab-games .tabs [data-tab=today] .fills{fill:currentColor}
 }
@@ -322,12 +341,6 @@ footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-
   .tile:hover,.pill:hover{box-shadow:0 .2rem .9rem var(--shade)}
   .play:hover{background:var(--button-down)}
 }
-/* With room beside it, today's three stays in view while the list goes by. */
-@media (min-width:46rem) and (min-height:48rem){
-  main:not(.search)>.today{grid-row:2/span 3;align-self:stretch}
-  .stay{position:sticky;top:1rem} /* inside the section, so it stops above the footer */
-}
-
 /* ---- The Christmas look. look.js adds "christmas" to <html> on the dates in puzzles.js. ---- */
 .festive{display:none}
 .christmas .festive{display:block}
@@ -344,10 +357,10 @@ footer a,.thanks a{display:inline-block;padding:.35rem .2rem;color:inherit;text-
 html{overflow-x:clip}
 .christmas main{padding-bottom:1.2rem}
 /* The bottom of the page: the cottage, and the garden on the hill in front of it */
-.ground{position:relative;width:100%;max-width:44rem;margin:auto auto 0;padding-top:3.4rem}
+.ground{position:relative;width:100%;max-width:44rem;margin:auto auto 0;padding-top:1rem}
+.tab-today .ground{cursor:pointer}
 .village{display:block;width:100%;height:auto;overflow:visible}
 .meadow{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
-.sign{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.45rem 1.1rem;border-radius:2rem;background:var(--paper);line-height:1.2}
 /* How far up the hill things stand goes by the width, as the hill does, whatever the size of the text above it. */
 .meadow i{position:absolute;bottom:0;margin-bottom:10.6%;width:7.2%;pointer-events:none}
 .meadow .row-1{margin-bottom:5.6%;width:8%}
@@ -418,6 +431,7 @@ html{overflow-x:clip}
 .dark .garden,.dark .table{filter:brightness(.88)}
 
 /* ---- The other holidays. look.js adds "on-" and the look's name to <html>, on the dates in holidays.js. ---- */
+.date{margin-top:.3rem;color:var(--soft);line-height:1.2}
 .occasion{margin-top:.35rem;color:var(--soft)}
 .time{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.35rem;color:var(--soft);font-size:1.05rem;line-height:1.2}
 .time svg{flex:none;width:1.1rem;height:1.1rem}

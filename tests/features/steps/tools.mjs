@@ -11,7 +11,7 @@ export const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
 // The home page is in tabs on a phone, and side by side where there's room. This goes to the one that has something on it.
 export async function goTo(page, thing) {
   await expect(thing.first()).toBeAttached();
-  for (const tab of ["games", "more", "today"]) {
+  for (const tab of ["games", "garden", "more", "today"]) {
     if (await thing.first().isVisible()) return;
     const button = page.locator(`[data-tab="${tab}"]`);
     if (await button.isVisible()) await button.click();

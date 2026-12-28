@@ -49,15 +49,15 @@ Feature: Time played
     And they answer all the questions
     Then neither the game nor the finished note says anything about time
 
-  Scenario: Turned off in Options, and on again
+  Scenario: Turned off in the settings, and on again
     Given they open Sudoku
     When they play for 25 minutes
     And they open the home page
-    And they switch "Time played today" in Options
+    And they switch "Time played today" in the settings
     Then the home page says nothing about time
     When they open the page again
     Then the home page says nothing about time
-    When they switch "Time played today" in Options
+    When they switch "Time played today" in the settings
     Then it says "You’ve played for 25 minutes today"
 
   Scenario: Coming back to a game leaves it as it was

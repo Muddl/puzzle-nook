@@ -1,4 +1,4 @@
-// The Today part of the home page: the greeting, today's three, sharing them, someone's pick, and what falls and glows for the season.
+// The Today part of the home page: the greeting, today's three, sharing them, the small card, someone's pick, and what falls and glows for the season.
 (function () {
   "use strict";
   var home = window.home;
@@ -58,6 +58,7 @@
     if (wish) part = wish.length > 16 ? wish : wish.replace(" ", "\u00a0");
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
     $("greeting").textContent = part + (app.name ? ", " + app.name : "");
+    $("date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     if ($("occasion")) {
       $("occasion").hidden = !holiday || !holiday.today || !!wish;
       $("occasion").textContent = holiday ? "Today is " + holiday.name : "";
@@ -73,10 +74,18 @@
       home.showTiles();
       showDrift(christmas);
       showEmblem(christmas);
+      showLittle();
     }
     home.showGarden();
     showPick();
     showThree();
+  }
+
+  // A riddle, a fact or a "would you rather", from little.js. What was done with it stays for the day.
+  function showLittle() {
+    var day = dayNumber(new Date()), was = load("little", {});
+    $("little").hidden = !window.little;
+    if (window.little) window.little.fill($("little"), day, was.day === day && was.did, function (did) { save("little", { day: day, did: did }); });
   }
 
   // The ticks already seen, or null on the first visit. The page can draw itself twice as it opens, so new ones stay new for a moment.

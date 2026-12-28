@@ -30,7 +30,7 @@
     document.getElementById("holidays").appendChild(b);
   });
 
-  // These change this page only. The app's own choice is in Options.
+  // These change this page only. The app's own choice is under More.
   function pick(name, now, change) {
     document.querySelectorAll('input[name="' + name + '"]').forEach(function (dot) {
       dot.checked = dot.value === now;

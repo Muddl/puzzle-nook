@@ -44,7 +44,7 @@ Then("everything that slides up follows the rules", async ({ page, kept }) => {
   });
   await open(page, "./", kept.time, kept.colors);
   const menus = await page.locator("[data-menu]").evaluateAll((all) => all.map((b) => b.dataset.menu));
-  const openers = [...menus.map((name) => `[data-menu="${name}"]`), '[data-tab="more"]', "#garden", "#news", "#options", "#install"];
+  const openers = [...menus.map((name) => `[data-menu="${name}"]`), '[data-tab="garden"]', '[data-tab="more"]', "#news", "#how", "#install"];
   for (const opener of openers) await step(page, opener, async () => {
     await goTo(page, page.locator(opener));
     await page.locator(opener).click();
@@ -120,10 +120,10 @@ Then("the Tab key reaches the buttons on every page, and shows where it is", asy
   });
 });
 
-When("they open Options from the keyboard", async ({ page, kept }) => {
+When("they open “How it works” from the keyboard", async ({ page, kept }) => {
   await open(page, "./", kept.time);
-  await goTo(page, page.locator("#options"));
-  await page.locator("#options").focus();
+  await goTo(page, page.locator("#how"));
+  await page.locator("#how").focus();
   await page.keyboard.press("Enter");
 });
 
@@ -137,7 +137,7 @@ Then("the Tab key stays in the sheet", async ({ page }) => {
 Then("the Escape key closes it, and goes back to the button", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(sheet(page)).toBeHidden();
-  await expect(page.locator("#options")).toBeFocused();
+  await expect(page.locator("#how")).toBeFocused();
 });
 
 Then("no page runs off the side, even with more room between letters", async ({ page, kept }) => {

@@ -205,11 +205,11 @@ Then("the next time that puzzle comes, it's a new one", async ({ page, kept }) =
 });
 
 Then("they are looking at the garden", async ({ page, context, kept }) => {
-  kept.garden = button(page, /^Your garden/);
-  kept.grown = () => sheet(page).getByRole("img");
+  kept.garden = page.locator("#garden");
+  kept.grown = () => page.locator("#months").getByRole("img");
   // Finish one on another website, since that takes a single tap.
   kept.finishOne = async (game) => {
-        await openKind(page, "Other websites");
+        await openKind(page, game.group);
         const row = listed(page).locator(".puzzle").filter({ hasText: game.short || game.about });
         const opening = context.waitForEvent("page");
         await row.getByRole("link", { name: "Play " + game.name }).click();
@@ -220,7 +220,7 @@ Then("they are looking at the garden", async ({ page, context, kept }) => {
 });
 
 Then("the garden is bare grass before the first puzzle is finished", async ({ kept }) => {
-  await expect(kept.garden).toContainText("Finish a puzzle, and a flower grows");
+  await expect(kept.garden).toHaveAccessibleName("Your garden, ready for its first flower");
   await expect(kept.garden.locator("svg")).toHaveCount(0);
 });
 
@@ -228,12 +228,12 @@ Then("finishing one grows a flower", async ({ page, kept }) => {
   kept.game = await outsideGame(page);
   kept.row = await kept.finishOne(kept.game);
   await goTo(page, page.locator("#garden"));
-  await expect(kept.garden).toHaveText("Your garden 1 flower");
+  await expect(kept.garden).toHaveAccessibleName("Your garden, 1 flower");
   await expect(kept.garden.locator("svg")).toHaveCount(1);
 });
 
 Then("taking it back takes the flower away", async ({ page, kept }) => {
-  await openKind(page, "Other websites");
+  await openKind(page, kept.game.group);
   await kept.row.getByRole("button", { name: "Finished today" }).click();
   await expect(page.locator("#garden svg")).toHaveCount(0);
   await kept.row.getByRole("button", { name: "I finished it" }).click();
@@ -248,23 +248,23 @@ Then("one of our own games grows one too, even when the home page isn't opened t
   await page.goto("jigsaw.html");
   await finishJigsaw(page);
   await page.goto("./");
-  await expect(kept.garden).toHaveText("Your garden 3 flowers");
+  await expect(kept.garden).toHaveAccessibleName("Your garden, 3 flowers");
 });
 
 Then("the garden shows this month, with a flower on the right day", async ({ page, kept }) => {
-  await kept.garden.click();
-  await expect(sheet(page)).toContainText("January 2027");
+  await goTo(page, page.locator("#months"));
+  await expect(page.locator("#months")).toContainText("January 2027");
   await expect(kept.grown()).toHaveCount(1);
   await expect(kept.grown()).toHaveAccessibleName("January 2: 1 puzzle finished");
-  await expect(sheet(page)).toContainText("January grows snowdrops");
+  await expect(page.locator("#months")).toContainText("January grows snowdrops");
 });
 
 Then("the garden shows the month before too", async ({ page, kept }) => {
   await expect(button(page, "The month after")).toBeDisabled();
   await button(page, "The month before").click();
-  await expect(sheet(page)).toContainText("December 2026");
+  await expect(page.locator("#months")).toContainText("December 2026");
   await expect(kept.grown()).toHaveCount(2);
-  await expect(sheet(page)).toContainText("December grows poinsettias");
+  await expect(page.locator("#months")).toContainText("December grows poinsettias");
   await expect(button(page, "The month before")).toBeDisabled();
 });
 

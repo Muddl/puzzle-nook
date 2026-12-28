@@ -142,7 +142,7 @@
       if (!navigator.clipboard || !navigator.clipboard.readText) return byHand("");
       navigator.clipboard.readText().then(function (text) { if (text.trim()) read(text); else byHand("There’s nothing to paste yet. Copy the link first."); }, function () { byHand(isApple ? "That didn’t paste. Tap “Paste a copy” again and choose “Allow Paste”, or use the box." : ""); });
     });
-    return box("Bring one in here", [el("p", "", empty ? "On your other device, open Puzzles, tap Options, then “Move to another device”. Send yourself a copy, copy its link, and paste it here." :
+    return box("Bring one in here", [el("p", "", empty ? "On your other device, open Puzzles, tap More, then “Move to another device”. Send yourself a copy, copy its link, and paste it here." :
       "Have a link from your other device? Copy it, then paste it here."), paste,
       isApple ? el("p", "note", "If it asks, tap “Allow Paste”.") : null, by]); // the iPhone's own question has “Don’t Allow Paste” as its big blue button
   }
@@ -212,7 +212,7 @@
     var link = location.href, copy, steps = el("ol", "steps");
     try { copy = saves.unpack(link); } catch (e) { return false; }
     if (saves.isEmpty(copy)) return false;
-    ["Tap <b>Copy it</b> below", "Open <b>Puzzles</b> from your Home Screen", "Tap <b>More</b>, then <b>Options</b>, then <b>Move to another device</b>", "Tap <b>Paste a copy</b>. If it asks, tap <b>Allow Paste</b>"].forEach(function (words) {
+    ["Tap <b>Copy it</b> below", "Open <b>Puzzles</b> from your Home Screen", "Tap <b>More</b>, then <b>Move to another device</b>", "Tap <b>Paste a copy</b>. If it asks, tap <b>Allow Paste</b>"].forEach(function (words) {
       var li = el("li"), s = el("span");
       s.innerHTML = words;
       li.appendChild(s);

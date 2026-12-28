@@ -58,9 +58,8 @@ Then("they remember everything that's saved", async ({ page, kept }) => {
   kept.before = await saved(page);
 });
 
-Then("Options has a way to move", async ({ page }) => {
-  await goTo(page, page.locator("#options"));
-  await page.locator("#options").click();
+Then("More has a way to move", async ({ page }) => {
+  await goTo(page, page.locator("#move"));
   await follow(page, page.getByRole("link", { name: "Move to another device" }));
 });
 
@@ -96,13 +95,13 @@ Then("the name, colors, garden and favorites are there", async ({ kept }) => {
   expect((await saved(kept.other)).garden).toEqual(kept.before.garden);
   expect(kept.before["sudoku-level"]).toBeTruthy();
   expect((await saved(kept.other))["sudoku-level"], "Sudoku opens at the level played last").toEqual(kept.before["sudoku-level"]);
-  await openKind(kept.other, "Favorites");
-  await expect(listed(kept.other).getByRole("link", { name: "Play Pie" })).toHaveAttribute("href", "https://example.com/pie");
+  await goTo(kept.other, listed(kept.other));
+  await expect(kept.other.locator("#yours").getByRole("link", { name: "Pie on another website" })).toHaveAttribute("href", "https://example.com/pie");
 });
 
 Then("every game carries on where it was", async ({ page, kept }) => {
   const after = await saved(kept.other), games = await page.evaluate(() => Object.keys(window.saves.GAMES));
-  const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "played", "petals", "shop", "sudoku-level", "three", "welcomed"];
+  const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "little", "name", "news", "played", "petals", "shop", "sudoku-level", "three", "welcomed"];
   // A new game has to be listed in saves.js, or its progress would stay behind.
   expect(Object.keys(kept.before).filter((k) => !games.includes(k) && !others.includes(k))).toEqual([]);
   for (const key of games.filter((k) => k in kept.before)) {
@@ -459,8 +458,8 @@ Then("only what passed the checks was saved", async ({ page, kept }) => {
 
 Then("the home page and its menus still work", async ({ page }) => {
   await page.goto("./");
-  await openKind(page, "Favorites");
-  await expect(listed(page)).toContainText("Sudoku");
+  await goTo(page, listed(page));
+  await expect(page.locator("#yours")).toContainText("Sudoku");
   await expect(page.locator("main img")).toHaveCount(0);
 });
 

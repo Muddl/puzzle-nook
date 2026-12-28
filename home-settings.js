@@ -1,4 +1,4 @@
-// The More part of the home page: making and asking for puzzles, Options, the welcome, What's new, installing and sharing.
+// The More part of the home page: making and asking for puzzles, the settings, the welcome, What's new, installing and sharing.
 (function () {
   "use strict";
   var home = window.home;
@@ -12,8 +12,6 @@
     box.textContent = "";
     box.appendChild(letterTile());
     box.appendChild(askTile());
-    if (window.SHOP) box.appendChild(home.shopTile());
-    home.showPetals();
   }
 
   // To the page for making a word search out of your own words, and sending it.
@@ -137,9 +135,9 @@
     b.type = "button";
     b.addEventListener("click", function () {
       closeSheet();
-      if (document.documentElement.classList.contains("tabbed")) home.goTab("games");
-      home.pickKind(home.LIKED);
-      $("kinds").scrollIntoView();
+      home.goTab("games");
+      if (home.kind) home.pickKind("");
+      scrollTo(0, 0);
     });
     return b;
   }
@@ -147,6 +145,7 @@
   // ---- The welcome: a name for this device, then how it works ----
   function setName(name) {
     app.name = name.trim();
+    if (document.activeElement !== $("your-name")) $("your-name").value = app.name;
     save("name", app.name);
     home.showToday();
   }
@@ -207,7 +206,7 @@
     openSheet("How it works", [list, go], welcomed, true);
   }
 
-  // ---- Options ----
+  // ---- Settings ----
   // One of a few choices, side by side.
   function pickOne(title, choices, chosen, pick) {
     var box = el("fieldset", "pick-one"), row = el("div");
@@ -249,38 +248,26 @@
       setTimeout(function () { page.classList.remove("changing"); }, 500);
     });
   }
-  function showOptions() {
-    var form = el("form", "ask"), field = nameField("Your name"), box = field.querySelector("input");
-    box.addEventListener("input", function () { setName(box.value); });
-    form.addEventListener("submit", function (e) { e.preventDefault(); box.blur(); });
+  function showSettings() {
+    var box = $("settings"), form = el("form", "ask"), field = nameField("Your name"), name = field.querySelector("input");
+    name.id = field.querySelector("label").htmlFor = "your-name"; // the welcome has one too
+    name.addEventListener("input", function () { setName(name.value); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); name.blur(); });
     form.appendChild(field);
-
-    var toggle = onOff("Little animations", !still(), function (on) {
+    box.appendChild(form);
+    box.appendChild(colorChoice());
+    box.appendChild(onOff("Little animations", !still(), function (on) {
       document.documentElement.classList.toggle("still", !on);
       save("animations", on);
-    });
-    var time = window.playtime ? [onOff("Time played today", load("timeShown", true), function (on) { // from look.js
+    }));
+    if (window.playtime) box.appendChild(onOff("Time played today", load("timeShown", true), function (on) { // from look.js
       save("timeShown", on);
       window.playtime.show();
-    })] : [];
-
-    var how = el("button", "quiet", "How it works");
-    how.type = "button";
-    how.addEventListener("click", function () { showHowTo("Got it"); });
-    var move = el("a", "quiet", "Move to another device");
-    move.href = "move.html";
-    var broken = el("button", "quiet", "Something not working?");
-    broken.type = "button";
-    broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
-    // A thank-you for anyone who wants to. It stays the last line here, and nothing else in the app mentions it.
-    var thanks = el("p", "thanks", "Enjoying Puzzle Nook? You can "), coffee = el("a", "", "buy Wade a coffee");
-    coffee.href = "https://ko-fi.com/muddl";
-    coffee.target = "_blank";
-    coffee.rel = "noopener";
-    thanks.append(coffee, " on Ko-fi.");
-    openSheet("Options", [form, colorChoice(), toggle].concat(time, [how, move, broken, thanks]));
+    }));
   }
-  if ($("options")) $("options").addEventListener("click", showOptions);
+  showSettings();
+  $("how").addEventListener("click", function () { showHowTo("Got it"); });
+  $("broken").addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", this.parentNode); });
 
   // ---- What's new ----
   // A dot shows when something was added since this person last looked. Someone brand new hasn't missed anything.

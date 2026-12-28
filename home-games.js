@@ -1,4 +1,4 @@
-// The Games part of the home page: someone's own games, then every game of ours, or one kind at a time.
+// The Games part of the home page: someone's own games, then every other game, or one kind at a time.
 (function () {
   "use strict";
   var home = window.home;
@@ -27,7 +27,6 @@
       if (at < 0) favorites.push(p.name); else favorites.splice(at, 1);
       save("favorites", favorites);
       heart.setAttribute("aria-pressed", String(at < 0));
-      showYours(true);
     });
     [pictureOf(p), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
@@ -37,15 +36,6 @@
     var list = el("ul");
     items.forEach(function (p) { list.appendChild(row(p)); });
     return list;
-  }
-  // The ones on other websites, in a menu of their own, kind by kind.
-  function websites(items) {
-    var out = [el("p", "hint", "These open on other websites, which may show ads. If one ever asks you to pay or sign up, just come back and pick another.")];
-    home.groups.forEach(function (g) {
-      var some = items.filter(function (p) { return p.group === g; });
-      if (some.length) out.push(el("h3", "away", g), rows(some));
-    });
-    return out;
   }
   // Other websites can't open without a signal, but everything of ours can.
   function showOffline() {
@@ -97,41 +87,9 @@
     most.sort(function (a, b) { return b.many - a.many || b.last - a.last || a.at - b.at; });
     return hearts.concat(most.slice(0, Math.max(0, ROOM - hearts.length)).map(function (one) { return one.puzzle; }));
   }
-  // They're in two places: a few under today's three, and all of them at the top of Games.
-  function showYours(tapped) {
-    var items = yours(), all = $("yours"), few = $("mine"), list = $("every"), was = list && list.getBoundingClientRect().top, page = document.documentElement;
-    if (all) {
-      all.hidden = !items.length;
-      icons(all.querySelector(".icons"), items);
-      $("every-label").hidden = !items.length; // on its own it would only say "Games" twice
-      // What's below stays where it was, under the finger that tapped a heart. Chrome would see to it too, a moment later, and Safari wouldn't.
-      if (tapped) {
-        var along = $("kinds").scrollLeft;
-        showKinds(); // "Favorites" comes with the first heart, and goes with the last
-        $("kinds").scrollLeft = along;
-        page.style.overflowAnchor = "none";
-        scrollBy(0, list.getBoundingClientRect().top - was);
-        // A short list on a tall screen leaves the page nowhere to go, so it gets the room.
-        if (list.getBoundingClientRect().top - was > 1) {
-          list.style.minHeight = innerHeight + "px";
-          scrollBy(0, list.getBoundingClientRect().top - was);
-        }
-        requestAnimationFrame(function () { requestAnimationFrame(function () { page.style.overflowAnchor = ""; }); });
-      }
-    }
-    if (few) {
-      few.querySelector("section").hidden = !items.length;
-      icons(few.querySelector(".icons"), items.slice(0, 4));
-    }
-  }
-
-  // ---- Every game: all of ours to begin with, or one kind at a time, with a line about each and a heart. ----
-  var LIKED = "Favorites", AWAY = "Other websites", SHORT = { "Pictures and places": "Pictures", "Just for fun": "Fun" };
-  function kinds() {
-    var out = favorites().length || home.kind === LIKED ? [LIKED] : [];
-    home.groups.forEach(function (g) { if (home.puzzles.some(function (p) { return p.group === g && !website(p); })) out.push(g); });
-    return out.concat(home.puzzles.some(website) ? AWAY : []);
-  }
+  // ---- Every game: all of them to begin with, or one kind at a time, with a line about each and a heart. ----
+  var SHORT = { "Pictures and places": "Pictures", "Just for fun": "Fun" };
+  function kinds() { return home.groups.filter(function (g) { return home.puzzles.some(function (p) { return p.group === g; }); }); }
   function showKinds() {
     var box = $("kinds"), all = kinds();
     if (all.indexOf(home.kind) < 0) home.kind = "";
@@ -158,35 +116,39 @@
     if (box.scrollTo) box.scrollTo({ left: to, behavior: still() ? "auto" : "smooth" }); else box.scrollLeft = to;
   }
   function showEvery(fresh) {
-    var box = $("every"), ours = home.puzzles.filter(function (p) { return !website(p); });
-    if (!box) return;
-    box.textContent = box.style.minHeight = "";
-    if (!home.kind) {
-      box.appendChild(el("ul", "icons"));
-      icons(box.lastChild, ours);
-    } else (home.kind === LIKED ? [rows(favorites())] : home.kind === AWAY ? websites(home.puzzles.filter(website)) : [rows(ours.filter(function (p) { return p.group === home.kind; }))])
-      .forEach(function (part) { box.appendChild(part); });
+    var box = $("every"), theirs = home.kind ? [] : yours(), some = home.puzzles.filter(function (p) { return home.kind ? p.group === home.kind : theirs.indexOf(p) < 0; }), away = some.filter(website);
+    function list(items) {
+      if (home.kind) return rows(items);
+      var ul = el("ul", "icons");
+      icons(ul, items);
+      return ul;
+    }
+    box.textContent = "";
+    // Someone's own come first, and aren't listed again below.
+    if (theirs.length) {
+      box.appendChild(el("h3", "", "Your games"));
+      box.appendChild(list(theirs));
+      box.lastChild.id = "yours";
+      box.appendChild(el("h3", "", "More games"));
+    }
+    box.appendChild(list(some.filter(function (p) { return !website(p); })));
+    if (away.length) {
+      box.appendChild(el("h3", "", "On other websites"));
+      box.appendChild(el("p", "away-about", "These may show ads. If one asks you to pay or sign up, just come back and pick another."));
+      box.appendChild(list(away));
+    }
+    home.showLevels();
     box.classList.toggle("sheet-body", !!home.kind); // its rows look like the ones in a sheet
     box.classList.remove("fresh");
     if (fresh) { void box.offsetWidth; box.classList.add("fresh"); }
   }
   function showGames() {
-    var shelf = $("shelf");
-    if (!shelf) { // a copy of the page saved before an update
-      if (!$("tiles")) return;
-      shelf = el("div", "shelf");
-      shelf.id = "shelf";
-      $("tiles").parentNode.insertBefore(shelf, $("tiles"));
-    }
-    if (!$("every")) shelf.innerHTML = '<section id="yours" hidden><h3>Your games</h3><ul class="icons"></ul></section><h3 id="every-label">Every game</h3>' +
-      '<div id="kinds" class="kinds" role="group" aria-label="Kinds of games"></div><div id="every" class="every"></div>';
     showKinds();
     showEvery();
-    showYours();
   }
 
   Object.assign(home, {
-    rows: rows, showOffline: showOffline, showYours: showYours, LIKED: LIKED, kinds: kinds, pickKind: pickKind, showEvery: showEvery,
+    rows: rows, showOffline: showOffline, kinds: kinds, pickKind: pickKind, showEvery: showEvery,
     showGames: showGames
   });
 })();

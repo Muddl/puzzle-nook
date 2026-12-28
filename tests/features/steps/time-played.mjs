@@ -31,15 +31,13 @@ When("they answer all the questions", async ({ page }) => {
     await page.clock.runFor(1000);
   }
 });
-When("they switch {string} in Options", async ({ page }, name) => {
-  await goTo(page, page.locator("#options"));
-  await button(page, "Options").click();
-  const it = sheet(page).getByRole("switch", { name }), was = await it.getAttribute("aria-checked");
+When("they switch {string} in the settings", async ({ page }, name) => {
+  const it = page.locator("#settings").getByRole("switch", { name });
+  await goTo(page, page.locator("#settings"));
+  const was = await it.getAttribute("aria-checked");
   await it.click();
   await expect(it).toHaveAttribute("aria-checked", String(was !== "true"));
-  await done(page);
-  await page.clock.runFor(1000);
-  await expect(sheet(page)).toBeHidden();
+  await page.locator('[data-tab="today"]').click();
 });
 When("they play in another tab, and come back", async ({ page }) => {
   await page.evaluate(() => { window.stayed = true; });

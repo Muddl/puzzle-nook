@@ -39,7 +39,7 @@ Feature: The home page
     And one tap opens a game
     And one that's finished today has a check mark, for the eye and the ear
     And the check mark is gone the next day
-    And the games on other websites are together in a menu of their own
+    And the games on other websites are together, after ours
 
   @slow
   Scenario: A different three each day

@@ -10,20 +10,28 @@
   if (!home) return;
   var ready = home.ready, $ = home.$, load = home.load, still = home.still, tabs = home.tabs, sheet = home.sheet;
 
-  // ---- The tabs along the bottom: Today, Games and More. ----
-  // Beside an older page or older styles there are none, and everything is on one long page.
-  var tab = "today", places = {};
-  function showTab(which) {
-    tab = which === "games" || which === "more" ? which : "today";
-    ["today", "games", "more"].forEach(function (t) {
-      document.documentElement.classList.toggle("tab-" + t, t === tab);
-      var b = tabs.querySelector('[data-tab="' + t + '"]');
-      if (t === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-      // To a screen reader, its name is the title of the page while the greeting is out of sight, and what's under it moves up too.
-      if (t !== "today") document.querySelectorAll(t === "games" ? ".pick h2, .pick h3" : ".more-things h2, .more-things h3").forEach(function (h) {
+  // ---- The tabs along the bottom: Today, Games, Garden and More. ----
+  var TABS = { today: "", games: ".pick", garden: ".garden-page", more: ".more-things" };
+  var tab = "today", places = {}, foot = $("ground").parentNode, after = $("ground").nextSibling;
+  // To a screen reader, a tab's name is the title of the page while the greeting is out of sight, and what's under it moves up too.
+  function showLevels() {
+    Object.keys(TABS).forEach(function (t) {
+      if (TABS[t]) document.querySelectorAll(TABS[t] + " h2, " + TABS[t] + " h3").forEach(function (h) {
         if (t === tab) h.setAttribute("aria-level", h.tagName === "H2" ? "1" : "2"); else h.removeAttribute("aria-level");
       });
     });
+  }
+  home.showLevels = showLevels;
+  function showTab(which) {
+    tab = which in TABS ? which : "today";
+    Object.keys(TABS).forEach(function (t) {
+      document.documentElement.classList.toggle("tab-" + t, t === tab);
+      var b = tabs.querySelector('[data-tab="' + t + '"]');
+      if (t === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    showLevels();
+    // There's one hill. It's the foot of Today, and the view in the garden.
+    if (tab === "garden") $("view").appendChild($("ground")); else if ($("ground").parentNode !== foot) foot.insertBefore($("ground"), after);
   }
   function goTab(name) {
     var again = name === tab;
@@ -40,12 +48,9 @@
       var b = e.target.closest("button");
       if (b) goTab(b.getAttribute("data-tab"));
     });
-    $("all-games").addEventListener("click", function () {
-      goTab("games");
-      scrollTo(0, 0);
-      tabs.querySelector("[aria-current]").focus({ preventScroll: true }); // this button has gone from sight
-    });
   }
+  $("garden").addEventListener("click", function () { if (tab === "today") goTab("garden"); }); // the tab does the same
+
   // A Home Screen app doesn't share its memory with Safari, so on a phone or tablet the Home Screen steps
   // come first and the installed app does the welcoming. "Not now" goes on to the welcome right here.
   // Someone who was sent a friend's three gets to play them first. The steps and the welcome wait for another visit.
@@ -69,9 +74,10 @@
 
   // Coming back from a puzzle opens the page where it was left. A new day, or opening the app afresh, starts at the top.
   // It's kept for this visit only, and some browsers don't allow even that.
-  function kindsTop() { return $("kinds") ? $("kinds").getBoundingClientRect().top : 0; }
+  // How far down the screen the games that aren't their own begin.
+  function listTop() { var list = $("every").querySelector(":scope > ul:not(#yours)"); return list && list.offsetParent ? list.getBoundingClientRect().top : null; }
   addEventListener("pagehide", function () {
-    try { sessionStorage.setItem("place", JSON.stringify([new Date().toDateString(), scrollY, tab, home.kind, kindsTop()])); } catch (e) {}
+    try { sessionStorage.setItem("place", JSON.stringify([new Date().toDateString(), scrollY, tab, home.kind, listTop()])); } catch (e) {}
   });
   try {
     var place = JSON.parse(sessionStorage.getItem("place"));
@@ -81,7 +87,7 @@
       if (document.documentElement.classList.contains("tabbed")) showTab(place[2]);
       if (place[3] && home.kinds().indexOf(place[3]) >= 0) home.pickKind(place[3]);
       // The game that was played may have joined their own at the top, with a row more. The list below goes back where it was on the screen.
-      var spot = function () { return top && place[4] < innerHeight / 2 && $("kinds").offsetParent ? kindsTop() + scrollY - place[4] : top; };
+      var spot = function () { return top && typeof place[4] === "number" && place[4] < innerHeight / 2 && listTop() !== null ? listTop() + scrollY - place[4] : top; };
       scrollTo(0, spot());
       // The page changes height a little as its letters arrive, so go there once more, unless they've moved it since.
       ["touchstart", "wheel", "keydown"].forEach(function (how) { addEventListener(how, function () { moved = true; }, { passive: true, once: true }); });
