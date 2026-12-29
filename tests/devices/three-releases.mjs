@@ -29,7 +29,7 @@ const files = spawn("python3", ["tests/server.py", "0", live], { stdio: ["ignore
 files.stdout.once("data", (words) => {
   const inner = /port (\d+)/.exec(words)[1];
   createServer((asked, answer) => {
-    const which = /^\/publish\/(second|third)$/.exec(asked.url)?.[1];
+    const which = ["second", "third"].find((one) => asked.url === "/publish/" + one);
     if (which) {
       publish(which);
       console.log(`The ${which} release is online`);
