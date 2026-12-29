@@ -140,39 +140,75 @@ try {
   step("Opened from the icon, as an app");
 
   // ---- A new release ----
-  const see = async (pattern) => { if (!await find(pattern, 120)) throw new Error("Never saw " + pattern); step("Saw " + pattern); };
+  // Android's own list of what's on the screen often has only "Web View" for our page, so this asks Chrome what the page says. It only
+  // looks in for a moment each time, because a page that is being looked at doesn't rest as it would on someone's phone.
   const home = async () => { adb("shell", "input", "keyevent", "KEYCODE_HOME"); await wait(3); };
-  const publish = async (which) => step(/The \w+ release is online/.exec(await (await fetch(site + "publish/" + which)).text())[0]);
+  const close = async () => { // the app runs in Chrome
+    await home();
+    adb("shell", "am", "force-stop", "com.android.chrome");
+    adb("shell", 'echo "_ --disable-fre --no-default-browser-check" > /data/local/tmp/chrome-command-line'); // no questions for a new Chrome
+    await wait(2);
+  };
   const open = async () => { await tap(/^Puzzles$/); await wait(5); };
-  if (await find(/^Continue$/, 20)) {
-    await tap(/^Continue$/);
-    await tap(/^Let’s play$/);
+  const publish = async (which) => step(/The \w+ release is online/.exec(await (await fetch(site + "publish/" + which)).text())[0]);
+  async function ask(what) { // in the app, not in a tab of Chrome's that has the same page. Gives undefined when it isn't there yet
+    const door = /@(\S*devtools_remote\S*)/.exec(adb("shell", "cat", "/proc/net/unix"))?.[1];
+    if (!door) return;
+    adb("forward", "tcp:9333", "localabstract:" + door);
+    const all = await (await fetch("http://127.0.0.1:9333/json", { signal: AbortSignal.timeout(5000) })).json();
+    for (const { webSocketDebuggerUrl: address } of all.filter((one) => one.type === "page" && one.url.startsWith(site) && one.webSocketDebuggerUrl)) {
+      const line = new WebSocket(address);
+      try {
+        const answer = await new Promise((done, fail) => {
+          setTimeout(() => fail(new Error("No answer")), 8000);
+          line.onerror = () => fail(new Error("No line to the page"));
+          line.onmessage = (said) => done(JSON.parse(said.data).result?.result?.value);
+          line.onopen = () => line.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { returnByValue: true, userGesture: true,
+            expression: `matchMedia("(display-mode: standalone)").matches && !document.hidden ? { is: ${what} } : null` } }));
+        });
+        if (answer) return answer.is;
+      } finally { line.close(); }
+    }
   }
-  await see(/This is the first release/);
-  await wait(20); // the whole release is saved in the background
+  async function until(what, name, seconds = 120) {
+    let last;
+    for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(3)) {
+      try { if (await ask(what)) return step(name); last = "it wasn't so"; } catch (e) { last = e.message; }
+    }
+    throw new Error(`Never: ${name} (${last})`);
+  }
+  const see = (words) => until(`document.body.innerText.includes(${JSON.stringify(words)})`, "Saw " + words);
+  const pressed = (words) => until(`(() => { const b = [...document.querySelectorAll("button")].find((b) => b.offsetParent && b.textContent === ${JSON.stringify(words)}); if (b) setTimeout(() => b.click()); return !!b; })()`, "Tapped " + words);
+  const quiet = async () => { await wait(6); if (await ask('!!document.getElementById("fresh").firstChild') !== false) throw new Error("It still says there's a new one"); };
+
+  await close(); // so that Playwright has let go of Chrome
+  await open();
+  await see("This is the first release");
+  await pressed("Continue");
+  await pressed("Let’s play");
+  await until("navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === \"activated\"", "All of it is saved");
   // Left open while they do something else, as people do.
   await home();
   await publish("second");
   await open();
-  await see(/A new version is ready/);
-  await see(/This is the first release/);
+  await see("A new version is ready");
+  await see("This is the first release");
   picture("update-ready");
-  await tap(/^Update$/);
-  await see(/This is the second release/);
+  await pressed("Update");
+  await see("This is the second release");
+  await quiet();
   picture("update-done");
   // Closed, and opened again after a release. The first time is still the one before, and says so.
-  await home();
-  adb("shell", "am", "force-stop", "com.android.chrome"); // the app runs in it
+  await close();
   await publish("third");
   await open();
-  await see(/This is the second release/);
-  await see(/A new version is ready/);
+  await see("This is the second release");
+  await see("A new version is ready");
   // Left alone, it's simply there the next time.
-  await home();
-  adb("shell", "am", "force-stop", "com.android.chrome");
+  await close();
   await open();
-  await see(/This is the third release/);
-  if (await find(/A new version is ready/, 6)) throw new Error("It still says there's a new one");
+  await see("This is the third release");
+  await quiet();
   picture("update-left-alone");
 } catch (e) {
   lost(e.message);
