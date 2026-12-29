@@ -19,9 +19,13 @@ class InstallSteps: Phone {
   @discardableResult func add(from app: XCUIApplication, name: String, picture called: String) -> Bool { // false if there was no Add button to press
     sleep(3) // a tap while the list is still sliding in misses
     picture(called + "-share")
-    if find(app, ["Add to Home Screen"], wait: 5) == nil, let more = find(app, ["View More"], wait: 2) {
-      print("STEP it may be under View More")
+    // It may be at the end of the bottom row, under View More, which a new phone calls just More, as it does another at the end of the row of apps.
+    // The first tap can be lost while the list is still filling up.
+    let more = app.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell' AND label IN {'More', 'View More'}")).firstMatch
+    for _ in 1...3 where find(app, ["Add to Home Screen"], wait: 5) == nil && ready(more, false) {
+      print("STEP it may be under \(more.label)")
       more.tap()
+      sleep(2)
     }
     for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
     sleep(2)
