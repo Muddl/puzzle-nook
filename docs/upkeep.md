@@ -20,6 +20,7 @@ release. If there's nothing people can see or play, skip it. Then:
 1. On GitHub, open **Actions**, then **Release**, tap **Run workflow**, leave `main` as it is, and tap the green button.
 2. It runs every test on exactly what will go online, which takes about 20 minutes. If one fails, nothing changes.
 3. The site updates by itself. Phones fetch the release in the background and show it from the next page they open.
+   The home page says "A new version is ready" once it's all there, with a button to go to it.
 
 **To go back,** do the same, but under **Use workflow from** pick **Tags** and an earlier release, such as
 `release-2027-01-10`. It takes a few minutes, and nobody loses a saved game.

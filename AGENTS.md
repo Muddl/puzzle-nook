@@ -53,7 +53,7 @@ a server. Never charge for anything. The one place money comes up is a line at t
 | `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
 | `tests/features/steps/` | The code each line runs. `setup.mjs` has the lines many scenarios share and the `@tags` for kinds of device, `person.mjs` the browsers people use, and `tools.mjs` what several files need |
 | `tests/moving/` | Moving, on Apple's iPhone simulator and an Android emulator, and the code as a camera sees it. Only GitHub can run most of it, in `devices.yml`. It isn't needed for a merge |
-| `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
+| `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet, then going to a new release there. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 
 ## How the daily puzzles work
 
@@ -134,6 +134,8 @@ Everything in it is only for looks. How it works is at the top of `shop-things.j
 
 - **A phone keeps one whole release.** Pages always open from it, so a signal is never waited for. `sw.js` fetches a new release in the
   background, checks each file's fingerprint, and changes over only when all of it is there. So someone sees a new release on the page after the one they opened.
+  An app on the Home Screen can stay open for days, so coming back to the home page looks for a release too, and "A new version is ready" offers it (`watchForNew` in
+  `home-start.js`). It never changes over by itself, and the games say nothing.
   A new file is picked up by itself. One that's only for whoever works on the app goes in `OURS_ONLY` in `publish/stamp.mjs`.
 - **Never publish the folder as it is.** Without its list, `sw.js` does nothing, and new visitors would have no offline copy.
 - **`dark.js` goes after the styles, and stays without `defer`.** Safari waits for the styles before a plain script, but not before a `defer` one, so

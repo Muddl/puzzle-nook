@@ -1,5 +1,5 @@
 // Adding the app to the Home Screen on an Android emulator, with the real Chrome and the buttons a person would tap,
-// then looking at the icon that comes out and opening the app from it. Run by .github/workflows/devices.yml.
+// then looking at the icon that comes out, opening the app from it and going to a new release. The site is from three-releases.mjs. Run by .github/workflows/devices.yml.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { _android, chromium } from "@playwright/test";
@@ -77,7 +77,7 @@ function lost(why) {
   try { picture("lost"); console.log("SCREEN " + JSON.stringify(nodes().map((node) => node.words[0]))); } catch {}
   process.exit(1);
 }
-setTimeout(() => lost("It took more than 12 minutes"), 12 * 60000);
+setTimeout(() => lost("It took more than 20 minutes"), 20 * 60000);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's own port 4173 is this computer's
 const [phone] = await _android.devices();
@@ -138,6 +138,42 @@ try {
   if (!await find(/today|welcome/i)) throw new Error("The app didn't open");
   if (nodes().some((node) => node.words.some((words) => /localhost:4173/.test(words)))) throw new Error("It opened as a web page, with an address bar");
   step("Opened from the icon, as an app");
+
+  // ---- A new release ----
+  const see = async (pattern) => { if (!await find(pattern, 120)) throw new Error("Never saw " + pattern); step("Saw " + pattern); };
+  const home = async () => { adb("shell", "input", "keyevent", "KEYCODE_HOME"); await wait(3); };
+  const publish = async (which) => step(/The \w+ release is online/.exec(await (await fetch(site + "publish/" + which)).text())[0]);
+  const open = async () => { await tap(/^Puzzles$/); await wait(5); };
+  if (await find(/^Continue$/, 20)) {
+    await tap(/^Continue$/);
+    await tap(/^Let’s play$/);
+  }
+  await see(/This is the first release/);
+  await wait(20); // the whole release is saved in the background
+  // Left open while they do something else, as people do.
+  await home();
+  await publish("second");
+  await open();
+  await see(/A new version is ready/);
+  await see(/This is the first release/);
+  picture("update-ready");
+  await tap(/^Update$/);
+  await see(/This is the second release/);
+  picture("update-done");
+  // Closed, and opened again after a release. The first time is still the one before, and says so.
+  await home();
+  adb("shell", "am", "force-stop", "com.android.chrome"); // the app runs in it
+  await publish("third");
+  await open();
+  await see(/This is the second release/);
+  await see(/A new version is ready/);
+  // Left alone, it's simply there the next time.
+  await home();
+  adb("shell", "am", "force-stop", "com.android.chrome");
+  await open();
+  await see(/This is the third release/);
+  if (await find(/A new version is ready/, 6)) throw new Error("It still says there's a new one");
+  picture("update-left-alone");
 } catch (e) {
   lost(e.message);
 }
