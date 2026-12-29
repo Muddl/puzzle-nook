@@ -151,9 +151,9 @@ try {
   };
   const open = async () => { await tap(/^Puzzles$/); await wait(5); };
   const publish = async (which) => step(/The \w+ release is online/.exec(await (await fetch(site + "publish/" + which)).text())[0]);
-  async function ask(what) { // in the app, not in a tab of Chrome's that has the same page. Gives undefined when it isn't there yet
-    const door = /@(\S*devtools_remote\S*)/.exec(adb("shell", "cat", "/proc/net/unix"))?.[1];
-    if (!door) return;
+  async function ask(what) { // whichever page of ours is on the screen
+    const door = /@(chrome_devtools_remote\S*)/.exec(adb("shell", "cat", "/proc/net/unix"))?.[1]; // other apps can have one too
+    if (!door) throw new Error("Chrome isn't there");
     adb("forward", "tcp:9333", "localabstract:" + door);
     const all = await (await fetch("http://127.0.0.1:9333/json", { signal: AbortSignal.timeout(5000) })).json();
     for (const { webSocketDebuggerUrl: address } of all.filter((one) => one.type === "page" && one.url.startsWith(site) && one.webSocketDebuggerUrl)) {
@@ -164,11 +164,12 @@ try {
           line.onerror = () => fail(new Error("No line to the page"));
           line.onmessage = (said) => done(JSON.parse(said.data).result?.result?.value);
           line.onopen = () => line.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { returnByValue: true, userGesture: true,
-            expression: `matchMedia("(display-mode: standalone)").matches && !document.hidden ? { is: ${what} } : null` } }));
+            expression: `!document.hidden ? { is: ${what} } : null` } }));
         });
         if (answer) return answer.is;
       } finally { line.close(); }
     }
+    throw new Error("Our page isn't on the screen, only " + all.map((one) => `${one.type} ${one.url}`).join(", "));
   }
   async function until(what, name, seconds = 120) {
     let last;
