@@ -11,7 +11,7 @@
   // A page stays the one it was opened as, and an app on the Home Screen can stay open for days without opening its page again. So coming back
   // to it looks for a new release, and once all of that is here, a note above the tabs offers it. Left alone, it's just the next page opened.
   function watchForNew(phone) {
-    var from = phone.controller, spot = document.getElementById("fresh"); // the worker with this page's release, or null on a first visit
+    var from = phone.controller, spot = document.getElementById("newer-note"); // the worker with this page's release, or null on a first visit
     function check() {
       var now = phone.controller;
       if (!from) from = now;

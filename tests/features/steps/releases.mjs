@@ -168,7 +168,7 @@ Then("the last line of the page can still be reached", async ({ page }) => {
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.documentElement.scrollHeight); });
   await expect.poll(() => page.evaluate(() => {
     const seen = [...document.querySelectorAll("main, #ground")].filter((part) => part.offsetParent).map((part) => part.getBoundingClientRect().bottom);
-    return Math.max(...seen) - document.getElementById("fresh").getBoundingClientRect().top;
+    return Math.max(...seen) - document.getElementById("newer-note").getBoundingClientRect().top;
   })).toBeLessThanOrEqual(1);
 });
 When("they tap Update", ({ page }) => page.getByRole("button", { name: "Update" }).click());

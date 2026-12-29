@@ -173,20 +173,24 @@ try {
   async function until(what, name, seconds = 120) {
     let last;
     for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(3)) {
-      try { if (await ask(what)) return step(name); last = "it wasn't so"; } catch (e) { last = e.message; }
+      try { if (await what()) return step(name); last = "it wasn't so"; } catch (e) { last = e.message; }
     }
     throw new Error(`Never: ${name} (${last})`);
   }
-  const see = (words) => until(`document.body.innerText.includes(${JSON.stringify(words)})`, "Saw " + words);
-  const pressed = (words) => until(`(() => { const b = [...document.querySelectorAll("button")].find((b) => b.offsetParent && b.textContent === ${JSON.stringify(words)}); if (b) setTimeout(() => b.click()); return !!b; })()`, "Tapped " + words);
-  const quiet = async () => { await wait(6); if (await ask('!!document.getElementById("fresh").firstChild') !== false) throw new Error("It still says there's a new one"); };
+  const see = (words) => until(async () => (await ask("document.body.innerText"))?.includes(words), "Saw " + words);
+  const BUTTONS = '[...document.querySelectorAll("button")].filter((b) => b.offsetParent)';
+  const pressed = (words) => until(async () => {
+    const at = (await ask(BUTTONS + ".map((b) => b.textContent)"))?.indexOf(words) ?? -1;
+    return at >= 0 && ask(`!setTimeout((b) => b.click(), 0, ${BUTTONS}[${Number(at)}]) || true`);
+  }, "Tapped " + words);
+  const quiet = async () => { await wait(6); if (await ask('!!document.getElementById("newer-note").firstChild') !== false) throw new Error("It still says there's a new one"); };
 
   await close(); // so that Playwright has let go of Chrome
   await open();
   await see("This is the first release");
   await pressed("Continue");
   await pressed("Let’s play");
-  await until("navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === \"activated\"", "All of it is saved");
+  await until(() => ask('!!navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === "activated"'), "All of it is saved");
   // Left open while they do something else, as people do.
   await home();
   await publish("second");
