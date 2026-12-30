@@ -8,7 +8,9 @@ final class UpdateTests: InstallSteps {
   func testANewVersionInTheApp() {
     fromSafari(setting("RELEASES"), name: "Releases", picture: "releases")
     openFromHome()
-    tap(app, "Continue", wait: 60)
+    // Not with tap(), which takes a Continue for the keyboard's tip while it looks, and puts it away.
+    guard let welcome = find(app, ["Continue"], wait: 60) else { return lost(app, "The welcome didn't come up") }
+    welcome.tap()
     tap(app, "Let’s play")
     see("This is the first release")
     sleep(20) // the whole release is saved in the background
