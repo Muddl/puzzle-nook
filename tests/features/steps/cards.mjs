@@ -106,6 +106,64 @@ Then("once every card is face up, the rest go home one after another", async ({ 
   expect((await cardGame(page, kept.game)).homes).toEqual([13, 13, 13, 13]);
 });
 
+Then("a game of Solitaire has a finished card that a column could use", async ({ page, kept }) => {
+  kept.game = kept.three ? "solitaire-three" : "solitaire";
+  // The 5 of hearts (18) is home, and fits on the 6 of clubs (20). Then the 4 of clubs (12) fits on it.
+  // The 2 of diamonds (5) is home too, and fits on the 3 of spades (11), though nothing needs it there.
+  const homes = [3, 2, 5, 1], cols = [[9, 20], [24, 12], [51], [7, 11], [], [], []];
+  const out = cols.flat().concat(homes.flatMap((many, suit) => Array.from({ length: many }, (_, rank) => rank * 4 + suit)));
+  const stock = Array.from({ length: 52 }, (_, c) => c).filter((c) => !out.includes(c));
+  await page.addInitScript(([key, state]) => localStorage.getItem("cards-" + key) || localStorage.setItem("cards-" + key, JSON.stringify({ state, past: [], helped: 0 })),
+    [kept.game, { ...(kept.three ? { three: true } : {}), homes, cols, down: [1, 1, 0, 1, 0, 0, 0], waste: [], stock, day: 20816, moves: 9 }]);
+  await page.goto("cards.html?game=solitaire" + (kept.three ? "&turn=3" : ""));
+  await settled(page);
+  kept.state = () => cardGame(page, kept.game);
+  kept.before = await kept.state();
+  expect(kept.before.homes, "the game waits as it was left").toEqual(homes);
+  kept.slideOnto = async (from, to) => slide(page, await middle(card(page, from)), await middle(card(page, to)));
+});
+
+Then("sliding the card down puts it on the column, and Undo sends it home", async ({ page, kept }) => {
+  await kept.slideOnto(18, 20);
+  await expect.poll(async () => (await kept.state()).cols[0]).toEqual([9, 20, 18]);
+  expect((await kept.state()).homes).toEqual([3, 2, 4, 1]);
+  await button(page, "Undo").click();
+  await expect.poll(kept.state).toEqual(kept.before);
+  await settled(page);
+});
+
+Then("tapping it brings it down too, and another card can go on it", async ({ page, kept }) => {
+  await card(page, 18).click();
+  await expect.poll(async () => (await kept.state()).cols[0]).toEqual([9, 20, 18]);
+  await settled(page);
+  await kept.slideOnto(12, 18);
+  await expect.poll(async () => (await kept.state()).cols[0]).toEqual([9, 20, 18, 12]);
+  await button(page, "Undo").click();
+  await button(page, "Undo").click();
+  await expect.poll(kept.state).toEqual(kept.before);
+  await settled(page);
+});
+
+Then("a finished card slid where it doesn't fit goes back", async ({ page, kept }) => {
+  await kept.slideOnto(18, 51);
+  await expect(page.locator("#say")).toHaveText("That card can’t go there.");
+  expect(await kept.state()).toEqual(kept.before);
+  await settled(page);
+});
+
+Then("a card nothing needs stays down until the next move", async ({ page, kept }) => {
+  await kept.slideOnto(5, 11);
+  await expect.poll(async () => (await kept.state()).cols[3]).toEqual([7, 11, 5]);
+  await page.waitForTimeout(500); // longer than a card waits before it goes home by itself
+  expect((await kept.state()).cols[3]).toEqual([7, 11, 5]);
+  await settled(page);
+  await card(page, 18).click(); // brings another down, and that one is left alone too
+  await expect.poll(async () => (await kept.state()).cols[0]).toEqual([9, 20, 18]);
+  await settled(page);
+  await kept.slideOnto(12, 18);
+  await expect.poll(async () => (await kept.state()).homes[1], "it goes home after a move").toBe(2);
+});
+
 Then("Solitaire opens in the app with all 52 cards", async ({ page }) => {
   await openKind(page, "Cards");
   await follow(page, listed(page).getByRole("link", { name: "Play Solitaire" }));

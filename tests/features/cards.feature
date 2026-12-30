@@ -49,6 +49,21 @@ Feature: Card games
     And following the hints wins the game
 
   @tablet
+  Scenario Outline: A finished card comes back down in Solitaire, turning <cards>
+    Given today's Solitaire turns <cards>
+    And it is 10 AM on December 29, 2026
+    And a game of Solitaire has a finished card that a column could use
+    Then sliding the card down puts it on the column, and Undo sends it home
+    And tapping it brings it down too, and another card can go on it
+    And a finished card slid where it doesn't fit goes back
+    And a card nothing needs stays down until the next move
+
+    Examples:
+      | cards |
+      | one   |
+      | three |
+
+  @tablet
   Scenario: Scorpion
     Given it is 10 AM on December 24, 2026
     And they open the home page

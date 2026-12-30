@@ -180,7 +180,9 @@ window.CARD_RULES = (function () {
     },
     won: freecell.won,
     // from is { col, at }, or { talon: card } for a card in the pile she turns over, with turns: how many times to turn over first.
+    // { home: suit } brings a finished card back down. moves() leaves that out, so the deals and hints stay as they were.
     lift: function (s, from) {
+      if (from.home !== undefined) return s.homes[from.home] ? [(s.homes[from.home] - 1) * 4 + from.home] : null;
       if (from.talon !== undefined) return [from.talon];
       return from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at);
     },
@@ -201,6 +203,9 @@ window.CARD_RULES = (function () {
           var at = pile.indexOf(from.talon);
           if (at >= 0) pile.splice(at, 1);
         });
+      } else if (from.home !== undefined) {
+        cards = klondike.lift(next, from);
+        next.homes[from.home]--;
       } else {
         cards = take(next, from);
         turnUp(next, from.col);
