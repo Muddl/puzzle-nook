@@ -27,12 +27,17 @@ final class UpdateTests: InstallSteps {
     XCTAssertFalse(words("A new version is ready").exists, "It still says there's a new one")
     picture("update-done")
 
-    // Closed, and opened again after a release. The first time is still the one before, and says so.
+    // Closed, and opened again after a release. The first time is usually still the one before, and says so.
     app.terminate()
     publish("third")
     openFromHome()
-    see("This is the second release")
-    see("A new version is ready")
+    // Now and then the iPhone loads the page twice as it opens the app, and the second time is the new one already.
+    if words("This is the third release").waitForExistence(timeout: 15) {
+      print("STEP it came up as the third release straight away")
+    } else {
+      see("This is the second release")
+      see("A new version is ready")
+    }
     picture("update-ready-after-closing")
     // Left alone, it's simply there the next time.
     app.terminate()

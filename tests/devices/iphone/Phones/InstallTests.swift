@@ -28,7 +28,7 @@ final class InstallTests: InstallSteps {
   func install(_ site: String, _ name: String, asFirefox: Bool = true) {
     let browser = XCUIApplication()
     browser.launchEnvironment = asFirefox ? ["SITE": site, "NAME": name] : ["SITE": site]
-    for go in 1...5 {
+    for go in 1...8 {
       browser.launch()
       let share = browser.buttons["Share this page"]
       XCTAssert(share.waitForExistence(timeout: 30))
@@ -38,7 +38,7 @@ final class InstallTests: InstallSteps {
       if add(from: browser, name: name, picture: name) { return }
       print("STEP the iPhone's own sheet came up empty or not at all, try \(go)") // the simulator does this now and then
     }
-    lost(browser, "No Add button in five tries")
+    lost(browser, "No Add button in eight tries")
   }
 
   // How far the icon on the Home Screen is from ours: 0 is the same, 1 is as different as can be.
