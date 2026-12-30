@@ -51,3 +51,5 @@ Feature: Sudoku
     And they open Sudoku
     When they write one small note in each empty square, a different one each time
     Then every square is as tall and as wide as the rest, in straight rows and columns
+    And the small notes haven't moved a single line
+    And the thick lines run right across, with no gaps
