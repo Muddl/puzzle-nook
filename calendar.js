@@ -29,7 +29,7 @@
     }
     return { name: b[0], color: b[1], grain: b[2], turns: turns };
   });
-  var MANY = BLOCKS.length;
+  var MANY = BLOCKS.length, SQUARES = ["🟫", "🟦", "🟧", "🟨", "🟩", "🟪", "⬜", "⬛", "🟥"]; // each block as a colored square, for sharing in words
 
   // ---- The calendar. A square is its row times seven plus its column. ----
   var squares = []; // squares[place] is what's written there, or undefined where the board has none
@@ -127,12 +127,16 @@
       '<ellipse cx="' + x + '" cy="' + k + '" rx="17" ry="8"/><ellipse cx="' + x + '" cy="' + k + '" rx="8" ry="3.500"/></g>' +
       '<path d="' + outline(on, GAP + 9) + '" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3.500" stroke-linejoin="round"/>';
   }
+  function turned(block, turn) {
+    var first = BLOCKS[block].turns[0], w = first.wide * 100, h = first.tall * 100;
+    return '<g transform="' + ["", "translate(" + h + " 0) rotate(90)", "translate(" + w + " " + h + ") rotate(180)", "translate(0 " + w + ") rotate(270)"][turn] + '">' + wood(block) + "</g>";
+  }
   function draw(block, turn) {
-    var on = BLOCKS[block].turns[turn], first = BLOCKS[block].turns[0], w = first.wide * 100, h = first.tall * 100;
+    var on = BLOCKS[block].turns[turn];
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 " + on.wide * 100 + " " + on.tall * 100);
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = '<g transform="' + ["", "translate(" + h + " 0) rotate(90)", "translate(" + w + " " + h + ") rotate(180)", "translate(0 " + w + ") rotate(270)"][turn] + '">' + wood(block) + "</g>";
+    svg.innerHTML = turned(block, turn);
     return svg;
   }
 
@@ -164,7 +168,7 @@
     key: "calendar", url: "calendar.html", game: "Calendar Blocks", thing: "date",
     fresh: function () { return { at: [], turns: [], moves: 0, hints: 0 }; }, draw: start
   });
-  var goal = [], words = "", cells = [], slots = [], down = [], chosen = -1, drag = null, dragged = false;
+  var goal = [], words = "", season = "", cells = [], slots = [], down = [], chosen = -1, drag = null, dragged = false;
 
   // Today's own date, or for an extra one, another a good way round the year. None comes up twice.
   function date() {
@@ -208,7 +212,8 @@
       top.appendChild(b);
       cells[i] = b;
     }
-    top.appendChild(burn("1/7/3/8", 100, 200, '<g transform="translate(50 100)">' + SEASONS[Math.floor((when[0] + 1) % 12 / 3)] + "</g>"));
+    season = '<g transform="translate(50 100)">' + SEASONS[Math.floor((when[0] + 1) % 12 / 3)] + "</g>";
+    top.appendChild(burn("1/7/3/8", 100, 200, season));
     top.appendChild(burn("7/4/8/8", 400, 100, SPRIG));
     tray.textContent = "";
     slots = BLOCKS.map(function (_, n) {
@@ -302,6 +307,19 @@
     game.save();
     glide(b, from);
   }
+  // The finished calendar, for sharing: as a drawing, and as rows of colored squares with a star for the month and the day.
+  function finishedPicture(how) {
+    var s = game.state, rows = [], art = '<rect width="760" height="760" rx="52" fill="#A97B48"/><rect x="4" y="4" width="752" height="752" rx="48" fill="#C79A66"/><g transform="translate(30 30)">';
+    goal.forEach(function (at) { art += '<rect x="' + (at % WIDE * 100 + 5) + '" y="' + (Math.floor(at / WIDE) * 100 + 5) + '" width="90" height="90" rx="16" fill="#FFD978" stroke="#A8452F" stroke-width="5"/>'; });
+    art += '<g fill="none" stroke="#93632F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(600 0)">' + season + '</g><g transform="translate(300 600)">' + SPRIG + "</g></g>";
+    s.at.forEach(function (at, b) { art += '<g transform="translate(' + at % WIDE * 100 + " " + Math.floor(at / WIDE) * 100 + ')">' + turned(b, s.turns[b]) + "</g>"; });
+    for (var i = 0; i < 49; i++) if (squares[i] !== undefined) {
+      var row = Math.floor(i / WIDE), b = over(i);
+      rows[row] = (rows[row] || "") + (b < 0 ? "⭐" : SQUARES[b]);
+    }
+    return { says: "Show my blocks", title: words, words: how, art: art + "</g>", rows: rows,
+      writing: goal.map(function (at, i) { return [cells[at].textContent, at % WIDE * 100 + 80, Math.floor(at / WIDE) * 100 + 82, i ? 42 : 34]; }) };
+  }
   function end(now, last) {
     var s = game.state;
     show();
@@ -309,7 +327,8 @@
       setTimeout(function () { game.ripple(down, down[last]); }, 240);
       goal.forEach(function (c, i) { game.sparkle(cells[c], 420 + i * 260); });
     }
-    game.finish("That’s " + words + "!", ["🪵 " + (s.round ? words + ", in " : "Every block fitted, in ") + s.moves + (s.moves === 1 ? " move, " : " moves, ") + (s.hints ? s.hints + (s.hints === 1 ? " hint" : " hints") : "no hints")], now);
+    var how = s.moves + (s.moves === 1 ? " move, " : " moves, ") + (s.hints ? s.hints + (s.hints === 1 ? " hint" : " hints") : "no hints");
+    game.finish("That’s " + words.replace(" ", "\u00a0") + "!", ["🪵 " + (s.round ? words + ", in " : "Every block fitted, in ") + how], now, undefined, finishedPicture("Every block fitted, in " + how));
   }
 
   // ---- Tapping: a block in the tray turns, then a square takes it. One on the board comes back. ----

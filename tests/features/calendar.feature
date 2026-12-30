@@ -62,3 +62,63 @@ Feature: Calendar Blocks
     Given it is 10 AM on April 9, 2027
     And they open Calendar Blocks
     Then thirty extra dates are all different, and none is today's
+
+  @tablet
+  Scenario: Sharing the finished calendar as a picture
+    Given the phone can share pictures
+    And it is 10 AM on April 9, 2027
+    And they open Calendar Blocks
+    And hints fit every block
+    Then the note has a switch, "Show my blocks", and it's on
+    When they share the finished calendar
+    Then a picture of their calendar goes along, with every block where it is on the board
+    And the words and the link go along too
+    When they flip the "Show my blocks" switch
+    And they share the finished calendar
+    Then only the words and the link go
+    When they open the page again
+    Then the switch is still off
+    When they flip the "Show my blocks" switch
+    And they share the finished calendar
+    Then a picture of their calendar goes along, with every block where it is on the board
+
+  Scenario: The picture is right in every season, and for an extra date
+    Given the phone can share pictures
+    Then on January 1, June 30, August 15 and December 31, the picture matches the board
+    And so does the one for an extra date
+
+  Scenario: Sharing the finished calendar where pictures can't be shared
+    Given the computer can only copy a result
+    And it is 10 AM on April 9, 2027
+    And they open Calendar Blocks
+    And hints fit every block
+    When they copy how it went
+    Then the calendar is there in colored squares, with a star for April and one for 9
+    When they flip the "Show my blocks" switch
+    And they copy how it went
+    Then there are only words and a link
+
+  Scenario: Sharing the finished calendar when the picture can't be made
+    Given the phone can share pictures
+    And it is 10 AM on April 9, 2027
+    And they open Calendar Blocks
+    And the phone has no room for a picture
+    And hints fit every block
+    When they share the finished calendar
+    Then the colored squares go instead
+
+  Scenario: Calendar Blocks as the last of today's three
+    Given the phone can share pictures
+    And it is 10 AM on April 9, 2027
+    And the other two of today's three are finished
+    And they open Calendar Blocks
+    And hints fit every block
+    When they tap "Share my three"
+    Then all three are in the words, and the picture goes along
+
+  Scenario: Only a game with something to show has the switch
+    Given the phone can share pictures
+    And it is 10 AM on April 9, 2027
+    And they open Little Crossword
+    And hints solve the crossword
+    Then the note has no switch

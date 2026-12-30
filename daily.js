@@ -282,8 +282,44 @@
     }, delay || 0);
   }
 
-  function share(words, button) {
-    if (navigator.share) return navigator.share({ text: words }).catch(function () {});
+  // A picture of a finished puzzle, to go along with the words. A game gives its note one if there's something to see:
+  // { says: what the switch is called, title: "April 9", words: a line under it, art: an SVG drawing 760 across and down, writing: [["Apr", x, y, size]] on the art,
+  // rows: the same in colored squares, for devices that can't share pictures }. A drawing can't use the page's letters, so the words are written over it.
+  function pictureFile(it) {
+    var canvas = document.createElement("canvas"), pen = canvas.getContext("2d"), image = new Image();
+    canvas.width = 1080;
+    canvas.height = 1330;
+    function write(words, x, y, font, color) { // smaller, if it wouldn't fit
+      var size = Number(/\d+(?=px)/.exec(font)[0]);
+      do { pen.font = font.replace(/\d+px/, size + "px"); size -= 2; } while (pen.measureText(words).width > 980 && size > 20);
+      pen.fillStyle = color;
+      pen.fillText(words, x, y);
+    }
+    var letters = document.fonts ? Promise.all(["400 90px Caprasimo", "700 40px 'Alegreya Sans'"].map(function (font) { return document.fonts.load(font); })).catch(function () {}) : Promise.resolve();
+    return Promise.all([letters, new Promise(function (good, bad) {
+      image.onload = good;
+      image.onerror = bad;
+      image.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760" width="960" height="960">' + it.art + "</svg>");
+    })]).then(function () {
+      var scale = 960 / 760;
+      pen.fillStyle = "#F6EAD7";
+      pen.fillRect(0, 0, 1080, 1330);
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      write(it.title, 540, 100, "400 96px Caprasimo, Georgia, serif", "#8F3B20");
+      write(it.words, 540, 190, "700 42px 'Alegreya Sans', sans-serif", "#5B4334");
+      pen.drawImage(image, 60, 250, 960, 960);
+      (it.writing || []).forEach(function (w) { write(w[0], 60 + w[1] * scale, 250 + w[2] * scale, "700 " + Math.round(w[3] * scale) + "px 'Alegreya Sans', sans-serif", "#43291D"); });
+      write("Puzzle Nook · " + location.host, 540, 1270, "700 38px 'Alegreya Sans', sans-serif", "#5B4334"); // some apps drop the words that go with a picture
+      return new Promise(function (good) { canvas.toBlob(good, "image/png"); });
+    }).then(function (blob) { if (!blob) throw new Error("No picture"); return new File([blob], "puzzle-nook.png", { type: "image/png" }); });
+  }
+  function sharesPictures() {
+    try { return !!navigator.share && navigator.canShare({ files: [new File(["."], "puzzle-nook.png", { type: "image/png" })] }); } catch (e) { return false; }
+  }
+
+  function share(words, button, file) {
+    if (navigator.share) return navigator.share(file ? { files: [file], text: words } : { text: words }).catch(function () {});
     var label = button.textContent;
     navigator.clipboard.writeText(words).then(function () {
       button.textContent = "Copied";
@@ -311,7 +347,7 @@
   }
 
   // Fills box with the note for a finished game.
-  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], link: the address to share when it has the day in it, theirs: how the person who shared it did, shareFirst: true to keep that button the big one }
+  // what: { day: the day it belongs to, when it might not be today, game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], link: the address to share when it has the day in it, theirs: how the person who shared it did, picture: what there is to see, as in pictureFile, shareFirst: true to keep that button the big one }
   function note(box, what) {
     var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday, early = what.day && what.day !== today;
     var wish = early ? "Well done" : holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
@@ -348,11 +384,39 @@
     button.type = "button";
     button.className = "play";
     button.textContent = whole ? "Share my three" : "Share how it went"; // the three together have this one in them
+    // The switch for the picture. Off means only the words go, as a finished puzzle can give the answer away. It stays as it was left, for every game.
+    var see = what.picture, shows = !!see, file = null, files = shows && sharesPictures(), making = null;
+    if (whole && !files) see = null; // colored squares would get lost among the three
+    try { if (localStorage.getItem("sharePicture") === "false") shows = false; } catch (e) {}
+    function make() { // ahead of the tap, because a phone only opens its share sheet straight after one
+      if (see && shows && files && !making) making = pictureFile(see).then(function (made) { file = made; }, function () {});
+    }
+    make();
     button.addEventListener("click", function () {
-      if (whole) return share(three().words, button);
-      share([what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, new URL(what.link || what.url, location.href).href).join("\n"), button);
+      function send() { // without a picture, a game alone still has its colored squares
+        var on = see && shows, squares = on && !file && !whole ? ["", see.rows.join("\n"), ""] : [];
+        share(whole ? three().words : [what.game + (what.today || early ? ", " + shortDate(early && dateOf(what.day)) : "")].concat(what.result, squares, new URL(what.link || what.url, location.href).href).join("\n"), button, on && file);
+      }
+      if (see && shows && making && !file) making.then(send);
+      else send();
     });
     words.appendChild(button);
+    if (see) {
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "toggle";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", String(shows));
+      toggle.innerHTML = "<span></span><i></i>";
+      toggle.firstChild.textContent = see.says;
+      toggle.addEventListener("click", function () {
+        shows = !shows;
+        toggle.setAttribute("aria-checked", String(shows));
+        try { localStorage.setItem("sharePicture", String(shows)); } catch (e) {}
+        make();
+      });
+      words.appendChild(toggle);
+    }
     var next = another(what.url);
     if (next) { // going on comes first, unless the game says that sharing does, or all three are finished
       var shareFirst = what.shareFirst || whole;
@@ -360,7 +424,7 @@
       link.className = "onward " + (shareFirst ? "quiet" : "play");
       link.href = next.url;
       link.textContent = "Next: " + next.name;
-      if (shareFirst) words.appendChild(link);
+      if (shareFirst) words.appendChild(link); // under the switch, which goes with sharing
       else {
         button.className = "quiet";
         words.insertBefore(link, button);

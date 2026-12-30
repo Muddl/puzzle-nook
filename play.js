@@ -153,7 +153,8 @@ window.play = function (what) {
     return "Whoever sent it " + (what.did ? what.did(score) : score ? "used " + score + (score === 1 ? " hint." : " hints.") : "needed no hints.");
   }
   // Shows the finished note. now: true the moment it's finished, for the confetti. score: a number for how it went, or the hints count.
-  game.finish = function (title, result, now, score) {
+  // picture: what there is to see of it, for sharing (pictureFile in daily.js).
+  game.finish = function (title, result, now, score, picture) {
     var state = game.state, before = state.done;
     if (!state.done || state.idle) {
       state.done = true;
@@ -165,7 +166,7 @@ window.play = function (what) {
     if (!state.round) { if (!early) daily.finish(what.url); else if (!before && !state.link) daily.finishOn(what.url, state.day); }
     game.label();
     daily.note($("say"), { game: what.game, url: what.url, title: title, today: !state.round && !early, day: state.round ? 0 : state.day, result: result,
-      link: knows && !state.round ? address(score === undefined ? state.hints : score) : "", theirs: state.score >= 0 ? theirs(state.score) : "" });
+      link: knows && !state.round ? address(score === undefined ? state.hints : score) : "", theirs: state.score >= 0 ? theirs(state.score) : "", picture: picture });
     if (now) daily.celebrate();
   };
 
