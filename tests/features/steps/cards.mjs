@@ -485,6 +485,53 @@ Then("in three of the card games, a card that can't go there goes back, and the 
   });
 });
 
+Then("they tap a card that can't move", async ({ page, kept }) => {
+  await settled(page);
+  kept.game = new URL(page.url()).searchParams.get("game");
+  if (kept.game !== "peaks") await tidied(page, kept.game);
+  kept.state = () => cardGame(page, kept.game);
+  await page.evaluate(() => {
+    window.shaken = [];
+    document.addEventListener("animationstart", (e) => { if (e.animationName === "shake") window.shaken.push(Number(e.target.dataset.card)); });
+  });
+  // The cards that have shaken since the last look, once any that still are have stopped.
+  kept.shaken = () => page.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter((a) => a.animationName === "shake").map((a) => a.finished.catch(() => {})));
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return window.shaken.splice(0);
+  });
+  kept.stuck = await page.evaluate(([game, s]) => {
+    const rules = window.CARD_RULES[game === "solitaire" ? "klondike" : game];
+    if (game === "peaks") return s.peaks.find((c, i) => c >= 0 && rules.open(s, i) && !rules.can(s, i));
+    for (const [col, cards] of s.cols.entries()) for (let at = s.down ? s.down[col] : 0; at < cards.length; at++) if (!rules.best(s, { col, at })) return cards[at];
+  }, [kept.game, await kept.state()]);
+  // Near its top, the part that shows when other cards lie on it.
+  kept.tapStuck = () => card(page, kept.stuck).click({ position: { x: 12, y: 6 } });
+  kept.before = await kept.state();
+  await kept.tapStuck();
+});
+
+Then("that card shakes once", async ({ kept }) => {
+  expect(await kept.shaken()).toEqual([kept.stuck]);
+  expect(await kept.state()).toEqual(kept.before);
+});
+
+Then("no card shakes as they make a move and undo it", async ({ page, kept }) => {
+  await button(page, "Hint").click();
+  await page.locator(".card.nudge").click({ position: { x: 12, y: 6 } });
+  await expect.poll(kept.state).not.toEqual(kept.before);
+  if (kept.game !== "peaks") await tidied(page, kept.game);
+  expect(await kept.shaken(), "after a move").toEqual([]);
+  await button(page, "Undo").click();
+  await expect.poll(kept.state).toEqual(kept.before);
+  expect(await kept.shaken(), "after Undo").toEqual([]);
+});
+
+Then("the card shakes once more when they tap it again", async ({ kept }) => {
+  await kept.tapStuck();
+  expect(await kept.shaken()).toEqual([kept.stuck]);
+});
+
 Then("in every card game, Undo and Hint are on the screen", async ({ page, kept }) => {
   kept.buttons = async () => { const box = await button(page, "Hint").boundingBox(); return box.y + box.height; };
   for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"], ["scorpion", "Scorpion"], ["solitaire&turn=3", "Solitaire, turning three"]]) {

@@ -100,6 +100,21 @@ Feature: Card games
     Given it is 10 AM on December 29, 2026
     Then in three of the card games, a card that can't go there goes back, and the words say why
 
+  Scenario Outline: A card that can't move shakes once, and not again with later taps, in <game>
+    Given it is 10 AM on December 29, 2026
+    And they open <game>
+    When they tap a card that can't move
+    Then that card shakes once
+    And no card shakes as they make a move and undo it
+    And the card shakes once more when they tap it again
+
+    Examples:
+      | game      |
+      | Solitaire |
+      | FreeCell  |
+      | Tri Peaks |
+      | Scorpion  |
+
   Scenario: Card games on a phone
     Given it is 10 AM on December 24, 2026
     Then in every card game, Undo and Hint are on the screen

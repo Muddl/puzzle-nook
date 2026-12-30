@@ -90,7 +90,7 @@
     [].slice.call(table.querySelectorAll(".space")).forEach(function (n) { n.remove(); });
     cards.forEach(function (b) {
       b.hidden = true;
-      b.classList.remove("nudge");
+      b.classList.remove("nudge", "shake"); // hidden here and shown again, a card would shake once more
       b.style.removeProperty("--corner");
       b.style.removeProperty("--strip");
     });
