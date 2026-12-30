@@ -69,6 +69,8 @@ a server. Never charge for anything. The one place money comes up is a line at t
   `gameName`. Only the days before today put them in order, so nothing moves while someone is playing: a game that's new today joins the end.
 - **Sharing the three.** Every finished note of the day's own puzzle leaves how it went in `results` (`keep` in `daily.js`), for that day only. Once the day's first three are
   finished, the note and the home page have "Share my three", which sends one line for each. A game only has to give `result` to its note, as before: a row of drawings, then words.
+  A game with something to see can also give `picture` to its note (`pictureFile` in `daily.js`), as Calendar Blocks does. It goes along with the words, or as colored squares
+  where pictures can’t be shared, and the note gets a switch for it (`sharePicture`), since a finished puzzle can give the answer away.
   The link ends in `#three`, and someone new who opens it gets to play before the install steps and the welcome (`guest` in `home-start.js`).
 - `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
@@ -143,13 +145,13 @@ Everything in it is only for looks. How it works is at the top of `shop-things.j
 - **Old and new files should no longer mix,** but the first visit, before anything is saved, comes straight from the website, and could meet a release halfway.
   Scripts cope with an older neighbor from the time before releases, and there are tests for it. New code doesn't have to add more of that.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `little`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `results`, `sharePicture`, `little`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `known`, `played`, `garden`, `name`, `animations`, `time`, `timeShown`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test says so until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three`, `results`, `little`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
+  `letter`, `three`, `results`, `sharePicture`, `little`, `known`, `played`, `time` and `timeShown` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
