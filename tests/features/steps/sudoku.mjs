@@ -172,7 +172,10 @@ Then("the small notes are easy to read, and bigger when the phone's text is", as
   expect(await kept.size()).toBeGreaterThan(kept.usual);
 });
 
-When("they write one small note in each empty square, a different one each time", async ({ page }) => {
+const squaresOn = (page) => page.locator("#board button").evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height].map((n) => n.toFixed(1)).join(" "); }));
+
+When("they write one small note in each empty square, a different one each time", async ({ page, kept }) => {
+  kept.squares = await squaresOn(page);
   const cells = await numbersIn(page);
   await button(page, "Notes").click();
   for (const [i, v] of cells.entries()) if (!v) {
@@ -193,4 +196,33 @@ Then("every square is as tall and as wide as the rest, in straight rows and colu
     });
   });
   expect(uneven).toEqual([]);
+});
+
+Then("the small notes haven't moved a single line", async ({ page, kept }) => {
+  expect(await squaresOn(page)).toEqual(kept.squares);
+});
+
+// Looks at a picture of the page, since the gaps are drawn where two borders meet and no size shows them.
+Then("the thick lines run right across, with no gaps", async ({ page }) => {
+  const picture = (await page.screenshot({ fullPage: true, animations: "disabled" })).toString("base64");
+  const gaps = await page.evaluate(async (picture) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + picture;
+    await image.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), pen = canvas.getContext("2d");
+    pen.drawImage(image, 0, 0);
+    const many = image.width / document.documentElement.clientWidth, board = document.getElementById("board"), all = board.getBoundingClientRect();
+    const ink = getComputedStyle(board).borderTopColor.match(/\d+/g).map(Number), found = [];
+    for (const [n, side] of [[2, "right"], [5, "right"], [18, "bottom"], [45, "bottom"]]) {
+      const down = side === "right", edge = Math.round((board.children[n].getBoundingClientRect()[side] + (down ? scrollX : scrollY)) * many);
+      const from = Math.round((down ? all.top + scrollY : all.left + scrollX) * many + 4 * many), long = Math.round(((down ? all.height : all.width) - 8) * many); // inside the board's own frame
+      // Along the middle of the line, clear of its smoothed edges.
+      const { data } = down ? pen.getImageData(edge - Math.round(many), from, 1, long) : pen.getImageData(from, edge - Math.round(many), long, 1);
+      let gap = 0;
+      for (let i = 0; i < data.length; i += 4) if (ink.some((c, k) => Math.abs(c - data[i + k]) > 90)) gap++; // a dot only partly smoothed is fine
+      if (gap) found.push(`${gap} dots missing from the line at the ${side} of square ${n + 1}`);
+    }
+    return found;
+  }, picture);
+  expect(gaps).toEqual([]);
 });
