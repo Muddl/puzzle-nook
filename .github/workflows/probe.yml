@@ -1,0 +1,35 @@
+name: Probe
+on: { push: { branches: [claude/project-thread-owzaeh], paths: [.github/workflows/probe.yml, tests/probe/**] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: |
+          export DEVELOPER_DIR=/Applications/Xcode_26.2.app
+          node publish/stamp.mjs site
+          cp tests/probe/probe.js site/; sed -i '' 's#</body>#<script defer src="probe.js"></script></body>#' site/sudoku.html
+          rsync -a site/ old/; git show 9a567ae:sudoku.css > old/sudoku.css
+          python3 tests/server.py 4173 site > now.log 2>&1 &
+          python3 tests/server.py 4175 old > old.log 2>&1 &
+          xcrun simctl list devices available | grep -E "iOS|iPhone"
+          shoot() { # runtime, name, text size
+            P="$(xcrun simctl list devices available -j | jq -r --arg r "$1" --arg n "$2" '[.devices | to_entries[] | select(.key | contains($r)) | .value[] | select(.name == $n) | .udid] | last')"
+            [ "$P" = null ] && { echo "NONE $1 $2"; return; }
+            xcrun simctl boot "$P" || true; xcrun simctl bootstatus "$P" >/dev/null
+            xcrun simctl ui "$P" content_size "$3" || true
+            for go in 1 2 3; do xcrun simctl openurl "$P" http://localhost:4173/404.html && break; done; sleep 20
+            for k in "4175 old gentle" "4173 now gentle" "4173 now medium"; do set -- $k
+              xcrun simctl openurl "$P" "http://localhost:$1/sudoku.html?level=$3&tag=$2-$3"; sleep 8
+              xcrun simctl io "$P" screenshot "shot.png" >/dev/null 2>&1
+              echo "PICTURE $2-$3-$P $(base64 -i shot.png | tr -d '\n')"
+            done
+            xcrun simctl shutdown "$P"
+          }
+          shoot iOS-26-2 "iPhone 16e" large
+          shoot iOS-26-2 "iPhone 17" extra-extra-extra-large
+          shoot iOS-18 "iPhone 16e" large
+          grep -h probe-says now.log old.log | python3 -c "import sys,urllib.parse;[print('SAYS',urllib.parse.unquote(l.split('?')[-1].split(' ')[0])) for l in sys.stdin]"
