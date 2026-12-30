@@ -97,10 +97,11 @@
   }
 
   // The four homes at the top right, in the games with seven columns.
-  function drawHomes(step) {
+  // back: whether the top card of each can come back down.
+  function drawHomes(step, back) {
     for (var i = 0; i < 4; i++) {
       space((i + 3) * step, 0, suitPicture(i, "big"), "Home for " + SUIT_NAMES[i]);
-      for (var r = 0; r < state.homes[i]; r++) put(r * 4 + i, (i + 3) * step, 0, r + 1, true, false);
+      for (var r = 0; r < state.homes[i]; r++) put(r * 4 + i, (i + 3) * step, 0, r + 1, true, !!back && r === state.homes[i] - 1);
     }
   }
   // Seven columns, with the cards at the start of each still face down. most and least: how far apart the face-up ones may be.
@@ -226,7 +227,7 @@
       // Turning three at a time, the last three lie side by side, and the top one can be played.
       var last = state.waste.length - 1, first = state.three ? Math.max(0, last - 2) : last;
       state.waste.forEach(function (card, n) { put(card, step + Math.max(0, n - first) * step * .48, 0, n + 1, true, n === last); });
-      drawHomes(step);
+      drawHomes(step, true);
       drawColumns(this.shape, 4.9, .46, .33);
     },
     find: function (card) {
@@ -235,7 +236,7 @@
         var at = state.cols[c].indexOf(card);
         if (at >= 0) return { col: c, at: at };
       }
-      return null;
+      return state.homes[rules.suit(card)] > rules.rank(card) ? { home: rules.suit(card) } : null;
     },
     inPile: function (card) { return state.stock.indexOf(card) >= 0; },
     turn: function () { change(klondike.draw(state)); },
@@ -248,7 +249,7 @@
     },
     go: function (from, to) {
       change(klondike.move(state, from, to));
-      this.tidyUp();
+      if (from.home === undefined) this.tidyUp(); // or a card brought back down could go straight home again
     },
     tidyUp: function () { tidyUp(klondike); },
     lifted: function (card) {
@@ -259,7 +260,7 @@
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(6, Math.floor(x / s.step)));
       if (y < s.top - 4 && c < (state.three ? 3 : 2)) return from.talon !== undefined ? null : false;
       var to = y < s.top - 4 ? { home: true } : { col: c };
-      if (to.col !== undefined && to.col === from.col) return null;
+      if (to.home ? from.home !== undefined : to.col === from.col) return null; // put back where it was
       if (!klondike.can(state, from, to)) return false;
       this.go(from, to);
       return true;
