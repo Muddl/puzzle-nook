@@ -1,5 +1,5 @@
 // Adding the app to the Home Screen on an Android emulator, with the real Chrome and the buttons a person would tap,
-// then looking at the icon that comes out and opening the app from it. Run by .github/workflows/devices.yml.
+// then looking at the icon that comes out, opening the app from it and going to a new release. The site is from three-releases.mjs. Run by .github/workflows/devices.yml.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { _android, chromium } from "@playwright/test";
@@ -77,7 +77,7 @@ function lost(why) {
   try { picture("lost"); console.log("SCREEN " + JSON.stringify(nodes().map((node) => node.words[0]))); } catch {}
   process.exit(1);
 }
-setTimeout(() => lost("It took more than 12 minutes"), 12 * 60000);
+setTimeout(() => lost("It took more than 20 minutes"), 20 * 60000);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's own port 4173 is this computer's
 const [phone] = await _android.devices();
@@ -138,6 +138,83 @@ try {
   if (!await find(/today|welcome/i)) throw new Error("The app didn't open");
   if (nodes().some((node) => node.words.some((words) => /localhost:4173/.test(words)))) throw new Error("It opened as a web page, with an address bar");
   step("Opened from the icon, as an app");
+
+  // ---- A new release ----
+  // Android's own list of what's on the screen often has only "Web View" for our page, so this asks Chrome what the page says. It only
+  // looks in for a moment each time, because a page that is being looked at doesn't rest as it would on someone's phone.
+  const home = async () => { adb("shell", "input", "keyevent", "KEYCODE_HOME"); await wait(3); };
+  const close = async () => { // the app runs in Chrome
+    await home();
+    adb("shell", "am", "force-stop", "com.android.chrome");
+    adb("shell", 'echo "_ --disable-fre --no-default-browser-check" > /data/local/tmp/chrome-command-line'); // no questions for a new Chrome
+    await wait(2);
+  };
+  const open = async () => { await tap(/^Puzzles$/); await wait(5); };
+  const publish = async (which) => step(/The \w+ release is online/.exec(await (await fetch(site + "publish/" + which)).text())[0]);
+  async function ask(what) { // whichever page of ours is on the screen
+    const door = /@(chrome_devtools_remote\S*)/.exec(adb("shell", "cat", "/proc/net/unix"))?.[1]; // other apps can have one too
+    if (!door) throw new Error("Chrome isn't there");
+    adb("forward", "tcp:9333", "localabstract:" + door);
+    const all = await (await fetch("http://127.0.0.1:9333/json", { signal: AbortSignal.timeout(5000) })).json();
+    for (const { webSocketDebuggerUrl: address } of all.filter((one) => one.type === "page" && one.url.startsWith(site) && one.webSocketDebuggerUrl)) {
+      const line = new WebSocket(address);
+      try {
+        const answer = await new Promise((done, fail) => {
+          setTimeout(() => fail(new Error("No answer")), 8000);
+          line.onerror = () => fail(new Error("No line to the page"));
+          line.onmessage = (said) => done(JSON.parse(said.data).result?.result?.value);
+          line.onopen = () => line.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { returnByValue: true, userGesture: true,
+            expression: `!document.hidden ? { is: ${what} } : null` } }));
+        });
+        if (answer) return answer.is;
+      } finally { line.close(); }
+    }
+    throw new Error("Our page isn't on the screen, only " + all.map((one) => `${one.type} ${one.url}`).join(", "));
+  }
+  async function until(what, name, seconds = 120) {
+    let last;
+    for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(3)) {
+      try { if (await what()) return step(name); last = "it wasn't so"; } catch (e) { last = e.message; }
+    }
+    throw new Error(`Never: ${name} (${last})`);
+  }
+  const see = (words) => until(async () => (await ask("document.body.innerText"))?.includes(words), "Saw " + words);
+  const BUTTONS = '[...document.querySelectorAll("button")].filter((b) => b.offsetParent)';
+  const pressed = (words) => until(async () => {
+    const at = (await ask(BUTTONS + ".map((b) => b.textContent)"))?.indexOf(words) ?? -1;
+    return at >= 0 && ask(`!setTimeout((b) => b.click(), 0, ${BUTTONS}[${Number(at)}]) || true`);
+  }, "Tapped " + words);
+  const quiet = async () => { await wait(6); if (await ask('!!document.getElementById("newer-note").firstChild') !== false) throw new Error("It still says there's a new one"); };
+
+  await close(); // so that Playwright has let go of Chrome
+  await open();
+  await see("This is the first release");
+  await pressed("Continue");
+  await pressed("Let’s play");
+  await until(() => ask('!!navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === "activated"'), "All of it is saved");
+  // Left open while they do something else, as people do.
+  await home();
+  await publish("second");
+  await open();
+  await see("A new version is ready");
+  await see("This is the first release");
+  picture("update-ready");
+  await pressed("Update");
+  await see("This is the second release");
+  await quiet();
+  picture("update-done");
+  // Closed, and opened again after a release. The first time is still the one before, and says so.
+  await close();
+  await publish("third");
+  await open();
+  await see("This is the second release");
+  await see("A new version is ready");
+  // Left alone, it's simply there the next time.
+  await close();
+  await open();
+  await see("This is the third release");
+  await quiet();
+  picture("update-left-alone");
 } catch (e) {
   lost(e.message);
 }

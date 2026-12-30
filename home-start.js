@@ -4,7 +4,35 @@
 (function () {
   "use strict";
   // Keep working (offline, and full-screen from the Home Screen).
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {}); // even when puzzles.js has a typo
+  if ("serviceWorker" in navigator) { // even when puzzles.js has a typo
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+    watchForNew(navigator.serviceWorker);
+  }
+  // A page stays the one it was opened as, and an app on the Home Screen can stay open for days without opening its page again. So coming back
+  // to it looks for a new release, and once all of that is here, a note above the tabs offers it. Left alone, it's just the next page opened.
+  function watchForNew(phone) {
+    var from = phone.controller, spot = document.getElementById("newer-note"); // the worker with this page's release, or null on a first visit
+    function check() {
+      var now = phone.controller;
+      if (!from) from = now;
+      if (!spot || spot.firstChild || !now || now === from) return;
+      if (now.state !== "activated") return now.addEventListener("statechange", check); // a page asked for while it takes over would have to wait
+      var words = document.createElement("span"), go = document.createElement("button");
+      words.textContent = "A new version is ready";
+      go.type = "button";
+      go.textContent = "Update";
+      go.addEventListener("click", function () { location.reload(); });
+      spot.appendChild(words);
+      spot.appendChild(go);
+    }
+    function look() {
+      check(); // it may have changed while the page was asleep
+      phone.getRegistration().then(function (all) { return all && all.update(); }).catch(function () {}); // no signal
+    }
+    phone.addEventListener("controllerchange", check);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) look(); });
+    addEventListener("pageshow", function (e) { if (e.persisted) look(); });
+  }
 
   var home = window.home;
   if (!home) return;

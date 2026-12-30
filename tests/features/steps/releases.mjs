@@ -98,7 +98,7 @@ When("they go to Word Quilt and back a few times", async ({ page, kept }) => {
   kept.looks = [];
   for (let n = 0; n < 3; n++) { kept.looks.push(await look(page, kept.own.address)); await page.waitForTimeout(500); }
 });
-Then("every page is still the old one", async ({ kept }) => expect(kept.looks.flat()).toEqual(Array(9).fill("old")));
+Then(/^every page is (?:still )?the (old|new) one$/, async ({ kept }, name) => expect(kept.looks.flat()).toEqual(Array(9).fill(name)));
 
 // They open a page, and while it's on the screen the phone changes over. The next page is the first from the other release.
 // No page may load during the change: with Playwright attached, Chromium then sometimes never finishes it, whatever the worker does.
@@ -142,3 +142,40 @@ Then("only the files that changed were fetched", async ({ browserName, kept }) =
   test.skip(browserName === "webkit", "Playwright can't see what WebKit's service worker asks for");
   expect([...new Set(kept.fetched)].filter((path) => path !== "/sw.js").sort()).toEqual(["/", "/daily.js", "/quilt.html"]);
 });
+
+// ---- The note on the home page ----
+const fresh = (page) => page.getByRole("status").filter({ hasText: "A new version is ready" });
+// An app on the Home Screen isn't opened again when someone comes back to it. The page is the one they left, and is only told that it's in sight.
+When("they put the app away and come back to it", ({ page }) => page.evaluate(() => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
+    Object.defineProperty(document, "visibilityState", { value: hidden ? "hidden" : "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }
+}));
+Then("it says a new version is ready, over the old home page", async ({ page }) => {
+  await expect(async () => {
+    await expect(fresh(page)).toBeVisible({ timeout: 15_000 }).catch(async (error) => { await rest(page); throw error; });
+  }).toPass();
+  expect(await saysHome(page)).toBe("old"); // it's never swapped under their hands
+});
+Then("nothing is said about a new version", async ({ page }) => {
+  await page.waitForTimeout(3000); // long enough for one to have been noticed
+  await expect(page.locator("#today a").first()).toBeVisible();
+  await expect(fresh(page)).toHaveCount(0);
+});
+Then("the last line of the page can still be reached", async ({ page }) => {
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.documentElement.scrollHeight); });
+  await expect.poll(() => page.evaluate(() => {
+    const seen = [...document.querySelectorAll("main, #ground")].filter((part) => part.offsetParent).map((part) => part.getBoundingClientRect().bottom);
+    return Math.max(...seen) - document.getElementById("newer-note").getBoundingClientRect().top;
+  })).toBeLessThanOrEqual(1);
+});
+When("they tap Update", ({ page }) => page.getByRole("button", { name: "Update" }).click());
+Then("the home page is the new one, and nothing more is said", async ({ page }) => {
+  await expect.poll(() => saysHome(page).catch(() => "")).toBe("new"); // it may be between the two pages
+  await expect(page.locator("#today a").first()).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(fresh(page)).toHaveCount(0);
+});
+When("the site can't be reached", ({ kept }) => kept.own.stop());
