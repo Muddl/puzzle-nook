@@ -11,6 +11,7 @@ Feature: Picture Pairs
     And two cards that don't match turn back over
     And two cards that match stay, and are still there after coming back
     And finding all the pairs finishes the game
+    And it counts once in their puzzles so far
     And another kind of puzzle is one tap away
 
   Scenario: Picture Pairs has a holiday's own pictures

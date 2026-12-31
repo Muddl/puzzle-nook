@@ -442,7 +442,10 @@
       if (isTodays()) daily.finish(address);
       daily.note($("say"), { game: game.title + (three ? ", three at a time" : ""), url: address, title: "You won!", today: isTodays(), result: [game.picture,
         "Won" + (state.moves >= 0 ? " in " + state.moves + " moves" : "") + ", " + (helped ? helped + (helped === 1 ? " hint" : " hints") : "no hints")] });
-      if (shown && !before) daily.celebrate();
+      if (shown && !before) {
+        if (daily.tally) daily.tally(address, !helped, !isTodays());
+        daily.celebrate();
+      }
     }
     if ($("day")) $("day").textContent = isTodays() ? "Today’s game" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone") :
       !daily.done(address) && kept && kept.state && kept.state.day === daily.today ? "An extra one. Today’s is saved" : "An extra one";

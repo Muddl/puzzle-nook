@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your puzzles so far</title>
+<meta name="description" content="The puzzles you have finished, added up on your own device.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="so-far.css">
+<script src="dark.js"></script>
+</head>
+<body>
+<main class="search so-far">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Your puzzles so far</h1>
+  </header>
+  <div class="sums">
+    <div id="bed" class="bed" aria-hidden="true"></div>
+    <p class="sum"><b id="total"></b> <span id="total-words"></span></p>
+    <p id="days" class="days-line"></p>
+  </div>
+  <section id="by-game" aria-labelledby="by-game-title">
+    <h2 id="by-game-title">Game by game</h2>
+    <p id="since"></p>
+    <ul id="games"></ul>
+  </section>
+  <p class="private">This is kept on this device. Nobody else can see it.</p>
+</main>
+<script defer src="puzzles.js"></script>
+<script defer src="holidays.js"></script>
+<script defer src="look.js"></script>
+<script defer src="daily.js"></script>
+<script defer src="pictures.js"></script>
+<script defer src="garden.js"></script>
+<script defer src="counts.js"></script>
+<script defer src="so-far.js"></script>
+</body>
+</html>

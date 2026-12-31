@@ -21,7 +21,15 @@
     if (window.SHOP) spot.querySelector(".meta").textContent = many ? window.SHOP.count(many) + " to spend" : "Finish a puzzle to earn petals";
   }
 
+  // How many puzzles so far (counts.js), once there's one to count.
+  if (window.counts) $("so-far").insertBefore(window.drawPicture("calendar"), $("so-far").firstChild);
+  function showCounts() {
+    var all = window.counts && window.counts.total();
+    $("so-far").hidden = !all;
+    if (all) $("so-far").querySelector(".meta").textContent = window.counts.many(all, "puzzle") + " on " + window.counts.many(window.counts.days(), "day");
+  }
+
   Object.assign(home, {
-    showGarden: showGarden, showPetals: showPetals
+    showGarden: showGarden, showCounts: showCounts, showPetals: showPetals
   });
 })();

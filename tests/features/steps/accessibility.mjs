@@ -5,7 +5,7 @@ import { Given, When, Then, expect } from "./setup.mjs";
 import { step, OURS, PAGES, LETTER, nameOf } from "../../helpers.mjs";
 import { goTo } from "./tools.mjs";
 
-const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html", "shop.html"];
+const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html", "shop.html", "so-far.html"];
 const DAYS = { "Christmas Eve": "2026-12-24T10:00:00-05:00", "an ordinary day in March": "2027-03-03T10:00:00-05:00" };
 const HOLIDAYS = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-14", "2027-03-17", "2027-03-28", "2027-05-09", "2027-05-31", "2027-06-19", "2027-06-20", "2027-07-04", "2027-09-06", "2027-10-31", "2027-11-11", "2027-11-25"];
 const label = (address) => address === "./" ? "home" : address === LETTER ? "a puzzle that arrived" : nameOf(address);

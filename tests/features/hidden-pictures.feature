@@ -15,6 +15,7 @@ Feature: Hidden Pictures
     And they open the page again
     Then the picture is just as they left it
     And the last square brings the picture up in color, and says what it is
+    And it counts once in their puzzles so far
     And the picture and its name are on the screen together
     And sharing doesn't give the picture away
     And there is always another picture

@@ -70,8 +70,8 @@ Then("games still open beside files from before the update", async ({ page }) =>
 
 Then("they are about to check every page", async ({ page, kept }) => {
   await page.goto("move.html"); // saves.js there knows every game
-  kept.keys = ["three", "results", "little", "favorites", "added", "finished", "garden", "sudoku-level", ...await page.evaluate(() => Object.keys(window.saves.GAMES))];
-  kept.pages = { "": "#today a", ...OURS };
+  kept.keys = ["three", "results", "little", "favorites", "added", "finished", "garden", "tally", "sudoku-level", ...await page.evaluate(() => Object.keys(window.saves.GAMES))];
+  kept.pages = { "": "#today a", "so-far.html": "#total-words", ...OURS };
   kept.errors = [];
   page.on("pageerror", (e) => kept.errors.push(e.message));
 });

@@ -17,6 +17,7 @@ Feature: Sudoku
     And a hint points to a certain square and says why
     And the sudoku is as they left it after coming back
     And the last number finishes it
+    And it counts once in their puzzles so far
     And the other levels have puzzles of their own, still to do
 
   Scenario: Hints alone can finish the hardest sudoku

@@ -12,6 +12,7 @@ Feature: Hide and Seek
     And a hint says what to look for, and circles where
     And what's found is still found after leaving
     And finding all eight things finishes it
+    And it counts once in their puzzles so far
 
   Scenario: Finding something else in Hide and Seek leaves it clear what the circle is for
     Given it is 10 AM on April 7, 2027

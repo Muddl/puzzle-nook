@@ -38,7 +38,8 @@ Feature: The first visit
 
   @first-visit
   Scenario: Skipping the welcome
-    Given the app is on the Home Screen
+    Given it is 10 AM on January 12, 2027
+    And the app is on the Home Screen
     And they open the home page
     Then tapping beside it goes straight to the puzzles, with a greeting that needs no name
     And it doesn't come back by itself

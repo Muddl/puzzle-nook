@@ -12,6 +12,7 @@ Feature: Pin the Place
     And far off, it shows the way from the pin to the place
     And it carries on from the next place after coming back
     And four more places finish it
+    And it counts once in their puzzles so far
 
   Scenario: A double tap in Pin the Place doesn't skip the answer
     Given it is 10 AM on February 2, 2027

@@ -77,6 +77,7 @@
       showLittle();
     }
     home.showGarden();
+    home.showCounts();
     showPick();
     showThree();
   }

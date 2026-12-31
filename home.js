@@ -109,6 +109,7 @@
     if (window.daily && window.daily.plant) window.daily.plant();
     home.showGarden();
     home.showPetals();
+    home.showCounts();
   }
   function markToday(list, p, on) {
     remember(list, p, on);

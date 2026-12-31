@@ -224,6 +224,10 @@
       result: rows.concat(count + " pieces, " + (helped.length ? helped.length + " placed for me" : "no help")) });
   }
   function say(words) { if ($("say").textContent !== words) $("say").textContent = words; }
+  function finished(again) { // again: today's was finished before, with other pieces
+    if (today.tally) today.tally(URL_HERE, !(game.helped || []).length, again || picture !== todays());
+    today.celebrate();
+  }
   function drop(n, x, y) {
     var home = homeOf(n), near = Math.min(shape.w, shape.h) * .45;
     var close = Math.abs(x - home.x) < near && Math.abs(y - home.y) < near;
@@ -231,8 +235,9 @@
     game.spots[n] = close ? "home" : onBoard ? [x / shape.W, y / shape.H] : null;
     settle(n);
     if (close && today.move) today.move(pieces[n].firstChild, "pop", 160); // it clicks in as it lands
+    var again = today.done(URL_HERE);
     check();
-    if (allDone) today.celebrate();
+    if (allDone) finished(again);
   }
   function choose(n) {
     chosen = n;
