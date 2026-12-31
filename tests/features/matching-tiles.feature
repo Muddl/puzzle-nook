@@ -17,6 +17,7 @@ Feature: Matching Tiles
     And they open the page again
     Then the tiles are just as they left them
     And clearing the rest finishes it
+    And it counts once in their puzzles so far
     When they open the page again
     Then the note about the tiles is still there when they come back
     And there are always more tiles

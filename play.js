@@ -155,6 +155,7 @@ window.play = function (what) {
   // Shows the finished note. now: true the moment it's finished, for the confetti. score: a number for how it went, or the hints count.
   game.finish = function (title, result, now, score) {
     var state = game.state, before = state.done;
+    if (!before && !drawing && daily.tally) daily.tally(what.url, !!$("hint") && !(state.hints || (state.hinted || []).length), state.round || state.link);
     if (!state.done || state.idle) {
       state.done = true;
       older = older.filter(function (s) { return s !== state; });

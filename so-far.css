@@ -1,0 +1,24 @@
+/* Your puzzles so far */
+.so-far .sums{padding:.4rem 1rem 1.2rem;overflow:hidden;border-radius:1.6rem;background:var(--paper);text-align:center}
+.bed{display:flex;justify-content:center;gap:.2rem;height:4.4rem;margin:.6rem 0 .2rem}
+.bed svg{flex:0 1 3rem;min-width:0;height:100%}
+.bed .stem{fill:#5E7A50;stroke:#5E7A50} /* green, whatever the holiday's colors are */
+.so-far .sum{margin:0;font-size:1.3rem;font-weight:700}
+.so-far .sum b{display:block;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:min(4rem,20vw);line-height:1;color:var(--terracotta-deep)}
+.days-line{margin:.2rem 0 0;color:var(--soft);text-wrap:balance}
+#by-game{margin-top:1.4rem}
+#by-game h2{margin:0;font-size:1.45rem}
+#since{margin:.1rem 0 .7rem;color:var(--soft)}
+#games{display:grid;gap:.55rem;margin:0;padding:0;list-style:none}
+#games .row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;padding:.6rem .9rem .6rem .7rem;border-radius:1.1rem;background:var(--paper);color:inherit;text-decoration:none;transition:transform .15s}
+#games a:active{transform:scale(.98)}
+#games .picture{flex:none;width:3rem;height:3rem;background:var(--tile)}
+#games .words-of{flex:1 1 7rem;min-width:0}
+#games .words-of b{display:block;font-size:1.2rem;line-height:1.15;overflow-wrap:anywhere}
+#games .meta{color:var(--soft)}
+.how-many{flex:none;font-family:Caprasimo,Georgia,serif;font-size:1.7rem;line-height:1;color:var(--terracotta-deep)}
+.private{margin:1.4rem 0 0;text-align:center;color:var(--soft);text-wrap:balance}
+@media (min-width:44rem){
+  .so-far{max-width:46rem}
+  #games{grid-template-columns:1fr 1fr}
+}

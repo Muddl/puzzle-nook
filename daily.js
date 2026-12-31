@@ -107,6 +107,21 @@
   }
   if (document.querySelector("header .day, #tray")) played(location.pathname.split("/").pop() + location.search);
 
+  // How many of each game were ever finished here, for "Your puzzles so far" (so-far.js): { since: 20822, years: { 2027: { "sudoku.html": [12, 9, 3] } } }.
+  // The three numbers are how many, how many of those with no hints, and how many were extra ones, which the garden doesn't count.
+  // It's by year so that a year can be looked back on. A game calls this once, as the last move is made, and never for one that's only opened again.
+  function tally(url, clean, extra) {
+    try {
+      var all = JSON.parse(localStorage.getItem("tally")), year = now.getFullYear(), name = gameName(url);
+      function plainly(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+      if (!plainly(all) || !plainly(all.years)) all = { since: today, years: {} };
+      if (!plainly(all.years[year])) all.years[year] = {};
+      var games = all.years[year], was = Array.isArray(games[name]) ? games[name] : [0, 0, 0];
+      games[name] = [(was[0] || 0) + 1, (was[1] || 0) + (clean ? 1 : 0), (was[2] || 0) + (extra ? 1 : 0)];
+      localStorage.setItem("tally", JSON.stringify(all));
+    } catch (e) {}
+  }
+
   // How each puzzle finished today went, for sharing the three together: { day, by: { "trivia.html": ["Trivia", "⭐⭐▫️", "6 of 7 right"] } }.
   function results() {
     try { var saved = JSON.parse(localStorage.getItem("results")); if (saved && saved.day === today && saved.by && typeof saved.by === "object") return saved; } catch (e) {}
@@ -407,5 +422,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, finishOn: finishOn, dateOf: dateOf, dayName: dayName, plant: plant, how: how, three: three, share: share, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, played: played, tally: tally, gameName: gameName, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

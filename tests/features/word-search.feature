@@ -11,6 +11,7 @@ Feature: The word search
     Then the words they found are still marked
     And the hint circles a first letter
     And finding every word says Merry Christmas
+    And it counts once in their puzzles so far
     And the result to share shows which word needed the hint
     And there is always another word search
     And the link at the top goes back

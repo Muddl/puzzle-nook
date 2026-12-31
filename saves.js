@@ -249,6 +249,22 @@ window.saves = (function () {
     out.use = (Array.isArray(v.use) ? v.use : []).filter(function (id, i, all) { return typeof id === "string" && out.own.hasOwnProperty(id) && all.indexOf(id) === i; });
     return out;
   }
+  // How many of each game, by year (tally in daily.js): it goes as { since: 20822, years: { 2027: { "sudoku.html": [12, 9, 3] } } }.
+  function tally(v) {
+    var out = { since: today, years: {} };
+    if (!isPlain(v) || !isPlain(v.years)) return null;
+    if (whole(v.since, 20000, today) !== undefined) out.since = v.since;
+    Object.keys(v.years).slice(0, 50).forEach(function (year) {
+      if (!/^20\d\d$/.test(year) || !isPlain(v.years[year])) return;
+      var games = {};
+      Object.keys(v.years[year]).slice(0, 100).forEach(function (name) {
+        var n = list(v.years[year][name], upTo(99999), 3);
+        if (/^[a-z-]+\.html(\?[a-z]+=[a-z]+)?$/.test(name) && n && n.length === 3 && n[0] && n[1] <= n[0] && n[2] <= n[0]) games[name] = n;
+      });
+      if (!none(games)) out.years[year] = games;
+    });
+    return none(out.years) ? null : out;
+  }
   function total(own) { return Object.keys(own).reduce(function (sum, id) { return sum + own[id]; }, 0); }
   function addresses(v) {
     return (Array.isArray(v) ? v : []).slice(0, 100).filter(function (u) { return typeof u === "string" && (/^[a-z-]+\.html(\?[a-z]+=[a-z]+)?$/.test(u) || !!page(u)); });
@@ -259,6 +275,7 @@ window.saves = (function () {
     var grown = rows(garden(copy.petals)), had = shop(copy.shop);
     if (grown) out.petals = grown;
     if (!none(had.own)) out.shop = had;
+    if (tally(copy.tally)) out.tally = tally(copy.tally);
     if (typeof copy.animations === "boolean") out.animations = copy.animations;
     if (/^(light|dark|phone)$/.test(copy.colors)) out.colors = copy.colors;
     if (/^(gentle|medium|hard)$/.test(copy.sudoku)) out.sudoku = copy.sudoku; // or a Medium one on the go would seem lost behind today's Gentle one
@@ -281,7 +298,7 @@ window.saves = (function () {
     return clean({
       day: today, name: load("name"), animations: load("animations"), colors: load("colors"), sudoku: load("sudoku-level"), favorites: load("favorites"),
       added: (Array.isArray(mine) ? mine : []).map(function (p) { return p && [p.name, p.url]; }),
-      garden: rows(load("garden") || {}), petals: rows(load("petals") || {}), shop: load("shop"), finished: finished && finished.day === today ? finished : null, games: games
+      garden: rows(load("garden") || {}), petals: rows(load("petals") || {}), shop: load("shop"), tally: load("tally"), finished: finished && finished.day === today ? finished : null, games: games
     });
   }
   function flowers(copy) { return Object.keys(garden(copy.garden)).length; }
@@ -329,6 +346,19 @@ window.saves = (function () {
       if (none(ours.own)) ours.use = theirShop.use; // what's out here stays as it is
       fresh.forEach(function (id) { ours.own[id] = Math.min(left, theirShop.own[id]); left -= ours.own[id]; });
       put.shop = ours;
+    }
+    // For how many of each game, the higher of the two counts, since a copy that comes back holds some of the same ones.
+    var counts = tally(load("tally")) || { since: today, years: {} };
+    if (copy.tally) {
+      counts.since = Math.min(counts.since, copy.tally.since);
+      Object.keys(copy.tally.years).forEach(function (year) {
+        var games = counts.years[year] = counts.years[year] || {};
+        Object.keys(copy.tally.years[year]).forEach(function (name) {
+          var n = copy.tally.years[year][name];
+          if (!games[name] || n[0] > games[name][0]) games[name] = n;
+        });
+      });
+      put.tally = counts;
     }
     // Today's list always has today's date, or daily.js would take an older day's flower back out.
     var done = load("finished"), urls = isPlain(done) && done.day === today ? done : {};

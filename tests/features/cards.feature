@@ -11,6 +11,7 @@ Feature: Card games
     And sliding a card moves it too
     And FreeCell remembers the game next time
     And FreeCell can be played all the way to a win
+    And it counts once in their puzzles so far
     And there is always another game of FreeCell
 
   @tablet
@@ -37,6 +38,7 @@ Feature: Card games
     And the pile can be gone through again and again
     And Solitaire remembers the game next time
     And Solitaire can be played all the way to a win
+    And it counts once in their puzzles so far
     And there is always another game of Solitaire
 
   @tablet
@@ -47,6 +49,7 @@ Feature: Card games
     And going round the pile again gives the same threes
     And the game that turns one card is just as it was left
     And following the hints wins the game
+    And it counts once in their puzzles so far
 
   @tablet
   Scenario: Scorpion
@@ -60,6 +63,7 @@ Feature: Card games
     And a hint in Scorpion points the way
     And it remembers the game next time
     And it can be played all the way to a win
+    And it counts once in their puzzles so far
     And there is always another game
 
   Scenario: Scorpion is never one of today's three
@@ -138,6 +142,7 @@ Feature: Card games
     And a card can be turned over, and Undo turns it back
     And the hint points at a card that matches
     And Tri Peaks can be played all the way to a win
+    And it counts once in their puzzles so far
 
   @tablet
   Scenario: A card game already under way

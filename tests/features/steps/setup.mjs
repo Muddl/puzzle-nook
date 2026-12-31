@@ -10,7 +10,7 @@ export const GAMES = {
   "the home page": "./", "the word search": "word-search.html", "the jigsaw": "jigsaw.html", "Solitaire turning three": "cards.html?game=solitaire&turn=3",
   "Sudoku on Medium": "sudoku.html?level=medium", "Sudoku on Harder": "sudoku.html?level=hard", "Trim the Tree": "decorate.html", "Build a Snowman": "decorate.html",
   "the gingerbread house": "decorate.html?scene=house", "Make a puzzle": "letter.html", "the page of pieces": "pieces.html",
-  "the Petal Shop": "shop.html", "Moving to another device": "move.html",
+  "the Petal Shop": "shop.html", "Your puzzles so far": "so-far.html", "Moving to another device": "move.html",
 };
 
 // Tags that say what kind of device a scenario is on. @tablet and @android say which of the projects in the Playwright config run it.

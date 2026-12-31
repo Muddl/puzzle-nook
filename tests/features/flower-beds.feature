@@ -14,6 +14,7 @@ Feature: Flower Beds
     When they open the page again
     Then the garden is just as they left it
     And the last flower finishes it
+    And it counts once in their puzzles so far
     And there is always another garden
     When they open the home page
     And they look at the "Trivia and logic" games

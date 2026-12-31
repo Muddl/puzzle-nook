@@ -12,6 +12,7 @@ Feature: Untangle
     And it never leaves the board
     And the tangle is as they left it after coming back
     And once every flower is in its place, everything blooms
+    And it counts once in their puzzles so far
     And the finished tangle glides into a drawing
     And the drawing is still there after coming back
     And a new tangle puts it away

@@ -42,7 +42,7 @@ Then("the coffee page opens on its own, with the app still there afterwards", as
 });
 
 Then("no other page mentions it", async ({ page }) => {
-  for (const address of ["shop.html", "move.html", "letter.html", ...PAGES]) {
+  for (const address of ["shop.html", "so-far.html", "move.html", "letter.html", ...PAGES]) {
     await page.goto(address);
     await expect(page.locator("body")).not.toContainText(/ko-fi|a coffee/i);
     await expect(page.locator('a[href*="ko-fi"]')).toHaveCount(0);
