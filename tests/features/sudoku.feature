@@ -51,3 +51,14 @@ Feature: Sudoku
     And they open Sudoku
     When they write one small note in each empty square, a different one each time
     Then every square is as tall and as wide as the rest, in straight rows and columns
+
+  @tablet
+  Scenario: Undo in Sudoku
+    Given it is 10 AM on January 12, 2027
+    And they open Sudoku
+    Then there's no Undo until there's something to take back
+    And Undo takes back a number, and brings back the small notes it cleared
+    And Undo brings back a number that was erased or changed
+    And fifty moves can all be taken back, even after closing the app
+    And Undo moves nothing else on the page
+    And it's gone once the sudoku is finished

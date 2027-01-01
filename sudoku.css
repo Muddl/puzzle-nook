@@ -29,8 +29,11 @@
 .nine.solved button{background:var(--mark);transition:background .8s .3s}
 .nine.solved .patch{background:var(--soft-green)}
 .nine button:focus-visible{outline-offset:-3px;border-radius:0}
-.sudoku .say{display:grid;place-items:center;min-height:2.7rem;margin:.3rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
-.sudoku .note-done{font-weight:400}
+/* What it has to say, and Undo at the end of the same line once there's something to take back, so the board keeps its room. */
+.said{display:flex;align-items:center;gap:.4rem;min-height:44px;margin:.25rem 0}
+.sudoku .say{flex:1;display:grid;place-items:center;min-width:0;min-height:2.7rem;text-align:center;text-wrap:balance;font-weight:700;line-height:1.15} /* two lines fit, so nothing under it moves */
+.said .quiet{flex:none;min-height:44px;padding:0 .8rem;padding:0 min(.8rem,3.4vw);background-color:var(--paper)}
+.sudoku .note-done{font-weight:400;line-height:1.35}
 .sudoku .numbers{grid-template-columns:repeat(9,1fr)}
 .sudoku .numbers button{grid-column:auto;height:50px;font-size:25px;font-variant-numeric:lining-nums}
 .sudoku .numbers.noting button{color:var(--soft);font-size:17px}
@@ -68,7 +71,8 @@
   .sudoku header{margin:0}
   .sudoku .levels{margin-bottom:.2rem}
   .levels a{min-height:0;padding:.25rem}
-  .sudoku .say{min-height:2.4rem;margin:.1rem 0}
+  .said{margin:.1rem 0}
+  .sudoku .say{min-height:2.4rem}
   .sudoku .numbers{grid-template-columns:repeat(9,1fr)}
   .sudoku .numbers button{height:38px;font-size:20px}
 }

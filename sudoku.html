@@ -38,7 +38,10 @@
     <a href="sudoku.html?level=gentle">Gentle</a><a href="sudoku.html?level=medium">Medium</a><a href="sudoku.html?level=hard">Harder</a>
   </nav>
   <div id="board" class="nine" role="group" aria-label="The sudoku"></div>
-  <div id="say" class="say" role="status"></div>
+  <div class="said">
+    <div id="say" class="say" role="status"></div>
+    <button id="undo" class="quiet" type="button" hidden>Undo</button>
+  </div>
   <div id="keys" class="keys numbers" role="group" aria-label="Numbers"></div>
   <div id="tools" class="choices tools">
     <button id="notes" class="quiet" type="button" aria-pressed="false">Notes</button>

@@ -225,7 +225,7 @@
     } },
     "sudoku": { steps: [
       "Fill the empty squares so that every row, every column and every box of nine has each number from 1 to 9 once.",
-      "Tap a square, then a number.",
+      "Tap a square, then a number. <b>Undo</b> takes back your last move.",
       "Not sure yet? Tap <b>Notes</b> to write small numbers in a square. Tap it again when you’re done with notes.",
       "<b>Hint</b> shows a square you can be sure of, and says why."
     ], draw: function () { return ["5", "3", "8", "1", "", "9", "4", "2", "7"].map(function (n, i) { var x = 81 + i % 3 * 27, y = 4 + Math.floor(i / 3) * 27; return box(x, y, 26, n, n ? PAPER : GOLD); }).join("") + line("M202 44H176M183 37l-7 7 7 7", LEAD) + text(216, 53, 28, "6", LEAD); } },

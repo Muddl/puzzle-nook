@@ -194,3 +194,103 @@ Then("every square is as tall and as wide as the rest, in straight rows and colu
   });
   expect(uneven).toEqual([]);
 });
+
+// Everything in the squares, the small notes too
+const inSquares = (page) => page.locator("#board button").evaluateAll((all) => all.map((b) => b.querySelector("b") ? b.textContent : b.textContent && "notes " + b.textContent));
+const undoButton = (page) => button(page, "Undo");
+// The first empty square, another in its row, and a number that could go in either
+const pair = async (page) => {
+  const cells = await numbersIn(page), [answer] = sudokuAnswers(cells), one = cells.findIndex((v, i) => !v && cells.some((w, j) => !w && j > i && Math.floor(j / 9) === Math.floor(i / 9)));
+  return { one, two: cells.findIndex((v, j) => !v && j > one), number: answer[one], answer, cells };
+};
+
+Then("there's no Undo until there's something to take back", async ({ page, kept }) => {
+  kept.square = (i) => page.locator("#board button").nth(i);
+  kept.key = (n) => page.locator("#keys button").nth(n - 1);
+  kept.fresh = await inSquares(page);
+  Object.assign(kept, await pair(page));
+  await expect(undoButton(page)).toBeHidden();
+  await kept.square(kept.one).click();
+  await expect(undoButton(page)).toBeHidden(); // picking a square isn't a move
+});
+
+Then("Undo takes back a number, and brings back the small notes it cleared", async ({ page, kept }) => {
+  await kept.square(kept.two).click();
+  await button(page, "Notes").click();
+  await kept.key(kept.number).click();
+  await button(page, "Notes").click();
+  const noted = await inSquares(page);
+  expect(noted[kept.two]).toBe(`notes ${kept.number}`);
+  await kept.square(kept.one).click();
+  await kept.key(kept.number).click();
+  expect((await inSquares(page))[kept.two]).toBe("");
+  await kept.square(kept.two).click(); // Undo goes back to where the move was
+  await undoButton(page).click();
+  expect(await inSquares(page)).toEqual(noted);
+  await expect(page.locator("#say")).toHaveText(`Took back the ${kept.number}.`);
+  await expect(kept.square(kept.one)).toHaveAttribute("aria-pressed", "true");
+  await undoButton(page).click();
+  expect(await inSquares(page)).toEqual(kept.fresh);
+  await expect(undoButton(page)).toBeHidden();
+  await expect(kept.square(kept.two)).toBeFocused(); // and not nowhere
+});
+
+Then("Undo brings back a number that was erased or changed", async ({ page, kept }) => {
+  const other = kept.number % 9 + 1;
+  await kept.square(kept.one).click();
+  await kept.key(kept.number).click();
+  await button(page, "Erase").click();
+  await undoButton(page).click();
+  await expect(page.locator("#say")).toHaveText(`The ${kept.number} is back.`);
+  await kept.key(other).click();
+  await undoButton(page).click();
+  await expect(kept.square(kept.one)).toHaveText(String(kept.number));
+  await undoButton(page).click();
+  expect(await inSquares(page)).toEqual(kept.fresh);
+});
+
+Then("fifty moves can all be taken back, even after closing the app", async ({ page, kept }) => {
+  const empty = kept.cells.flatMap((v, i) => v ? [] : [i]), before = [];
+  let n = 7;
+  const any = (most) => (n = (n * 1103515245 + 12345) % 2147483648) % 9973 % most;
+  // Taps straight on the page, since fifty careful ones would take long
+  const tap = (at, i) => page.locator(at).nth(i).evaluate((b) => b.click());
+  while (before.length < 50) {
+    const was = await inSquares(page), moves = () => page.evaluate(() => (JSON.parse(localStorage.getItem("sudoku-gentle")).back || []).length);
+    await tap("#board button", empty[any(empty.length)]);
+    if (!any(3)) await tap("#notes", 0);
+    if (any(5)) await tap("#keys button", any(9)); else await tap("#erase", 0);
+    if (await moves() > before.length) before.push(was);
+  }
+  for (let i = 49; i >= 0; i--) {
+    if (i === 25) await page.reload();
+    await tap("#undo", 0);
+    expect(await inSquares(page)).toEqual(before[i]);
+  }
+  expect(before[0]).toEqual(kept.fresh);
+  await expect(undoButton(page)).toBeHidden();
+});
+
+Then("Undo moves nothing else on the page", async ({ page, kept }) => {
+  const places = () => page.locator("#board, #keys, #tools").evaluateAll((all) => all.map((n) => { const box = n.getBoundingClientRect(); return [box.top + scrollY, box.width, box.height].map(Math.round); }));
+  await page.reload();
+  const was = await places();
+  await kept.square(kept.one).click();
+  await kept.key(kept.number % 9 + 1).click();
+  await expect(undoButton(page)).toBeVisible();
+  expect(await places()).toEqual(was);
+  await button(page, "Hint").click(); // two lines of words beside it
+  await expect(page.locator("#say")).toContainText("belongs somewhere else");
+  expect(await places()).toEqual(was);
+  await undoButton(page).click();
+});
+
+Then("it's gone once the sudoku is finished", async ({ page, kept }) => {
+  for (const [i, v] of kept.cells.entries()) if (!v) {
+    await kept.square(i).evaluate((b) => b.click());
+    await kept.key(kept.answer[i]).evaluate((b) => b.click());
+  }
+  await expect(page.locator(".note-done")).toBeVisible();
+  await expect(undoButton(page)).toBeHidden();
+  expect(await page.evaluate(() => "back" in JSON.parse(localStorage.getItem("sudoku-gentle")))).toBe(false);
+});
