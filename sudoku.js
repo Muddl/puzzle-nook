@@ -114,6 +114,7 @@
 
   // ---- Playing ----
   // state.put: the numbers filled in, by square. state.notes: small ones, as bits. notes stay when a number is rubbed out.
+  // state.back: what Undo takes back, the last move at the end. Each is the squares it changed, as [square, number before, notes before], the one tapped first.
   var game = window.play({
     key: "sudoku-" + level, url: URL_HERE, game: "Sudoku" + (level === "gentle" ? "" : ", " + LEVELS[level].name.toLowerCase()), thing: "sudoku",
     fresh: function () { return { put: {}, notes: {}, hints: 0 }; }, draw: draw
@@ -164,8 +165,44 @@
       key.setAttribute("aria-label", n + 1 + (used >= 9 ? ", all nine are in" : ""));
     });
     ["keys", "notes", "erase", "hint"].forEach(function (id) { $(id).hidden = over; });
+    $("undo").hidden = over || !moves().length;
   }
   function choose(i) { chosen = i; game.say(""); show(); }
+
+  // ---- Undo ----
+  function moves() {
+    var back = game.state.back;
+    return Array.isArray(back) && back.every(function (move) { // a damaged one only loses what could be taken back
+      return Array.isArray(move) && move.length && move.every(function (b) { return Array.isArray(b) && squares[b[0]] && !puzzle.given[b[0]] && b[1] >= 0 && b[1] <= 9 && b[2] >= 0 && b[2] <= 511; });
+    }) ? back : [];
+  }
+  function was(i) { return [i, game.state.put[i] || 0, game.state.notes[i] || 0]; }
+  // Does something to a square, and keeps how it was, and any in line with it that lost a small note.
+  function change(i, how) {
+    var before = [i].concat(NEAR[i]).map(was);
+    how(game.state);
+    game.state.back = moves().concat([before.filter(function (b, n) { var now = was(b[0]); return !n || b[1] !== now[1] || b[2] !== now[2]; })]);
+    game.save();
+  }
+  function undo() {
+    var state = game.state, last = moves().slice(-1)[0];
+    if (!last || finished()) return;
+    var i = last[0][0], had = value(i);
+    state.back = moves().slice(0, -1);
+    if (!state.back.length) delete state.back; // as if nothing had been done
+    last.forEach(function (b) {
+      if (b[1]) state.put[b[0]] = b[1]; else delete state.put[b[0]];
+      if (b[2]) state.notes[b[0]] = b[2]; else delete state.notes[b[0]];
+    });
+    game.save();
+    chosen = i;
+    var now = value(i);
+    show([]);
+    game.say(now ? "The " + now + " is back." : had ? "Took back the " + had + "." : "The notes are as they were.");
+    game.move(squares[i], "pop");
+    if ($("undo").hidden) squares[i].focus({ preventScroll: true }); // the button has gone, and a screen reader needs somewhere to be
+  }
+  $("undo").addEventListener("click", undo);
 
   // A number typed or tapped goes into the chosen square, or into its notes.
   function put(n) {
@@ -175,18 +212,17 @@
     var state = game.state, bit = 1 << n - 1;
     if (noting) {
       if (value(chosen)) return game.say("Erase the number first, and then add notes.");
-      state.notes[chosen] = (state.notes[chosen] || 0) ^ bit;
-      game.save();
+      change(chosen, function () { state.notes[chosen] = (state.notes[chosen] || 0) ^ bit; });
       return show();
     }
     if (value(chosen) === n) return erase();
     place(chosen, n);
   }
   function place(i, n) {
-    var state = game.state;
-    state.put[i] = n;
-    NEAR[i].forEach(function (j) { if (state.notes[j]) state.notes[j] &= ~(1 << n - 1); }); // it can't be these any more
-    game.save();
+    change(i, function (state) {
+      state.put[i] = n;
+      NEAR[i].forEach(function (j) { if (state.notes[j]) state.notes[j] &= ~(1 << n - 1); }); // it can't be these any more
+    });
     game.say("");
     show();
     var bad = clashes(i);
@@ -209,13 +245,14 @@
   }
   function erase() {
     if (chosen < 0 || puzzle.given[chosen]) return;
-    if (game.state.put[chosen]) delete game.state.put[chosen]; else delete game.state.notes[chosen];
-    game.save();
+    if (!game.state.put[chosen] && !game.state.notes[chosen]) return game.say("");
+    change(chosen, function (state) { if (state.put[chosen]) delete state.put[chosen]; else delete state.notes[chosen]; });
     game.say("");
     show();
   }
   function end(now, last) {
     chosen = -1;
+    delete game.state.back; // nothing to take back any more
     show();
     board.classList.add("solved");
     if (now && game.ripple) game.ripple(squares.map(function (b) { return b.firstChild; }), last);
@@ -258,6 +295,7 @@
   function note() { noting = !noting; $("notes").setAttribute("aria-pressed", String(noting)); $("keys").classList.toggle("noting", noting); }
   $("notes").addEventListener("click", note);
   document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === "z") { e.preventDefault(); return undo(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key];
     if (/^[1-9]$/.test(e.key)) put(Number(e.key));

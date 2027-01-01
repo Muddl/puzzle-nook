@@ -42,6 +42,17 @@ Feature: Sudoku
     And they tap "Hint"
     Then the hint turns notes off, and the number it names fills the square
 
+  @tablet
+  Scenario: Undo in Sudoku
+    Given it is 10 AM on January 12, 2027
+    And they open Sudoku
+    Then there's no Undo until there's something to take back
+    And Undo takes back a number, and brings back the small notes it cleared
+    And Undo brings back a number that was erased or changed
+    And fifty moves can all be taken back, even after closing the app
+    And Undo moves nothing else on the page
+    And it's gone once the sudoku is finished
+
   Scenario: Sudoku's small notes grow with the text
     Then the small notes are easy to read, and bigger when the phone's text is
 
