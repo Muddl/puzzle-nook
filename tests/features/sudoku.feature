@@ -42,16 +42,6 @@ Feature: Sudoku
     And they tap "Hint"
     Then the hint turns notes off, and the number it names fills the square
 
-  Scenario: Sudoku's small notes grow with the text
-    Then the small notes are easy to read, and bigger when the phone's text is
-
-  @tablet
-  Scenario: Every sudoku square is the same size, whatever is in it
-    Given it is 10 AM on December 26, 2026
-    And they open Sudoku
-    When they write one small note in each empty square, a different one each time
-    Then every square is as tall and as wide as the rest, in straight rows and columns
-
   @tablet
   Scenario: Undo in Sudoku
     Given it is 10 AM on January 12, 2027
@@ -62,3 +52,13 @@ Feature: Sudoku
     And fifty moves can all be taken back, even after closing the app
     And Undo moves nothing else on the page
     And it's gone once the sudoku is finished
+
+  Scenario: Sudoku's small notes grow with the text
+    Then the small notes are easy to read, and bigger when the phone's text is
+
+  @tablet
+  Scenario: Every sudoku square is the same size, whatever is in it
+    Given it is 10 AM on December 26, 2026
+    And they open Sudoku
+    When they write one small note in each empty square, a different one each time
+    Then every square is as tall and as wide as the rest, in straight rows and columns

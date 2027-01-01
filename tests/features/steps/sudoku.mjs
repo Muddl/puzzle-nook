@@ -159,42 +159,6 @@ Then("the hint turns notes off, and the number it names fills the square", async
   await expect(page.locator("#board .here")).toHaveText(kept.right);
 });
 
-Then("the small notes are easy to read, and bigger when the phone's text is", async ({ page, kept }) => {
-  kept.size = async () => {
-    await page.goto("sudoku.html");
-    await page.locator("#board button:not(.given)").first().click();
-    if (await page.locator("#board small").count() === 0) { await button(page, "Notes").click(); await page.locator("#keys button").first().click(); }
-    return page.locator("#board small").first().evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
-  };
-  kept.usual = await kept.size();
-  expect(kept.usual).toBeGreaterThanOrEqual(10);
-  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:23px}" }); });
-  expect(await kept.size()).toBeGreaterThan(kept.usual);
-});
-
-When("they write one small note in each empty square, a different one each time", async ({ page }) => {
-  const cells = await numbersIn(page);
-  await button(page, "Notes").click();
-  for (const [i, v] of cells.entries()) if (!v) {
-    await page.locator("#board button").nth(i).click();
-    await page.locator("#keys button").nth(i % 9).click();
-  }
-});
-
-// Safari let the notes make their squares taller, which pushed the lines out of place.
-Then("every square is as tall and as wide as the rest, in straight rows and columns", async ({ page }) => {
-  await expect(page.locator("#board small").filter({ hasText: /\d/ }).first()).toBeVisible();
-  const uneven = await page.locator("#board").evaluate((board) => {
-    const edge = parseFloat(getComputedStyle(board).borderLeftWidth), all = board.getBoundingClientRect(), side = (all.width - 2 * edge) / 9;
-    return [...board.children].flatMap((square, i) => {
-      const { left, top, width, height } = square.getBoundingClientRect();
-      const off = [left - all.left - edge - i % 9 * side, top - all.top - edge - Math.floor(i / 9) * side, width - side, height - side];
-      return off.some((o) => Math.abs(o) > 1) ? [`square ${i + 1} is off by ${off.map((o) => o.toFixed(1))}`] : [];
-    });
-  });
-  expect(uneven).toEqual([]);
-});
-
 // Everything in the squares, the small notes too
 const inSquares = (page) => page.locator("#board button").evaluateAll((all) => all.map((b) => b.querySelector("b") ? b.textContent : b.textContent && "notes " + b.textContent));
 const undoButton = (page) => button(page, "Undo");
@@ -293,4 +257,40 @@ Then("it's gone once the sudoku is finished", async ({ page, kept }) => {
   await expect(page.locator(".note-done")).toBeVisible();
   await expect(undoButton(page)).toBeHidden();
   expect(await page.evaluate(() => "back" in JSON.parse(localStorage.getItem("sudoku-gentle")))).toBe(false);
+});
+
+Then("the small notes are easy to read, and bigger when the phone's text is", async ({ page, kept }) => {
+  kept.size = async () => {
+    await page.goto("sudoku.html");
+    await page.locator("#board button:not(.given)").first().click();
+    if (await page.locator("#board small").count() === 0) { await button(page, "Notes").click(); await page.locator("#keys button").first().click(); }
+    return page.locator("#board small").first().evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
+  };
+  kept.usual = await kept.size();
+  expect(kept.usual).toBeGreaterThanOrEqual(10);
+  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:23px}" }); });
+  expect(await kept.size()).toBeGreaterThan(kept.usual);
+});
+
+When("they write one small note in each empty square, a different one each time", async ({ page }) => {
+  const cells = await numbersIn(page);
+  await button(page, "Notes").click();
+  for (const [i, v] of cells.entries()) if (!v) {
+    await page.locator("#board button").nth(i).click();
+    await page.locator("#keys button").nth(i % 9).click();
+  }
+});
+
+// Safari let the notes make their squares taller, which pushed the lines out of place.
+Then("every square is as tall and as wide as the rest, in straight rows and columns", async ({ page }) => {
+  await expect(page.locator("#board small").filter({ hasText: /\d/ }).first()).toBeVisible();
+  const uneven = await page.locator("#board").evaluate((board) => {
+    const edge = parseFloat(getComputedStyle(board).borderLeftWidth), all = board.getBoundingClientRect(), side = (all.width - 2 * edge) / 9;
+    return [...board.children].flatMap((square, i) => {
+      const { left, top, width, height } = square.getBoundingClientRect();
+      const off = [left - all.left - edge - i % 9 * side, top - all.top - edge - Math.floor(i / 9) * side, width - side, height - side];
+      return off.some((o) => Math.abs(o) > 1) ? [`square ${i + 1} is off by ${off.map((o) => o.toFixed(1))}`] : [];
+    });
+  });
+  expect(uneven).toEqual([]);
 });
