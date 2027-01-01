@@ -121,3 +121,58 @@ Then("on three sizes of phone, the hints and the ending are in sight", async ({ 
     await kept.seen(page.locator(".note-done strong"));
   });
 });
+
+// What's hidden, of everything that should be in sight: off the screen, or behind something else
+const hidden = (page, at) => page.locator(at).evaluateAll((all) => all.filter((n) => {
+  const box = n.getBoundingClientRect();
+  return ![box.top + 3, box.bottom - 3].every((y) => { const top = document.elementFromPoint(box.left + box.width / 2, y); return !!top && n.contains(top) && y > 0 && y < innerHeight; });
+}).map((n) => n.textContent || n.getAttribute("aria-label")));
+const slide = (page, by) => page.evaluate((by) => scrollTo({ top: by, behavior: "instant" }), by);
+
+Then("how to mark a square stays in sight until one is marked", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 }); // an iPhone 15 in Safari
+  await expect(page.locator("#say")).toHaveText("Tap once for ✕, twice for ✓.");
+  expect(await hidden(page, "#say")).toEqual([]);
+  await page.locator("#board button").first().click();
+  expect(await hidden(page, "#say")).toHaveLength(1); // then the squares have the room
+});
+
+Then("after one slide, every clue and every square is in sight", async ({ page }) => {
+  await slide(page, 9999);
+  await expect.poll(() => hidden(page, "#clues button, #board button, #hint")).toEqual([]);
+});
+
+Then("the same goes for a new mystery", async ({ page }) => {
+  for (const next of ["New mystery", "Today’s mystery"]) {
+    await button(page, next).click();
+    if (next === "New mystery") await page.locator("#board button").first().click();
+    await slide(page, 9999);
+    await expect.poll(() => hidden(page, "#clues button, #board button")).toEqual([]);
+  }
+});
+
+Then("on the smallest phone, the clues stay while the rest slides by", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const by of [200, 300]) {
+    await slide(page, by);
+    await expect.poll(() => hidden(page, "#clues button")).toEqual([]);
+  }
+  await page.locator("#board button").last().scrollIntoViewIfNeeded();
+  await page.locator("#board button").last().click();
+  await expect(page.locator("#board button").last()).toHaveAccessibleName(/: no$/);
+});
+
+Then("quick hints keep their words and their square in sight, upright with larger text and on its side", async ({ page }) => {
+  for (const [width, height, text, times] of [[393, 659, 22, 3], [844, 340, 16, 1]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((text) => { document.documentElement.style.fontSize = text + "px"; dispatchEvent(new Event("resize")); }, text);
+    await slide(page, 0);
+    for (let n = 0; n < times; n++) {
+      for (const wait of [250, 250, 1100]) { // each comes before the last one's slide has looked again
+        await button(page, "Hint").evaluate((b) => b.click()); // without the slide to the button that a test makes
+        await page.waitForTimeout(wait);
+      }
+      expect(await hidden(page, "#say, #board .look")).toEqual([]);
+    }
+  });
+});

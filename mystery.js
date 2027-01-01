@@ -213,8 +213,13 @@
     });
     show();
     if (finished()) end(false); else tell();
+    room();
   }
-  function tell(words) { game.say(words || "Tap once for ✕, twice for ✓."); }
+  // words: something to keep in sight on a small phone. The usual ones only stay until a square is marked, then the grid has the room.
+  function tell(words) {
+    game.say(words || "Tap once for ✕, twice for ✓.");
+    document.querySelector(".mystery").classList.toggle("says", !!words || game.state.marks === EMPTY);
+  }
   function label(text, className, picture) {
     var s = document.createElement("span"), name = document.createElement("span");
     s.className = className;
@@ -273,7 +278,7 @@
     var ways = [0, 1].map(function (k) { return [0, 1, 2, 3].map(function (q) { return [0, 1, 2, 3].filter(function (i) { return yes(k, q, i); })[0]; }); });
     if (ways[0].concat(ways[1]).indexOf(undefined) >= 0) return;
     for (var i = 0; i < puzzle.clues.length; i++) if (!puzzle.clues[i].fits(ways)) {
-      game.say("Almost. That doesn’t fit clue " + (i + 1) + ".");
+      tell("Almost. That doesn’t fit clue " + (i + 1) + ".");
       return game.move(clueButtons[i], "shake");
     }
   }
@@ -309,26 +314,33 @@
   });
   // With large text the clues can fill a small phone, so then they slide away with the rest, and the squares have room.
   function room() {
-    document.querySelector(".mystery").classList.toggle("long", innerHeight - document.querySelector(".case").offsetHeight - $("say").offsetHeight < 190);
+    var box = document.querySelector(".case"), tuck = Math.max(0, Math.round($("clues").getBoundingClientRect().top - box.getBoundingClientRect().top - 7));
+    box.style.setProperty("--tuck", tuck + "px");
+    document.querySelector(".mystery").classList.toggle("long", innerHeight - box.offsetHeight + tuck - $("say").offsetHeight < 190);
   }
   addEventListener("resize", room);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(room);
-  var touched = false;
+  var touched = false, later = 0;
   ["touchmove", "wheel"].forEach(function (how) { addEventListener(how, function () { touched = true; }, { passive: true }); });
-  // Scrolls until something is in sight, between the clues and the words when those stay put.
+  // Scrolls until something is in sight, between the clues and the words when those stay put. The clues count from where they stop.
   function reach(thing, again) {
     var box = thing.getBoundingClientRect(), stays = function (n) { return getComputedStyle(n).position === "sticky"; }, clues = document.querySelector(".case");
-    var top = (stays(clues) ? clues.getBoundingClientRect().bottom : 0) + 8, low = (stays($("say")) ? $("say").getBoundingClientRect().top : innerHeight) - 8;
+    var top = (stays(clues) ? clues.offsetHeight + parseFloat(getComputedStyle(clues).top) : 0) + 8, low = (stays($("say")) ? $("say").getBoundingClientRect().top : innerHeight) - 8;
     var by = box.top < top ? box.top - top : box.bottom > low ? Math.min(box.bottom - low, box.top - top) : 0;
+    // With a phone on its side a hint's words are beside the grid, so bring them along, as far as the square can stay.
+    var words = $("say").getBoundingClientRect();
+    if (!stays($("say")) && words.bottom - by > innerHeight - 8) by = Math.max(by, Math.min(words.bottom - innerHeight + 8, box.top - top));
+    else if (!stays($("say")) && words.top - by < 8) by = Math.min(by, Math.max(words.top - 8, box.bottom - low));
     // Even when there's nowhere to go, so a quick second hint stops the slide from the first.
     scrollTo({ top: pageYOffset + by, behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
     // A browser can drop a slide that starts just as another ends, so look once more, unless a finger has moved the page since.
     touched = false;
-    if (by && !again) setTimeout(function () { if (!touched) reach(thing, true); }, 700);
+    clearTimeout(later); // a quick second hint's place counts, not the first one's
+    if (by && !again) later = setTimeout(function () { if (!touched) reach(thing, true); }, 700);
   }
   function point(which, words) {
     show(which);
-    game.say(words);
+    tell(words);
     reach(which[0]);
     which.forEach(function (b) { game.move(b, "pop"); });
   }
