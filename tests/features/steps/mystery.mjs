@@ -107,7 +107,7 @@ Then("on three sizes of phone, the hints and the ending are in sight", async ({ 
     })).toBe(true);
   for (const [width, height] of [[375, 553], [390, 664], [390, 797]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
     await page.setViewportSize({ width, height });
-    await page.evaluate(() => localStorage.removeItem("mystery")).catch(() => {});
+    await page.evaluate(() => ["mystery", "known"].forEach((key) => localStorage.removeItem(key))).catch(() => {}); // as if for the first time
     await at(page, "2026-12-27T10:00:00-05:00");
     await page.goto("mystery.html");
     await kept.seen(page.locator("#say")); // how to mark a square
