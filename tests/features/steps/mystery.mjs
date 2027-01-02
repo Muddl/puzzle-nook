@@ -162,6 +162,17 @@ Then("on the smallest phone, the clues stay while the rest slides by", async ({ 
   await expect(page.locator("#board button").last()).toHaveAccessibleName(/: no$/);
 });
 
+Then("someone who has finished one before has the grid to themselves from the start", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.evaluate(() => localStorage.setItem("known", JSON.stringify(["mystery.html"])));
+  await button(page, "New mystery").click();
+  await page.reload();
+  await expect(page.locator("#say")).toHaveText("Tap once for ✕, twice for ✓."); // it's still there, under the grid
+  expect(await hidden(page, "#say")).toHaveLength(1);
+  await slide(page, 9999);
+  await expect.poll(() => hidden(page, "#clues button, #board button, #hint")).toEqual([]);
+});
+
 Then("quick hints keep their words and their square in sight, upright with larger text and on its side", async ({ page }) => {
   for (const [width, height, text, times] of [[393, 659, 22, 3], [844, 340, 16, 1]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
     await page.setViewportSize({ width, height });

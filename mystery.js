@@ -215,10 +215,11 @@
     if (finished()) end(false); else tell();
     room();
   }
-  // words: something to keep in sight on a small phone. The usual ones only stay until a square is marked, then the grid has the room.
+  // words: something to keep in sight on a small phone. The usual ones only stay until a square is marked, and not
+  // for someone who has finished one before, so the grid has the room.
   function tell(words) {
     game.say(words || "Tap once for ✕, twice for ✓.");
-    document.querySelector(".mystery").classList.toggle("says", !!words || game.state.marks === EMPTY);
+    document.querySelector(".mystery").classList.toggle("says", !!words || game.state.marks === EMPTY && !document.documentElement.classList.contains("knows"));
   }
   function label(text, className, picture) {
     var s = document.createElement("span"), name = document.createElement("span");

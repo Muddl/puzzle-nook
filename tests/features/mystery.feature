@@ -32,6 +32,7 @@ Feature: Cozy Mystery
     And after one slide, every clue and every square is in sight
     And the same goes for a new mystery
     And on the smallest phone, the clues stay while the rest slides by
+    And someone who has finished one before has the grid to themselves from the start
 
   Scenario: Hints one after another stay in sight, however the phone is held
     Given it is 10 AM on January 8, 2027
