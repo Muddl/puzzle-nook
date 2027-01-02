@@ -24,3 +24,17 @@ Feature: Cozy Mystery
 
   Scenario: Cozy Mystery's hints and its ending are in sight on a small phone
     Then on three sizes of phone, the hints and the ending are in sight
+
+  Scenario: The clues and the whole grid fit together on a phone
+    Given it is 10 AM on February 2, 2027
+    And they open Cozy Mystery
+    Then how to mark a square stays in sight until one is marked
+    And after one slide, every clue and every square is in sight
+    And the same goes for a new mystery
+    And on the smallest phone, the clues stay while the rest slides by
+    And someone who has finished one before has the grid to themselves from the start
+
+  Scenario: Hints one after another stay in sight, however the phone is held
+    Given it is 10 AM on January 8, 2027
+    And they open Cozy Mystery
+    Then quick hints keep their words and their square in sight, upright with larger text and on its side

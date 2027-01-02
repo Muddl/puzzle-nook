@@ -107,7 +107,7 @@ Then("on three sizes of phone, the hints and the ending are in sight", async ({ 
     })).toBe(true);
   for (const [width, height] of [[375, 553], [390, 664], [390, 797]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
     await page.setViewportSize({ width, height });
-    await page.evaluate(() => localStorage.removeItem("mystery")).catch(() => {});
+    await page.evaluate(() => ["mystery", "known"].forEach((key) => localStorage.removeItem(key))).catch(() => {}); // as if for the first time
     await at(page, "2026-12-27T10:00:00-05:00");
     await page.goto("mystery.html");
     await kept.seen(page.locator("#say")); // how to mark a square
@@ -119,5 +119,71 @@ Then("on three sizes of phone, the hints and the ending are in sight", async ({ 
     }
     while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
     await kept.seen(page.locator(".note-done strong"));
+  });
+});
+
+// What's hidden, of everything that should be in sight: off the screen, or behind something else
+const hidden = (page, at) => page.locator(at).evaluateAll((all) => all.filter((n) => {
+  const box = n.getBoundingClientRect();
+  return ![box.top + 3, box.bottom - 3].every((y) => { const top = document.elementFromPoint(box.left + box.width / 2, y); return !!top && n.contains(top) && y > 0 && y < innerHeight; });
+}).map((n) => n.textContent || n.getAttribute("aria-label")));
+const slide = (page, by) => page.evaluate((by) => scrollTo({ top: by, behavior: "instant" }), by);
+
+Then("how to mark a square stays in sight until one is marked", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 }); // an iPhone 15 in Safari
+  await expect(page.locator("#say")).toHaveText("Tap once for ✕, twice for ✓.");
+  expect(await hidden(page, "#say")).toEqual([]);
+  await page.locator("#board button").first().click();
+  expect(await hidden(page, "#say")).toHaveLength(1); // then the squares have the room
+});
+
+Then("after one slide, every clue and every square is in sight", async ({ page }) => {
+  await slide(page, 9999);
+  await expect.poll(() => hidden(page, "#clues button, #board button, #hint")).toEqual([]);
+});
+
+Then("the same goes for a new mystery", async ({ page }) => {
+  for (const next of ["New mystery", "Today’s mystery"]) {
+    await button(page, next).click();
+    if (next === "New mystery") await page.locator("#board button").first().click();
+    await slide(page, 9999);
+    await expect.poll(() => hidden(page, "#clues button, #board button")).toEqual([]);
+  }
+});
+
+Then("on the smallest phone, the clues stay while the rest slides by", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const by of [200, 300]) {
+    await slide(page, by);
+    await expect.poll(() => hidden(page, "#clues button")).toEqual([]);
+  }
+  await page.locator("#board button").last().scrollIntoViewIfNeeded();
+  await page.locator("#board button").last().click();
+  await expect(page.locator("#board button").last()).toHaveAccessibleName(/: no$/);
+});
+
+Then("someone who has finished one before has the grid to themselves from the start", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.evaluate(() => localStorage.setItem("known", JSON.stringify(["mystery.html"])));
+  await button(page, "New mystery").click();
+  await page.reload();
+  await expect(page.locator("#say")).toHaveText("Tap once for ✕, twice for ✓."); // it's still there, under the grid
+  expect(await hidden(page, "#say")).toHaveLength(1);
+  await slide(page, 9999);
+  await expect.poll(() => hidden(page, "#clues button, #board button, #hint")).toEqual([]);
+});
+
+Then("quick hints keep their words and their square in sight, upright with larger text and on its side", async ({ page }) => {
+  for (const [width, height, text, times] of [[393, 659, 22, 3], [844, 340, 16, 1]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((text) => { document.documentElement.style.fontSize = text + "px"; dispatchEvent(new Event("resize")); }, text);
+    await slide(page, 0);
+    for (let n = 0; n < times; n++) {
+      for (const wait of [250, 250, 1100]) { // each comes before the last one's slide has looked again
+        await button(page, "Hint").evaluate((b) => b.click()); // without the slide to the button that a test makes
+        await page.waitForTimeout(wait);
+      }
+      expect(await hidden(page, "#say, #board .look")).toEqual([]);
+    }
   });
 });
